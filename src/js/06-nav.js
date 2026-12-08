@@ -3,7 +3,7 @@
    ========================================================= */
 /* Sidebar: the shift's routine first, in the order it happens, then participant work, safety, programs, housing,
    facilities, scheduling, site admin and reference. Pages a role or site type can't use are hidden. */
-const NAV=[['Today',[['dash','Today · Dashboard'],['queue','Follow-up Queue'],['exercise','Exercises'],['mysites','My Sites']]],
+const NAV=[['Today',[['dash','Today · Dashboard'],['queue','Follow-up Queue'],['find','Search'],['exercise','Exercises'],['mysites','My Sites']]],
  ['Shift',[['tasks','Shift Tasks'],['notes'],['patrols'],['inout'],['handoff']]],
  ['Documents',[['docs','Documents']]],
  ['Participants',[['wellness'],['requests'],['engagement'],['guestunit'],['foodbank'],['intakes'],['escalations'],['pathway','Escalation Pathway']]],
@@ -93,8 +93,8 @@ let API_STARTED=false;
 function render(){if(DEVICE_BLOCK)return showDeviceBlock();if(MODE==='api'&&!API_STARTED)return; /* keep the sign-in screen until the app has started */
   if(cur==='roomchecks')cur='wellness';
   if(!pageOk(cur)){cur='dash';try{location.hash='dash'}catch(e){}}
-  renderHeader();renderNav();renderBanner();const v=$('#view');
+  renderHeader();renderNav();renderBanner();phoneBar();const v=$('#view');
   if(cur==='dash')return renderDash(v);if(cur==='inventory')return renderInventory(v);if(cur==='site')return renderParticipants(v);if(cur==='staff')return renderStaff(v);
   if(cur==='info')return renderInfo(v);if(cur==='schedule')return renderSchedule(v);if(cur==='archive')return renderArchive(v);
-  if(cur==='sop')return renderSOP(v);if(cur==='board')return renderBoard(v);if(cur==='pathway')return renderPathway(v);if(cur==='tasks')return renderTasks(v);if(cur==='queue')return renderQueue(v);if(cur==='exercise')return renderExercise(v);if(cur==='setup')return renderSetup(v);if(cur==='devices')return renderDevices(v);if(cur==='docs')return renderDocs(v);if(cur==='people')return renderPeople(v);if(cur==='mysites')return renderMySites(v);if(M[cur])return renderList(v,cur);cur='dash';renderDash(v)}
+  if(cur==='sop')return renderSOP(v);if(cur==='board')return renderBoard(v);if(cur==='pathway')return renderPathway(v);if(cur==='tasks')return renderTasks(v);if(cur==='queue')return renderQueue(v);if(cur==='find')return renderFind(v);if(cur==='exercise')return renderExercise(v);if(cur==='setup')return renderSetup(v);if(cur==='devices')return renderDevices(v);if(cur==='docs')return renderDocs(v);if(cur==='people')return renderPeople(v);if(cur==='mysites')return renderMySites(v);if(M[cur])return renderList(v,cur);cur='dash';renderDash(v)}
 

@@ -1,15 +1,27 @@
 /* =========================================================
    FORM DRAWER
    ========================================================= */
-let draft=null,draftMod=null,draftIsNew=false,saving=false;
+let draft=null,draftMod=null,draftIsNew=false,saving=false,draftDirty=false;
+/* Unsaved new entries are kept on this device per site and form, so closing the form, tapping outside it or
+   moving to another page does not lose what was typed. The kept entry comes back the next time that form is opened. */
+const draftKey=()=>'sots-unsaved-'+curSite();
+function draftsGet(){try{return JSON.parse(localStorage.getItem(draftKey())||'{}')||{}}catch(e){return {}}}
+function draftsPut(all){try{localStorage.setItem(draftKey(),JSON.stringify(all))}catch(e){}}
+function draftKeep(){if(!draft||!draftMod||!draftIsNew)return;draftDirty=true;const all=draftsGet();all[draftMod]={at:new Date().toISOString(),d:draft};draftsPut(all);formState('Draft · kept on this device, not saved yet')}
+function draftDrop(m){const all=draftsGet();if(all[m]){delete all[m];draftsPut(all)}}
+function formState(t){const s=$('#dstate');if(s)s.textContent=t}
+const savedWord=()=>MODE==='api'?(navigator.onLine===false?'Saved on this device · will sync when you are back online':'Saved on this device · syncing to the shared record'):'Saved on this device';
 function openForm(m,id,preset){
   if(!me()){toast('Set who is on shift and who is logging (top of the page) so entries are signed.','err');(pair().length?$('#meSel'):$('#on1')).focus();return}
   if(!CAN_WRITE&&!id){toast('You have view-only access to this page.','err');return}
   closeForm();draftMod=m;const mod=M[m];
   if(id){const r=recs(m).find(x=>x.id===id);if(!r)return;draft=clone(r);draftIsNew=false}
   else{draft={};for(const f of mod.fields)if(f.k&&f.def!==undefined)draft[f.k]=typeof f.def==='function'?f.def(draft):f.def;Object.assign(draft,preset||{});draftIsNew=true}
+  const kept=draftIsNew?draftsGet()[m]:null;if(kept&&kept.d)draft=clone(kept.d);draftDirty=false;
   const sc=document.createElement('div');sc.className='scrim';sc.id='scrim';sc.onclick=e=>{if(e.target===sc)closeForm()};
   sc.innerHTML=`<div class="drawer" role="dialog" aria-modal="true" aria-label="${esc(mod.title)}"><div class="dhead"><h2>${draftIsNew?'New':'Edit'} · ${esc(mod.title)}</h2><button class="btn ghost" type="button" data-x aria-label="Close">✕</button></div>
+   <div class="dctx" data-typed>Logging as <b>${esc(me())}</b> · <b>${esc(site().name)}</b> · ${esc(shiftFor())} <span id="dstate" class="dstate" role="status">${draftIsNew?(kept?'Draft · kept on this device, not saved yet':'New · nothing saved yet'):savedWord()}</span></div>
+   ${kept?`<div class="dkept">Continuing the entry you started at ${esc(new Date(kept.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))} and did not save. <button class="btn sm" type="button" data-fresh>Start a new one instead</button></div>`:''}
    <div class="dbody"><div class="fgrid" id="fgrid"></div>${!draftIsNew?`<div class="meta">Created ${esc(new Date(draft.createdAt).toLocaleString())} by ${esc(draft.createdBy||'?')}${(draft.shiftStaff||[]).length?` (on shift: ${esc(draft.shiftStaff.join(' & '))})`:''}${draft.updatedAt?` · Last edited ${esc(new Date(draft.updatedAt).toLocaleString())} by ${esc(draft.updatedBy||'?')}`:''}</div>`:''}</div>
    <div class="dfoot">${CAN_WRITE?`<button class="btn pri" type="button" data-save>Save</button>`:''}<button class="btn" type="button" data-x>${CAN_WRITE?'Cancel':'Close'}</button><span class="sp"></span>
    ${mod.copy&&!draftIsNew?`<button class="btn" type="button" data-copy>⇩ Printable copy</button>`:''}
@@ -17,10 +29,12 @@ function openForm(m,id,preset){
   document.body.appendChild(sc);
   sc.querySelectorAll('[data-x]').forEach(b=>b.onclick=closeForm);
   const sv=sc.querySelector('[data-save]');if(sv)sv.onclick=saveForm;
+  const fr=sc.querySelector('[data-fresh]');if(fr)fr.onclick=()=>{draftDrop(m);draftDirty=false;closeForm();openForm(m,null,preset)};
+  const keepSoon=()=>setTimeout(draftKeep,0);sc.addEventListener('input',keepSoon);sc.addEventListener('change',keepSoon);sc.addEventListener('click',e=>{if(e.target.closest('#fgrid button'))keepSoon()});
   const cp=sc.querySelector('[data-copy]');if(cp)cp.onclick=copyRec;
   const dl=sc.querySelector('[data-del]');if(dl)dl.onclick=delRec;
   buildFields();const f=sc.querySelector('.fgrid input,.fgrid select,.fgrid textarea,.fgrid button');if(f)f.focus({preventScroll:true})}
-function closeForm(){const s=$('#scrim');if(s)s.remove();draft=null}
+function closeForm(){const s=$('#scrim');if(s)s.remove();if(draft&&draftIsNew&&draftDirty&&!saving)toast('Not saved. Your entry is kept on this device: open the form again to finish it.');draft=null;draftDirty=false}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#scrim')&&!$('.dlg'))closeForm()});
 const staffOpts=sel=>{const st=shiftNames();return `<option value=""></option>`+st.map(n=>`<option ${n===sel?'selected':''}>${esc(n)}</option>`).join('')+(sel&&!st.includes(sel)?`<option selected>${esc(sel)}</option>`:'')};
 const unitOpts=(sel,extras)=>`<option value=""></option>`+(extras||[]).map(x=>`<option value="${esc(x)}" ${x===sel?'selected':''}>${esc(x)}</option>`).join('')+units().map(u=>`<option value="${u.no}" ${String(u.no)===String(sel)?'selected':''}>${esc(unitLabel(u.no))}${u.status!=='Occupied'?' ('+esc(u.status)+')':''}</option>`).join('');
@@ -64,10 +78,12 @@ function refreshVis(){M[draftMod].fields.forEach((f,i)=>{const w=$(`#fgrid [data
 const isEmpty=v=>v==null||v===''||(Array.isArray(v)&&!v.length);
 async function saveForm(){
   if(saving||!draft)return;const mod=M[draftMod];const bad=[];
-  $('#fgrid').querySelectorAll('.fld.err').forEach(x=>x.classList.remove('err'));
+  $('#fgrid').querySelectorAll('.fld.err').forEach(x=>x.classList.remove('err'));$('#fgrid').querySelectorAll('.ferr').forEach(x=>x.remove());$('#fgrid').querySelectorAll('[aria-invalid]').forEach(x=>{x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby')});
   mod.fields.forEach((f,i)=>{if(!f.k)return;const vis=!f.show||f.show(draft);const req=typeof f.req==='function'?f.req(draft):f.req;
-    if(vis&&req&&isEmpty(draft[f.k])){bad.push(f.l);$(`#fgrid [data-i="${i}"]`).classList.add('err')}});
-  if(bad.length){toast('Please complete: '+bad.join(', '),'err');$('#fgrid .fld.err')?.scrollIntoView({block:'center'});return}
+    if(vis&&req&&isEmpty(draft[f.k])){bad.push(f.l);const box=$(`#fgrid [data-i="${i}"]`);box.classList.add('err');
+      const msg=document.createElement('span');msg.className='ferr';msg.id='ferr'+i;msg.textContent='This is needed before saving.';box.appendChild(msg);
+      const inp=box.querySelector('input,select,textarea');if(inp){inp.setAttribute('aria-invalid','true');inp.setAttribute('aria-describedby','ferr'+i)}}});
+  if(bad.length){toast(`${bad.length} field${bad.length>1?'s need':' needs'} completing. Each one is marked.`,'err');const first=$('#fgrid .fld.err');first?.scrollIntoView({block:'center'});first?.querySelector('input,select,textarea,button')?.focus({preventScroll:true});return}
   const m=draftMod,d=draft,isNew=draftIsNew;
   // Writing check from the Note Taking and Report Writing Guideline: observations, not guesses or labels.
   const txt=m==='notes'?d.notes:m==='incidents'?d.description:'';
@@ -104,7 +120,7 @@ async function saveForm(){
     if(isOffReq(d)&&d.to&&d.to<d.from){toast('The last day off is before the first.','err');return}}
   if(m==='schedpref'){['w1Shifts','w1Days','w1Unavail','w2Shifts','w2Days','w2Unavail'].forEach(x=>delete d[x]);if(!prefTwoWeeks(d))WEEKDAYS.forEach(x=>delete d['w2_'+x]);
     if(isNew){const ex=prefRec(d.staff);if(ex){Object.assign(d,{id:ex.id,site:ex.site,createdAt:ex.createdAt,createdBy:ex.createdBy,updatedAt:new Date().toISOString(),updatedBy:me()});saving=true;
-      try{await putRec(m,d)}catch(e){saving=false;writeErr(e);return}saving=false;closeForm();toast('Preferences saved');return}}}
+      try{await putRec(m,d)}catch(e){saving=false;writeErr(e);return}saving=false;draftDrop(m);draftDirty=false;closeForm();toast('Preferences saved');return}}}
   const progPrev=isNew?{}:clone(recs(m).find(x=>x.id===d.id)||{});
   if(m==='tplan'){TP_AREAS.forEach(([key,name])=>{if(!(d.areas||[]).includes(name))['goal','step','who','by'].forEach(x=>delete d[`g_${key}_${x}`])});
     if((d.areas||[]).length>3&&!await ask({title:'More than three areas',body:'Participants pick the two or three areas that matter most right now; nobody works on all eight at once.',ok:'Save anyway',cancel:'Edit plan'}))return;
@@ -128,7 +144,7 @@ async function saveForm(){
     if(m==='inout'){d.id=ioId(d.site,d.date,SHIFTS.indexOf(d.shift),d.unit);const ex=recs('inout').find(x=>x.id===d.id);if(ex){d.events=[...(ex.events||[]),...d.events].sort((a,b)=>a.time.localeCompare(b.time));d.times=ioTimes(d.events);d.createdAt=ex.createdAt;d.createdBy=ex.createdBy}}if(MY_UID)d.createdUid=MY_UID}else{d.updatedAt=now;d.updatedBy=me();if(MY_UID)d.updatedUid=MY_UID}
   saving=true;const sb=$('[data-save]');if(sb){sb.disabled=true;sb.textContent='Saving…'}
   try{await putRec(m,d)}catch(e){saving=false;if(sb){sb.disabled=false;sb.textContent='Save'}writeErr(e);return}
-  saving=false;closeForm();toast(isNew?'Entry saved':'Changes saved');
+  saving=false;if(isNew)draftDrop(m);draftDirty=false;closeForm();toast(savedWord());
   if(m==='incidents'&&isNew&&d.reportType==='Missing Participant')await ask({title:'Next step: phone the Site Manager',body:'SOP 3.1.16: call now with the participant\'s name, risk level, last confirmed contact and the wellness checks you tried.',ok:'Got it',cancel:''});
   if(m==='incidents'&&isNew&&await ask({title:'Add a shift log reference?',body:'The guideline asks for a brief note in the shift log that points to this Incident Report, plus any instructions the incoming team needs.',ok:'Add reference',cancel:'Not now'}))
     openForm('notes',null,{type:'Incident Report filed',irStatus:'Filed',location:d.location,priority:/Violence|Medical|Missing|Police/.test(d.reportType)?'HIGH':'MEDIUM',participant:'Site (general)',

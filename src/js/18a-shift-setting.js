@@ -111,3 +111,46 @@ function renderQueue(v){const all=followQueue();const F={all:['Everything',()=>t
   <div class="toolbar">${Object.entries(F).map(([k,[l,f]])=>`<button type="button" class="chip ${k===QUEUE_F?'on':''}" data-qf="${k}">${l} · ${all.filter(f).length}</button>`).join('')}</div>
   <div class="card">${list.length?list.map(queueItemHTML).join(''):'<p class="meta">Nothing here.</p>'}</div>`;
   v.querySelectorAll('[data-qf]').forEach(b=>b.onclick=()=>{QUEUE_F=b.dataset.qf;render()});bindQueue(v)}
+
+/* ---------------- Phone menu: Today, Log, Tasks, People, More ----------------
+   Five places a worker needs with one thumb. + Log lists the common entries for this site and shows
+   who is logging, at which site and on which shift, so a mistake is caught before saving. */
+const QUICK_LOG=[['notes','Shift note'],['inout','Sign in / out'],['patrols','Check or walkthrough'],['incidents','Incident report'],['workorders','Work order'],['visitors','Visitor sign-in'],['requests','Request'],['intakes','Intake or inquiry'],['handoff','Shift handoff']];
+function openLogSheet(){const old=document.querySelector('.psheet');if(old)old.remove();
+  const items=QUICK_LOG.filter(([m])=>M[m]&&pageOk(m));const d=document.createElement('div');d.className='dlg psheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Log something');
+  d.innerHTML=`<div class="box"><h3>Log something</h3><p data-typed style="margin:0">${me()?`Logging as <b>${esc(me())}</b>`:'<b>Nobody is chosen under “Logging as” yet.</b> Choose your name at the top first.'} · <b>${esc(site().name)}</b> · ${esc(shiftFor())}</p>
+   <div class="pgrid">${items.map(([m,l])=>`<button class="btn" type="button" data-plog="${m}">＋ ${esc(l)}</button>`).join('')}${pageOk('docs')?'<button class="btn" type="button" data-pgo="docs">＋ Document from a form</button>':''}</div>
+   <div class="acts"><button class="btn" type="button" data-pclose>Close</button></div></div>`;
+  const close=()=>d.remove();d.onclick=e=>{if(e.target===d||e.target.closest('[data-pclose]'))return close();const b=e.target.closest('[data-plog]');if(b){close();if(b.dataset.plog==='inout')go('inout');else openForm(b.dataset.plog);return}const g=e.target.closest('[data-pgo]');if(g){close();go(g.dataset.pgo)}};
+  d.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};document.body.appendChild(d);(d.querySelector('[data-plog]')||d.querySelector('[data-pclose]')).focus()}
+function phoneBar(){let b=document.getElementById('pbar');
+  if(!b){b=document.createElement('nav');b.id='pbar';b.className='pbar';b.setAttribute('aria-label','Main');
+    b.innerHTML=[['dash','⌂','Today'],['tasks','☑','Tasks'],['log','＋','Log'],['site','☺','People'],['more','☰','More']].map(([k,i,l])=>`<button type="button" data-pb="${k}" class="${k==='log'?'plog':''}"><span class="pi" aria-hidden="true">${i}</span><span>${l}</span></button>`).join('');
+    b.onclick=e=>{const x=e.target.closest('[data-pb]');if(!x)return;const k=x.dataset.pb;if(k==='log')return openLogSheet();if(k==='more'){$('#side').classList.toggle('open');return}$('#side').classList.remove('open');go(k==='tasks'&&!pageOk('tasks')?'queue':k)};
+    document.body.appendChild(b)}
+  b.querySelectorAll('[data-pb]').forEach(x=>{const on=x.dataset.pb===cur||(x.dataset.pb==='tasks'&&cur==='queue'&&!pageOk('tasks'));x.classList.toggle('on',on);if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')})}
+
+/* ---------------- Site search ----------------
+   Searches this site only, and only what the person could open directly: pages their role and this site show,
+   fields they are allowed to see, and documents the Documents page already lists for them. Documents are matched
+   on reference, form, person and status, never on their content. */
+let FIND_Q='',FIND_TYPE='',FIND_FROM='';
+function findResults(){const q=FIND_Q.trim().toLowerCase();if(q.length<2&&!FIND_FROM)return null;const out=[];
+  const hit=s=>!q||String(s||'').toLowerCase().includes(q);
+  MODS.filter(m=>pageOk(m)&&(!FIND_TYPE||FIND_TYPE===m)).forEach(m=>{const fs=fieldsOf(m).filter(f=>!f.restricted||CAN_ADMIN);
+    siteRecs(m).forEach(r=>{const day=recDate(r);if(FIND_FROM&&day<FIND_FROM)return;
+      const vals=fs.map(f=>r[f.k]).concat([r.id,r.unitLabel,r.participantLabel,r.createdBy]).map(v=>Array.isArray(v)?v.join(' '):typeof v==='object'&&v?'':v);
+      const i=vals.findIndex(hit);if(i<0)return;const txt=String(vals[i]||'');const at=Math.max(0,txt.toLowerCase().indexOf(q)-40);
+      out.push({day,kind:M[m].nav||M[m].title,m,id:r.id,who:r.unitLabel||r.participantLabel||(r.unit?unitLabel(r.unit):''),text:(at?'…':'')+txt.slice(at,at+160)})})});
+  if((!FIND_TYPE||FIND_TYPE==='people')&&pageOk('site')&&q)pplOf(curSite()).forEach(p=>{if(hit(p.name)||hit('unit '+p.unit)||String(p.unit)===q)out.push({day:p.moveIn||'',kind:'Person',m:'site',id:'',who:unitLabel(p.unit)||p.name,text:`${p.name} · ${p.status==='Active'?'current':'past'}`})});
+  if((!FIND_TYPE||FIND_TYPE==='docs')&&pageOk('docs')){const d=docsHere()||[];const keep=DOC_Q;DOC_Q=FIND_Q;d.filter(x=>docMayUse(docTemplate(x.template_id,x.template_version))&&(q?docMatch(x):true)&&(!FIND_FROM||docDay(x.updated_at)>=FIND_FROM)).forEach(x=>{const t=docTemplate(x.template_id,x.template_version);out.push({day:docDay(x.updated_at),kind:'Document',m:'docs',id:x.record_id,doc:1,who:docPerson(x.case_ref),text:`${t.title} · ${DOC_STATE_LABEL[x.record_state]||x.record_state} · ref ${String(x.record_id).slice(-8)}`})});DOC_Q=keep}
+  return out.sort((a,b)=>String(b.day).localeCompare(String(a.day))).slice(0,200)}
+function renderFind(v){const res=findResults();const types=[['','Everything'],...MODS.filter(pageOk).map(m=>[m,M[m].nav||M[m].title]),...(pageOk('site')?[['people','People']]:[]),...(pageOk('docs')?[['docs','Documents']]:[])];
+  v.innerHTML=`<h1>Search<span class="sopref">${esc(site().name)}</span></h1><p class="sub">Searches this site only: by reference, date, unit, person or words in an entry. You only see what you could open yourself.</p>
+  <div class="toolbar"><input class="search" id="findQ" aria-label="Search this site" placeholder="Reference, unit, name or words…" value="${esc(FIND_Q)}" style="flex:2 1 240px">
+   <select id="findT" aria-label="Type of record">${types.map(([k,l])=>`<option value="${k}" ${FIND_TYPE===k?'selected':''}>${esc(l)}</option>`).join('')}</select>
+   <label class="meta" style="margin:0;display:flex;gap:6px;align-items:center">From <input type="date" id="findD" value="${esc(FIND_FROM)}"></label></div>
+  <div class="card" data-typed>${res==null?'<p class="meta">Type at least two letters, or choose a date.</p>':res.length?`<p class="meta" style="margin:0 0 6px">${res.length}${res.length===200?'+':''} result${res.length===1?'':'s'}, newest first.</p>`+res.map((r,i)=>`<button type="button" class="alert info" data-find="${i}" style="align-items:flex-start"><span class="pill">${esc(r.kind)}</span><span><b>${esc(r.day?fmtDate(r.day):'')}${r.who?' · '+esc(r.who):''}</b><br>${esc(r.text)}</span></button>`).join(''):'<p class="meta">Nothing found at this site.</p>'}</div>`;
+  const again=()=>{clearTimeout(window._fst);window._fst=setTimeout(()=>{render();const n=$('#findQ');if(n&&document.activeElement===document.body){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},300)};
+  $('#findQ').oninput=e=>{FIND_Q=e.target.value;again()};$('#findT').onchange=e=>{FIND_TYPE=e.target.value;render()};$('#findD').onchange=e=>{FIND_FROM=e.target.value;render()};
+  v.querySelectorAll('[data-find]').forEach(b=>b.onclick=()=>{const r=res[+b.dataset.find];if(r.doc){const d=(docsHere()||[]).find(x=>x.record_id===r.id);go('docs');if(d){DOC_OPEN={id:d.record_id,tpl:docTemplate(d.template_id,d.template_version),rec:d,payload:clone(d.payload||{}),caseRef:d.case_ref||''};render()}return}go(r.m);if(r.id)openForm(r.m,r.id)})}

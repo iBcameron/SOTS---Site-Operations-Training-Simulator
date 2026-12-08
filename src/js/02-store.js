@@ -279,13 +279,13 @@ function subscribeSite(){
   sub('checks',DBX.doc('checks/'+checksDocId()),s=>{CHECKS=s.exists?clone(s.data()):{};scheduleRender()});
   sub('audit',DBX.doc('checks/audit_'+k),s=>{AUDIT=s.exists?s.data():null;scheduleRender()})}
 function updateSync(){const el=$('#sync');if(!el)return;
-  if(!SHARED){el.className='syncpill warn';el.lastElementChild.textContent='This device only';return}
+  if(!SHARED){el.className='syncpill warn';el.lastElementChild.textContent='Saved on this device only';return}
   if(SHARED_REVOKED){el.className='syncpill warn';el.lastElementChild.textContent='Access changed';return}
   if(MODE==='api'&&SIGNIN_NEEDED){el.className='syncpill warn';el.lastElementChild.textContent=PENDING?`Sign in to sync ${PENDING}`:'Sign in again';return}
   if(SERVER()&&GAS_OFFLINE){el.className='syncpill warn';el.lastElementChild.textContent=PENDING?`Offline · ${PENDING} waiting to sync`:'Offline · working from this device';return}
-  if(MODE==='api'&&PENDING){el.className='syncpill';el.lastElementChild.textContent=`Syncing ${PENDING}…`;return}
+  if(MODE==='api'&&PENDING){el.className='syncpill';el.lastElementChild.textContent=`Saved on this device · syncing ${PENDING}`;return}
   const all=confirmed.size>=MODS.length+1;
-  el.className='syncpill '+(all?'live':syncTimedOut?'warn':'');el.lastElementChild.textContent=all?'Live · shared':syncTimedOut?'Can\'t reach shared data yet':'Connecting…'}
+  el.className='syncpill '+(all?'live':syncTimedOut?'warn':'');el.lastElementChild.textContent=all?'Synced':syncTimedOut?'Can\'t reach shared data yet':'Connecting…'}
 
 /* ---------- render scheduling (don't steal focus while someone is typing) ---------- */
 let renderPending=false,rT;
