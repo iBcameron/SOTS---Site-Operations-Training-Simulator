@@ -4,6 +4,8 @@
 
 **In a paragraph:** Students record a shift from start to finish: shift notes with follow-ups, perimeter checks, participant sign-in and sign-out, room checks, incident reports, intakes and a handoff to the next shift. Instructors load a fictional site and its history as a scenario file, run events during class, and collect each student's work as one file. The published copy runs entirely in the browser. It needs no accounts, and nothing typed into it is sent anywhere.
 
+**To see it with data:** open the app and select **Load the demo scenario**. This loads a fictional site, Harbour House, with residents, staff and three days of shift history.
+
 **Fictional data only.** Never enter a real person's details, including from a placement.
 
 The same code can also run as a shared, multi-device system with its own server (Google sign-in, roles, approved devices, an audit trail and a yearly archive). The guides below cover that setup. It is off unless `config/config.js` is filled in.

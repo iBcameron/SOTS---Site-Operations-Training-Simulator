@@ -17,12 +17,12 @@
  * then Deploy > New deployment > Web app (Execute as: Me · Who has access: Anyone).
  * "Anyone" is required: the app calls this script from its own address, and Google's
  * own sign-in wall would block those calls. Access is enforced here instead: every
- * request needs a Google sign-in from ALLOWED_DOMAIN plus a row on the Access tab.
+ * request needs a Google sign-in and a row on the Access tab (and, if ALLOWED_DOMAIN is set, an account from that domain).
  */
 
 /* ===== SETTINGS (see SETUP.md). These match app/config.js, so pasting a new version keeps them. ===== */
 var OAUTH_CLIENT_ID = ''; // Web client ID from Google Cloud
-var ALLOWED_DOMAIN = 'example.org';    // only accounts from this Google Workspace domain may use the app
+var ALLOWED_DOMAIN = '';    // optional: a Google Workspace domain (e.g. 'example.org'). Blank = any Google account that is on the Access tab
 var APP_URL = ''; // where the installed app is hosted (only used for a link)
 var NEW_OWNER = '';                          // only when handing everything to someone else: their email, then run transferOwnership
 
@@ -134,7 +134,6 @@ function setup() {
   ScriptApp.newTrigger('dailyMaintenance').timeBased().everyDays(1).atHour(3).create();
   var missing = [];
   if (!OAUTH_CLIENT_ID) missing.push('OAUTH_CLIENT_ID');
-  if (!ALLOWED_DOMAIN) missing.push('ALLOWED_DOMAIN');
   return 'Setup complete. Records folder: ' + root.getUrl() + '  ' + moved + '  ' + shared +
     (missing.length ? '  Still to fill in at the top of Code.gs: ' + missing.join(', ') + '.' : '') +
     '  Next: Deploy > Manage deployments > Edit > New version (or New deployment the first time).';

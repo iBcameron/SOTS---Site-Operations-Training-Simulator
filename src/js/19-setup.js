@@ -18,6 +18,8 @@ function renderSetup(v){const ad=CAN_ORG&&CAN_WRITE&&!!CFG;const dis=ad?'':'disa
      <td style="white-space:nowrap">${ad?(s.status==='Archived'?`<button class="btn sm" type="button" data-reopen="${esc(k)}">Reopen</button>`:`<button class="btn sm danger" type="button" data-close="${esc(k)}">Close site</button>`):''}
       ${s.status==='Archived'&&k!==curSite()?`<button class="btn sm" type="button" data-view="${esc(k)}">View records</button>`:''}</td></tr>`}).join('')}</tbody></table></div>
     ${ad?`<button class="btn pri" type="button" id="addSite" style="margin-top:10px">＋ Open a new site</button>`:''}</div>
+   ${SHARED?'':`<div class="card"><b style="font-size:16px">Practice scenario</b><p class="meta" style="margin-top:2px">The demo scenario is a fictional site, Harbour House, with residents, staff and three days of shift history. An instructor's own scenario is loaded with <b>Choose backup file</b> below.</p>
+    <div class="qa" style="margin-top:10px"><button class="btn pri" type="button" id="demoLoad2">Load the demo scenario</button><button class="btn danger" type="button" id="startOver">Start over (erase everything)</button></div></div>`}
    <div class="card"><b style="font-size:16px">Export</b>
     <div class="qa" style="margin-top:10px"><button class="btn acc" type="button" id="xlsx">⇩ Export all to Excel (.xlsx)</button><button class="btn" type="button" id="json">⇩ Backup (.json)</button></div>
     ${(()=>{const ln=(u,l)=>u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${l} ↗</a>`:'';const ss=SITE_SHEETS[curSite()],sf=SITE_FOLDERS[curSite()];
@@ -37,7 +39,7 @@ function renderSetup(v){const ad=CAN_ORG&&CAN_WRITE&&!!CFG;const dis=ad?'':'disa
      <b>iPad / iPhone:</b> Safari Share button → <i>Add to Home Screen</i>.<br>
      For a site device (a work laptop, desktop or phone), sign it in with the site's own account (Site account <b>Yes</b> on the Access tab), then approve it under <b>This site → Devices</b>.</p>`:''}</div>
   </div>`;
-  $('#xlsx').onclick=exportExcel;$('#json').onclick=exportJSON;$('#importFile').onchange=e=>importJSON(e.target.files[0]);
+  {const d2=$('#demoLoad2');if(d2)d2.onclick=loadDemo;const so=$('#startOver');if(so)so.onclick=startOver}$('#xlsx').onclick=exportExcel;$('#json').onclick=exportJSON;$('#importFile').onchange=e=>importJSON(e.target.files[0]);
   const ia=$('#installApp');if(ia)ia.onclick=async()=>{try{INSTALL_PROMPT.prompt();await INSTALL_PROMPT.userChoice}catch(e){}INSTALL_PROMPT=null;render()};
   const sn=$('#syncNow');if(sn)sn.onclick=()=>{if(API)API.poll();toast('Syncing…')};
   const so=$('#signOut');if(so)so.onclick=signOut;
