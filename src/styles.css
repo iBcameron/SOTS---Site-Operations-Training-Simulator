@@ -1,6 +1,6 @@
 /* Layout: dark slate side nav + cream working area; drawer forms slide in from the right. */
 :root{
-  --bg:#fbf5ea; --panel:#ffffff; --panel2:#f1f7f4; --top:#dcebe6; --head:#5a2812; --ink:#1f2a1a; --ink2:#4b5644; --ink3:#727b69; --line:#e2e0d0; --line2:#efeee2;
+  --bg:#fbf5ea; --panel:#ffffff; --panel2:#f1f7f4; --top:#dcebe6; --head:#5a2812; --ink:#1f2a1a; --ink2:#4b5644; --ink3:#5a6352; --line:#e2e0d0; --line2:#efeee2;
   --brand:#3d6b16; --brand2:#4d8020; --brandSoft:#e8f0dc; --onBrand:#ffffff; --accent:#c2410c; --accentSoft:#fdf0e6; --sun:#f8c84a; --onSun:#2b3a24;
   --ok:#2f7a2f; --okSoft:#e4f1df; --warn:#9a5c08; --warnSoft:#fbf0dc; --bad:#b23a32; --badSoft:#fbe5e2;
   --info:#355f9c; --infoSoft:#e5edf8; --purple:#5046c8; --purpleSoft:#ecebfb; --pink:#b03a6e; --pinkSoft:#fbe6ef;
@@ -38,7 +38,7 @@ nav.side{background:var(--nav);color:var(--navInk);padding:14px 10px;position:st
 .ngrp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--navMuted);margin:14px 10px 4px}
 .nitem{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:none;border:0;color:var(--navInk);padding:7px 10px;border-radius:7px;cursor:pointer;font-size:14px}
 .nitem:hover{background:var(--navHover)}.nitem.on{background:var(--sun);color:var(--onSun);font-weight:600}
-.nitem .cnt{background:var(--bad);color:#fff;border-radius:10px;font-size:11px;padding:0 6px;min-width:18px;text-align:center}
+.nitem .cnt{background:#b23a32;color:#fff;border-radius:10px;font-size:11px;padding:0 6px;min-width:18px;text-align:center}
 main{min-width:0}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--top);border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-end;padding-block:10px;padding-left:max(22px,env(safe-area-inset-left,0px));padding-right:max(22px,env(safe-area-inset-right,0px));flex-wrap:wrap}
 header.top .menu{display:none}
@@ -201,3 +201,14 @@ td.clip{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowra
 
 .exgrp>summary{cursor:pointer;padding:2px 0}
 .exgrp>summary:focus-visible{outline:2px solid var(--acc,#1e3a4c);outline-offset:3px}
+@media print{.noprint{display:none!important}details.exgrp{break-inside:avoid}}
+
+/* Accessibility: a skip link, pointer targets of at least 24px, and a page heading that can take focus. */
+.skip{position:absolute;left:8px;top:-60px;z-index:1000;background:#fff;color:#1e3a4c;padding:10px 14px;border-radius:8px;font-weight:700;text-decoration:none}
+.skip:focus{top:8px;outline:3px solid #f2c14e}
+select,input:not([type=checkbox]):not([type=radio]):not([type=file]),summary{min-height:24px}
+label:has(input[type=checkbox]),label:has(input[type=radio]){min-height:24px}
+input[type=checkbox],input[type=radio]{min-width:20px;min-height:20px;margin:2px}
+button,.btn{min-height:24px}
+#view h1:focus{outline:none}
+#view h1:focus-visible{outline:2px solid var(--accent);outline-offset:4px}

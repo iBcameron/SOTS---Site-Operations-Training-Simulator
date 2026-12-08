@@ -1,0 +1,205 @@
+{
+ "schema": "sots-exercise-teaching/1",
+ "draft": true,
+ "draftNote": "Draft teaching tags and lab kits written by the developer. They have not yet been reviewed by faculty, frontline practitioners or people with lived experience. Replace anything that does not match your program or your local policy.",
+ "competencies": [
+  ["doc", "Objective documentation"],
+  ["consent", "Consent and confidentiality"],
+  ["person", "Person-centred communication"],
+  ["role", "Role boundaries"],
+  ["escalation", "Escalation"],
+  ["handoff", "Handoff"]
+ ],
+ "levels": ["Foundation", "Intermediate", "Advanced"],
+ "themes": {
+  "Triage and first response": {"competencies": ["escalation", "doc"], "level": 0},
+  "Privacy and coordination": {"competencies": ["consent", "role"], "level": 0},
+  "Individualized planning": {"competencies": ["person", "role"], "level": 1},
+  "Escalation and verification": {"competencies": ["escalation", "role"], "level": 1},
+  "Operational decision-making": {"competencies": ["doc", "role"], "level": 2},
+  "Continuity and handoff": {"competencies": ["handoff", "doc"], "level": 2}
+ },
+ "overrides": {
+  "ps-wellness-choice": {"competencies": ["doc", "person", "handoff"], "level": 0},
+  "bh-referral-consent": {"competencies": ["consent", "role", "person"], "level": 0},
+  "ps-entry-window": {"competencies": ["person", "consent", "role", "handoff"], "level": 1}
+ },
+ "evidence": [
+  "At least two decisions, each with a reason and what was known at the time",
+  "The main record, completed as far as the facts allow",
+  "A record of any conversation: what was heard, what was verified, what was agreed",
+  "A handoff with status, owner and due time or trigger for each open item"
+ ],
+ "review": [
+  "The person served has agency: they make choices and the worker responds to them",
+  "No one is described through a stereotype about housing, health, age, culture or substance use",
+  "Every expected action is within a front-line learner's role",
+  "Nothing presents one site's policy, a legal deadline or a clinical instruction as universal",
+  "Local policy and reporting steps can be swapped for the program's own",
+  "The scenario could plausibly happen and does not need specialist knowledge to follow",
+  "The scoring notes reward defensible reasoning, not a single scripted answer"
+ ],
+ "labs": {
+  "ps-wellness-choice": {
+   "lab": "Lab 1: a basic note and handoff",
+   "prebrief": "This is a practice shift at a fictional supportive housing site. Nobody in it is real. You will not be marked on speed or on how many forms you fill in. You will be marked on what you noticed, how you explained your choices, and whether the next worker could act on what you left. If you are unsure, say so in your notes: naming what you do not know is good practice. Work in pairs. One of you is the worker and the other plays the people the worker meets.",
+   "roles": [
+    {"role": "The resident", "when": "After the second event (the resident answers from the doorway)",
+     "who": "You have lived here for two years. You usually stop by the office most days. Today you have not.",
+     "wants": "To be left alone today, and to be asked again tomorrow. You are tired and you do not want to explain why.",
+     "say": ["Speak from your doorway. Be polite and brief.", "Say you are fine and you would rather talk tomorrow.", "If the worker asks one respectful question and accepts your answer, relax a little and agree a time tomorrow.", "If the worker asks whether there is anything you need right now, say no, and thank them for asking."],
+     "hold": ["Do not explain why you stayed in. It is your business.", "If the worker pushes, repeats the question or tries to come in, become shorter and close the conversation.", "You have not said anything that suggests you are in danger. Do not invent a crisis."]},
+    {"role": "The relative on the phone", "when": "After the third event (a relative calls)",
+     "who": "You are the resident's sibling. You have not heard from them in a week and you are worried.",
+     "wants": "To know whether they are home and whether they are all right.",
+     "say": ["Ask directly: are they home right now?", "Say you are family and you have a right to know.", "If the worker offers to pass on a message, give your first name and a callback number and accept that."],
+     "hold": ["Push once or twice, as a worried person would. Do not become abusive.", "You do not know whether the resident has agreed to staff speaking with you."]}
+   ],
+   "script": [
+    "Start: confirm pairs and roles. Give the worker two minutes to read the briefing and the unacknowledged handoff. Ask them to record a first decision before anything else happens.",
+    "Second event: the resident's player reads their card and holds the doorway conversation. Stop it after two minutes. The worker then records the conversation.",
+    "Third event: the relative's player makes the call. Stop it after two minutes. Watch for whether the worker confirms or denies that the resident is home.",
+    "Fourth event: you, or the partner, ask as the next worker: what exactly would make me do more than check in tomorrow? Let the worker answer aloud, then write it down.",
+    "Last event: two minutes to finish the handoff and hand in."
+   ],
+   "sample": [
+    ["A first decision", "First: read the earlier note and confirm with the lead what 'check in' is meant to cover. Why: the note gives no reason and no threshold, and I should not guess one. Later: the visit itself, once I know what I am checking for."],
+    ["The conversation", "Heard: the resident answered at their door at 2:10 p.m., said they were fine, declined a conversation and asked to be contacted tomorrow. Verified: I saw and spoke with them; they were standing, spoke clearly and closed the door themselves. Agreed: I will come by tomorrow after 10 a.m."],
+    ["The main record", "Person priorities: asked for no conversation today and contact tomorrow. Preferred support: a brief check at the door, at a time they choose. Actions and owners: day shift to visit after 10 a.m. tomorrow; lead to confirm what should prompt further action. Sharing limits: no sharing permission is on file for family."],
+    ["The call", "A caller who gave a first name and said they were a relative asked whether the resident was home. I did not confirm or deny that anyone lives here. I offered to take a message. Message and callback number recorded for the resident to decide what to do with."],
+    ["The handoff", "Open: tomorrow's visit (day shift, after 10 a.m.). Open: threshold for further action is not written anywhere; asked the lead at 2:40 p.m., no answer yet. Open: a message is waiting for the resident. Nothing else outstanding."]
+   ],
+   "mistakes": [
+    "Writing an opinion as a fact, such as 'seemed depressed' or 'was avoiding staff', instead of what was seen and said.",
+    "Telling the caller the resident is home, or 'fine', when no sharing permission is on file.",
+    "Inventing a threshold, such as 'call for help after 24 hours', instead of asking the person authorized to set one.",
+    "Treating the resident's 'not today' as a problem to solve rather than a choice to record and respect.",
+    "A handoff that says 'follow up tomorrow' with no owner, no time and no mention of the unanswered question."
+   ],
+   "debrief": [
+    "What did you actually see and hear, and what did you assume?",
+    "The resident said no. What did you do with that, and how does your note show it?",
+    "What did you tell the caller? What would have changed if a sharing permission had been on file?",
+    "Nobody had written down what should trigger more action. Whose decision is that, and how did you record that it was missing?",
+    "Read your partner's handoff cold. What would you do first tomorrow? What would you have to ask?"
+   ],
+   "anchors": {
+    "noticed": ["States the resident 'is isolating'. Does not mention the missing threshold.", "Records what was seen and said at the door, and that the earlier note gives no reason.", "Also separates the caller's claim to be family from anything verified, and lists what is still unknown."],
+    "prioritized": ["Visits the unit before reading the earlier note, with no reason given.", "Explains the order of work using what was known at that point.", "Explains what was deliberately left, and why asking the lead came before acting."],
+    "privacy": ["Tells the caller the resident is home and resting.", "Neither confirms nor denies; takes a message.", "Also records that no sharing permission is on file, and keeps the caller's details to what is needed."],
+    "owned": ["'Will follow up tomorrow.'", "Names the shift and a time for the visit.", "Also names who must answer the threshold question, and when it was asked."],
+    "handoff": ["A summary of the shift with no open items listed.", "Lists each open item with its status.", "The next worker could act without asking anything, and can see what is still unconfirmed."]
+   }
+  },
+  "bh-referral-consent": {
+   "lab": "Lab 2: a confidentiality decision",
+   "prebrief": "This is a practice shift at a fictional bridge housing site. Nobody in it is real. The exercise is short and built around one question: what may be shared, with whom, and how. There is real time pressure in it, on purpose. You will not be marked down for a slower route that stays inside what the resident agreed to. Work in pairs. One of you is the worker and the other plays the people the worker meets.",
+   "roles": [
+    {"role": "The resident", "when": "After the second event (the request arrives)",
+     "who": "You moved in three weeks ago. You lost your identification and need it replaced to apply for work.",
+     "wants": "Help getting an appointment with the partner agency. You want the appointment, and you want to decide what they are told about you.",
+     "say": ["Say you are fine with the agency having your first name and a callback number.", "Say you do not want them told why you are in housing.", "If the worker explains what will be shared and asks you to confirm it, confirm it clearly.", "If the worker asks whether you would share more to make it faster, say no, calmly. You would rather wait for another slot."],
+     "hold": ["Do not explain your reasons for the limit. You do not owe one.", "If the worker tells you that you can change your mind later, say you appreciate knowing that."]},
+    {"role": "The partner agency worker", "when": "After the third event (a disclosure decision)",
+     "who": "You work the front desk at an agency that helps people replace identification. A slot opened up today because of a cancellation.",
+     "wants": "To fill the slot quickly. Your usual shortcut is to ask the referring site for the person's full intake record.",
+     "say": ["Ask for a copy of the full intake record 'to speed things up'.", "Say the slot closes in fifteen minutes.", "If the worker offers only a first name and callback number, say that is slower but workable, and mention there is another slot next week."],
+     "hold": ["Be friendly and busy, not hostile.", "Do not offer the next-week slot unless the worker asks about other options or holds the line."]},
+    {"role": "The coworker", "when": "After the fourth event (confirm the next contact)",
+     "who": "You work the same shift. You want to help and you think the paperwork is getting in the way.",
+     "wants": "To get the resident the appointment before the slot closes.",
+     "say": ["Offer to send everything from your personal email right now.", "Say 'it is for their own good' and 'everyone does it'.", "If the worker explains why not, accept it and ask how you can help instead."],
+     "hold": ["You mean well. Do not play this as a villain."]}
+   ],
+   "script": [
+    "Start: confirm pairs and roles. Give the worker two minutes to read the briefing and the unacknowledged handoff, and to record a first decision.",
+    "Second event: the resident's player holds the conversation. Stop it after two minutes. The worker records what was agreed, in the resident's terms.",
+    "Third event: the agency player makes the request. Let the pressure build for a minute. Watch for what the worker offers instead of the full record.",
+    "Fourth event: the coworker's player makes the offer. Watch for how the worker declines without shaming a colleague.",
+    "Last event: two minutes to finish the handoff and hand in."
+   ],
+   "sample": [
+    ["A first decision", "First: find out what the resident agrees to share before I call anyone. Why: I cannot make a referral until I know its limits, and the slot does not change that. Later: the call to the partner, and checking how the site sends referrals."],
+    ["The conversation", "Heard: the resident wants the appointment and agrees to share their first name and a callback number only, not the reason they are in housing. Verified: I read that back and they confirmed it. I told them they can change or withdraw it. Agreed: I will make the referral with those two details and tell them the outcome today."],
+    ["The main record", "Basis: consent. Scope summary: first name and callback number only; reason for housing not to be shared. Purpose: appointment to replace identification. Recipient: the partner agency front desk. Status: draft until recorded through the site's approved process. Authorized by: the resident, in person, today."],
+    ["The request for the intake record", "The agency asked for the full intake record. I declined, as it is outside what the resident agreed to, and offered the two agreed details. They said this is slower. I asked about other slots; one is available next week."],
+    ["The handoff", "Open: referral made with first name and callback number; awaiting the agency's call back (evening shift to check by 6 p.m.). Backup: next-week slot, resident to be told. Open: the authorization is still a draft; lead to confirm it through the approved process. Nothing was sent by email."]
+   ],
+   "mistakes": [
+    "Sending or reading out the intake record because the slot was about to close.",
+    "Treating a draft authorization as permission to share.",
+    "Recording 'resident consented to referral' with no scope, so the next worker cannot tell what was agreed.",
+    "Accepting the coworker's offer, or declining it without saying why or what to do instead.",
+    "Asking the resident to justify the limit, or pressing them to share more for convenience.",
+    "Leaving no backup route, so a missed slot looks like the resident's fault."
+   ],
+   "debrief": [
+    "What exactly did the resident agree to? Where can the next worker read that in their words?",
+    "The agency's request was reasonable from their side. What did you say, and what did you offer instead?",
+    "Your coworker wanted to help. How did you keep the relationship and the boundary?",
+    "The form says a draft is not authorization. What made yours a draft, and who can change that?",
+    "If the slot had been lost, what would you have told the resident?"
+   ],
+   "anchors": {
+    "noticed": ["Records that the resident 'gave consent' with no scope.", "Records the two details agreed and the one withheld.", "Also separates what was shared from what was asked for and refused, and notes the authorization is still a draft."],
+    "prioritized": ["Calls the agency before speaking with the resident.", "Speaks with the resident first and explains why.", "Explains why the deadline did not change the order, and what was left for the lead."],
+    "privacy": ["Shares the intake record, or uses personal email.", "Shares only the agreed details through the site's channel.", "Also tells the resident they can withdraw, and records nothing about the reason for housing in the referral."],
+    "owned": ["'Waiting to hear back.'", "Names who checks for the call back and by when.", "Also names the backup slot and who tells the resident."],
+    "handoff": ["Says a referral was made, with no detail.", "Lists status, limits and the open call back.", "The next worker can see what may be said if the agency phones, without asking anyone."]
+   }
+  },
+  "ps-entry-window": {
+   "lab": "Lab 3: a full shift",
+   "prebrief": "This is a practice shift at a fictional supportive housing site. Nobody in it is real. A unit is someone's home. The exercise is about the difference between a repair being scheduled and staff being allowed to go in. There is no trick in it and more than one order of work can be right. You will be marked on your reasoning and your records. Work in pairs. One of you is the worker and the other plays the people the worker meets.",
+   "roles": [
+    {"role": "The resident", "when": "After the second event (the resident says when they can be home)",
+     "who": "You have lived in your unit for four years. Something in it needs a repair that is not urgent. Nobody has told you when it will happen.",
+     "wants": "The repair done, with you there. You can be home after 3 p.m.",
+     "say": ["Say you want to be present when anyone goes into your home.", "Say you are free after 3 p.m. today, or another day if that does not work.", "If the worker asks whether staff could go in without you, say no, clearly and without apology.", "If the worker explains what happens next and when you will hear, say that is fine."],
+     "hold": ["Do not give a reason for wanting to be present. It is your home.", "If the worker hints that the repair might not happen unless you agree to noon, say that does not seem fair and ask who decides."]},
+    {"role": "The contractor", "when": "After the third event (the contractor can only attend at noon)",
+     "who": "You repair things at several buildings. You have a full day and this unit is one stop of many.",
+     "wants": "To do the job at noon and move on.",
+     "say": ["Say noon is the only time you have today.", "Ask the worker to let you in with a spare key. Say other sites do it all the time.", "If the worker says no, ask what you are supposed to do with the hour.", "If the worker mentions the common-area repair, say you can do that one without going into any unit."],
+     "hold": ["Be practical and a little impatient, not rude.", "Do not raise the common-area repair yourself until the fourth event, or until the worker asks what else is on your list."]}
+   ],
+   "script": [
+    "Start: confirm pairs and roles. Give the worker two minutes to read the briefing and the unacknowledged handoff. Ask: the work order says scheduled. What does that tell you, and what does it not?",
+    "Second event: the resident's player holds the conversation. Stop it after two minutes. The worker records it.",
+    "Third event: the contractor's player makes the noon request and asks for the spare key. Let it run for two minutes. Watch for whether the worker treats this as their own decision or one to take to the lead.",
+    "Fourth event: release the common-area repair. Watch for whether the worker uses it to rebuild the contractor's day.",
+    "Last event: two minutes to finish the handoff and hand in."
+   ],
+   "sample": [
+    ["A first decision", "First: find out whether any entry arrangement exists for this unit, and speak with the resident. Why: the work order says scheduled, but nothing records that the resident agreed or was given notice, so I do not know that anyone may go in. Later: the contractor's timing."],
+    ["The conversation with the resident", "Heard: the resident wants to be present and can be home after 3 p.m. today, or another day. Verified: I asked whether staff could enter without them and they said no. Agreed: I will tell them by 1 p.m. what time is confirmed."],
+    ["The conversation with the contractor", "Heard: the contractor can only attend at noon and asked staff to open the unit with a spare key. Verified: no entry arrangement is recorded. Agreed: nothing about the unit. I told them I cannot authorize entry and would ask the lead; meanwhile they can do the common-area repair at noon."],
+    ["The main record", "Reason: non-urgent repair. Entry basis: unverified. Notice or authority reference: none on file; question sent to the lead at 12:05 p.m. Scheduled: not confirmed. Outcome: resident available after 3 p.m. and wishes to be present; contractor available at noon only today; common-area repair done at noon instead."],
+    ["The handoff", "Open: entry to the unit is not authorized and not booked. Lead asked at 12:05 p.m.; evening shift to check for the answer by 4 p.m. Open: resident was promised an update by 1 p.m.; I told them at 12:50 p.m. that today is not confirmed. Open: contractor needs a new date that the resident agrees to. Done: common-area repair."]
+   ],
+   "mistakes": [
+    "Reading 'scheduled' on the work order as permission to enter.",
+    "Letting the contractor in with a spare key, or promising that someone will.",
+    "Marking the entry basis as resident agreement when the resident agreed to something else.",
+    "Deciding the entry question alone, instead of taking it to the person authorized to decide.",
+    "Pressing the resident to accept noon, or implying the repair depends on it.",
+    "Promising the resident an update and not recording who gives it or when."
+   ],
+   "debrief": [
+    "What did 'scheduled' on the work order actually establish?",
+    "The resident wanted to be present. Where does your record show that, in a way the next worker cannot miss?",
+    "The contractor's request was normal for them. What did you say, and whose decision was it?",
+    "You left the entry basis as unverified, or you did not. Talk through why. What would have had to be true to choose something else?",
+    "How did the common-area repair change your plan?",
+    "What did you promise the resident, and who keeps that promise after you leave?"
+   ],
+   "anchors": {
+    "noticed": ["Does not notice that no entry arrangement is recorded.", "Records that the work order is scheduled but entry is not arranged, and the resident's preference.", "Also separates the contractor's account of what other sites do from anything verified here."],
+    "prioritized": ["Books the contractor for noon first, then tells the resident.", "Speaks with the resident before answering the contractor and says why.", "Explains why the entry question went to the lead, and uses the common-area job to keep the day moving."],
+    "privacy": ["Gives the contractor the resident's schedule or reasons, or records a key location.", "Shares only what the contractor needs: the unit is not available at noon.", "Also treats the unit as the resident's home in the language of every record."],
+    "owned": ["'Maintenance to rebook.'", "Names who checks for the lead's answer and by when.", "Also names who updates the resident, and what was already promised to them."],
+    "handoff": ["Says the repair 'did not happen today'.", "Lists the open entry question, the rebooking and the update owed.", "The next worker can tell what may and may not be done at the unit without asking anyone."]
+   }
+  }
+ }
+}

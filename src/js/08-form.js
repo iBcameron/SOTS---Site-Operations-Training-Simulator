@@ -14,7 +14,7 @@ const savedWord=()=>MODE==='api'?(navigator.onLine===false?'Saved on this device
 function openForm(m,id,preset){
   if(!me()){toast('Set who is on shift and who is logging (top of the page) so entries are signed.','err');(pair().length?$('#meSel'):$('#on1')).focus();return}
   if(!CAN_WRITE&&!id){toast('You have view-only access to this page.','err');return}
-  closeForm();draftMod=m;const mod=M[m];
+  closeForm();FORM_OPENER=document.activeElement;draftMod=m;const mod=M[m];
   if(id){const r=recs(m).find(x=>x.id===id);if(!r)return;draft=clone(r);draftIsNew=false}
   else{draft={};for(const f of mod.fields)if(f.k&&f.def!==undefined)draft[f.k]=typeof f.def==='function'?f.def(draft):f.def;Object.assign(draft,preset||{});draftIsNew=true}
   const kept=draftIsNew?draftsGet()[m]:null;if(kept&&kept.d)draft=clone(kept.d);draftDirty=false;
@@ -34,7 +34,8 @@ function openForm(m,id,preset){
   const cp=sc.querySelector('[data-copy]');if(cp)cp.onclick=copyRec;
   const dl=sc.querySelector('[data-del]');if(dl)dl.onclick=delRec;
   buildFields();const f=sc.querySelector('.fgrid input,.fgrid select,.fgrid textarea,.fgrid button');if(f)f.focus({preventScroll:true})}
-function closeForm(){const s=$('#scrim');if(s)s.remove();if(draft&&draftIsNew&&draftDirty&&!saving)toast('Not saved. Your entry is kept on this device: open the form again to finish it.');draft=null;draftDirty=false}
+let FORM_OPENER=null;
+function closeForm(){const s=$('#scrim');if(s){s.remove();const o=FORM_OPENER;FORM_OPENER=null;if(o&&document.contains(o)&&o.focus)try{o.focus()}catch(e){}}if(draft&&draftIsNew&&draftDirty&&!saving)toast('Not saved. Your entry is kept on this device: open the form again to finish it.');draft=null;draftDirty=false}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#scrim')&&!$('.dlg'))closeForm()});
 const staffOpts=sel=>{const st=shiftNames();return `<option value=""></option>`+st.map(n=>`<option ${n===sel?'selected':''}>${esc(n)}</option>`).join('')+(sel&&!st.includes(sel)?`<option selected>${esc(sel)}</option>`:'')};
 const unitOpts=(sel,extras)=>`<option value=""></option>`+(extras||[]).map(x=>`<option value="${esc(x)}" ${x===sel?'selected':''}>${esc(x)}</option>`).join('')+units().map(u=>`<option value="${u.no}" ${String(u.no)===String(sel)?'selected':''}>${esc(unitLabel(u.no))}${u.status!=='Occupied'?' ('+esc(u.status)+')':''}</option>`).join('');

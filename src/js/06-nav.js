@@ -39,7 +39,14 @@ function renderNav(){let h=`<div class="logo"><img src="${LOGO}" alt="Site Opera
   if(portal&&/^https:\/\//.test(portal))h+=`<div class="ngrp">The organization</div><a class="nitem" href="${esc(portal)}" target="_blank" rel="noopener" style="text-decoration:none"><span>Staff Portal ↗</span></a>`;
   h+=`<div class="copyr" data-typed>© 2026 Cameron Human Services Technologies. All rights reserved. Fictional data only.</div>`;
   $('#side').innerHTML=h}
-$('#side').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+/* After choosing a page from the menu, focus moves to its heading so keyboard and screen-reader users land on the new page. */
+function focusPage(){const h=$('#view h1')||$('#view');if(!h)return;h.tabIndex=-1;h.focus({preventScroll:true})}
+$('#side').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(b.dataset.go);focusPage()}});
+$('#skipLink').onclick=e=>{e.preventDefault();focusPage()};
+/* Keeps Tab inside an open dialog or form drawer. */
+document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const all=document.querySelectorAll('.dlg'),box=all.length?all[all.length-1]:$('.drawer');if(!box)return;
+  const f=[...box.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]')].filter(x=>!x.disabled&&x.tabIndex>=0&&x.offsetParent!==null);if(!f.length)return;
+  const first=f[0],last=f[f.length-1];if(!box.contains(document.activeElement)){e.preventDefault();first.focus()}else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
 $('#menuBtn').onclick=()=>$('#side').classList.toggle('open');
 function go(id){closeForm();cur=id;try{location.hash=id}catch(e){}$('#side').classList.remove('open');render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'dash';if(h!==cur){closeForm();cur=h;render()}});
@@ -95,6 +102,7 @@ function render(){if(DEVICE_BLOCK)return showDeviceBlock();if(MODE==='api'&&!API
   if(cur==='roomchecks')cur='wellness';
   if(!pageOk(cur)){cur='dash';try{location.hash='dash'}catch(e){}}
   renderHeader();renderNav();renderBanner();phoneBar();const v=$('#view');
+  {const it=NAV.flatMap(g=>g[1]).find(x=>x[0]===cur);const lab=it&&(it[1]||(M[cur]&&M[cur].nav));document.title=(lab?lab+' · ':'')+'SOTS'}
   if(cur==='dash')return renderDash(v);if(cur==='inventory')return renderInventory(v);if(cur==='site')return renderParticipants(v);if(cur==='staff')return renderStaff(v);
   if(cur==='info')return renderInfo(v);if(cur==='schedule')return renderSchedule(v);if(cur==='archive')return renderArchive(v);
   if(cur==='sop')return renderSOP(v);if(cur==='board')return renderBoard(v);if(cur==='pathway')return renderPathway(v);if(cur==='tasks')return renderTasks(v);if(cur==='queue')return renderQueue(v);if(cur==='find')return renderFind(v);if(cur==='exercise')return renderExercise(v);if(cur==='setup')return renderSetup(v);if(cur==='devices')return renderDevices(v);if(cur==='docs')return renderDocs(v);if(cur==='people')return renderPeople(v);if(cur==='mysites')return renderMySites(v);if(M[cur])return renderList(v,cur);cur='dash';renderDash(v)}

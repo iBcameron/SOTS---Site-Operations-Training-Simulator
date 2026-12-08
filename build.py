@@ -55,6 +55,8 @@ scripts = scripts.replace('{{TEMPLATE_CATALOG}}', catalog).replace('{{DOC_RULES}
 def exercise_pack():
     src = json.loads(read(SRC / 'exercises' / 'catalog.json'))
     known = {t['id']: t for t in json.loads(read(SRC / 'templates' / 'catalog.json'))['templates']}
+    teach = json.loads(read(SRC / 'exercises' / 'teaching.json'))
+    comp_ids = [c[0] for c in teach['competencies']]
     seen, groups = set(), []
     for st in src['settings']:
         rows = []
@@ -73,11 +75,25 @@ def exercise_pack():
                 if not t or st['catalogSiteType'] not in t['site_type_ids'] or t.get('enabled_by_default') is not True:
                     sys.exit(f"Exercise pack: {e['id']} uses form {tid}, which this kind of site does not have turned on")
             ho = e['snapshot']['handoff']
-            rows.append({'id': e['id'], 'title': e['title'], 'minutes': e['minutes'], 'theme': e['theme'], 'briefing': e['briefing'],
+            tag = dict(teach['themes'].get(e['theme']) or sys.exit(f"Exercise teaching file: no tags for theme {e['theme']}"))
+            tag.update(teach['overrides'].get(e['id'], {}))
+            if not tag['competencies'] or any(c not in comp_ids for c in tag['competencies']) or tag['level'] not in range(len(teach['levels'])):
+                sys.exit(f"Exercise teaching file: bad tags for {e['id']}")
+            rows.append({'comp': tag['competencies'], 'level': tag['level'], 'id': e['id'], 'title': e['title'], 'minutes': e['minutes'], 'theme': e['theme'], 'briefing': e['briefing'],
                          'objectives': e['objectives'], 'events': e['events'], 'site': e['snapshot']['siteLabel'],
                          'handoff': [ho['siteUpdates'], ho['toFollowUp']], 'docs': docs, 'look': e['instructor']['lookFor']})
         groups.append({'setting': st['setting'], 'label': st['label'], 'exercises': rows})
+    for lid, lab in teach['labs'].items():
+        if lid not in seen:
+            sys.exit(f'Exercise teaching file: lab kit for unknown exercise {lid}')
+        if set(lab['anchors']) != {c['id'] for c in src['rubric']['criteria']} or any(len(a) != 3 for a in lab['anchors'].values()):
+            sys.exit(f'Exercise teaching file: {lid} needs three scoring examples for each rubric criterion')
+    for lid in teach['overrides']:
+        if lid not in seen:
+            sys.exit(f'Exercise teaching file: tags for unknown exercise {lid}')
+    extra = {'teach': {k: teach[k] for k in ('draft', 'draftNote', 'competencies', 'levels', 'evidence', 'review')}, 'labs': teach['labs']}
     pack = {'scale': src['rubric']['scale'], 'criteria': [[c['id'], c['title'], c['descriptor']] for c in src['rubric']['criteria']], 'groups': groups}
+    pack.update(extra)
     return json.dumps(pack, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 ex_pack = exercise_pack()
 if scripts.count('{{EXERCISE_PACK}}') != 1:
