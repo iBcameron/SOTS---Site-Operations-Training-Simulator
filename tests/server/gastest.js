@@ -346,10 +346,10 @@ t('classroom: a student needs no approved device and only gets their sites', () 
 t('classroom: an instructor adds and removes students on their own sites only', () => {
   as('m1@x.org');
   assert.throws(() => run(`setPerson('stu2@school.test','Student',['s2'])`), /your own sites/);
-  assert.throws(() => run(`setPerson('stu2@school.test','Instructor',['s1'])`), /Only an administrator/);
+  assert.throws(() => run(`setPerson('stu2@school.test','Instructor',['s1'])`), /Only the developer/);
   assert.throws(() => run(`setPerson('stu2@school.test','Student',[])`), /at least one site/);
   assert.throws(() => run(`setPerson('not-an-email','Student',['s1'])`), /not a valid email/);
-  assert.throws(() => run(`setPerson('m2@x.org','Student',['s1'])`), /Only an administrator can change/);
+  assert.throws(() => run(`setPerson('m2@x.org','Student',['s1'])`), /Only the developer can change/);
   run(`setPerson('stu2@school.test','Student',['s1'])`);
   assert.deepStrictEqual(run('people()').list.map(p => p.email).filter(e => /^stu/.test(e)).sort(), ['stu1@school.test', 'stu2@school.test']);
   as('m2@x.org');
@@ -379,7 +379,7 @@ t('classroom: an instructor opens a new site, gets access to it, and cannot touc
   assert.throws(() => run(`put('config','main',${JSON.stringify(JSON.stringify(cfg2))})`), /not set up for that site/);
   const cfg3 = JSON.parse(JSON.stringify(run('readConfig_()')));
   delete cfg3.sites.sNew;
-  assert.throws(() => run(`put('config','main',${JSON.stringify(JSON.stringify(cfg3))})`), /Only administrators can remove a site/);
+  assert.throws(() => run(`put('config','main',${JSON.stringify(JSON.stringify(cfg3))})`), /Only the developer can remove a site/);
   run('CLASSROOM = false');
 });
 
@@ -519,6 +519,36 @@ t('templates: controlled reviews need a manager, confirmed attestations and veri
   assert.strictEqual(run(`docOutput(docTemplate('C13'))`), 'disabled'); assert.strictEqual(run(`docOutput(docTemplate('T01'))`), 'disabled'); assert.strictEqual(run(`docOutput(docTemplate('C04'))`), 'internal_redacted_only');
   const sheetRow = env.FILES[run(`siteBook_('ttransition', false)`).id];
   assert(!MAILS.some(m => /C12|C13|restriction/i.test(JSON.stringify(m))), 'no message is sent by any document step');
+});
+
+// ---- roles: Developer at the top; in classroom mode an Administrator is an instructor ----
+t('roles: the developer sees everything and the background files; an instructor is an Administrator limited to their own sites', () => {
+  run('CLASSROOM = true');
+  as('owner@x.org');
+  let w = run('whoami()');
+  assert.strictEqual(w.role, 'Developer'); assert(w.sheetUrl && w.recordsUrl, 'the developer gets the background files');
+  run(`setPerson('teach@school.test','Instructor',['s1'],'Instructor')`);
+  assert.strictEqual(central.getSheetByName('Access').rows.find(r => r[0] === 'teach@school.test')[1], 'Administrator');
+  assert(run('people()').list.some(p => p.email === 'm2@x.org'), 'the developer sees every account');
+  as('teach@school.test', 'x');
+  w = run('whoami()');
+  assert.strictEqual(w.role, 'Administrator');
+  assert(!w.sheetUrl && !w.recordsUrl && !Object.keys(w.siteSheets).length && !Object.keys(w.siteFolders).length, 'an instructor gets no background files');
+  assert(!run('changes(0)').docs.some(d => d.d && d.d.site === 's2'), 'only their own site');
+  run(`setPerson('stu7@school.test','Student',['s1'])`);
+  assert.throws(() => run(`setPerson('stu7@school.test','Student',['s2'])`), /your own sites/);
+  assert.throws(() => run(`setPerson('other@school.test','Instructor',['s1'])`), /Only the developer/);
+  assert.throws(() => run(`setPerson('other@school.test','Developer',['s1'])`), /Only the developer/);
+  assert.throws(() => run(`removePerson('m2@x.org')`), /Only the developer/);
+  assert(!run('people()').list.some(p => p.email === 'm2@x.org' || p.email === 'boss@x.org'), 'an instructor sees only people on their own sites');
+  const c = JSON.parse(JSON.stringify(run('readConfig_()'))); delete c.sites.s2;
+  assert.throws(() => run(`put('config','main',${J(c)})`), /Only the developer can remove a site|not set up/);
+  as('boss@x.org');
+  assert(!run('whoami()').sheetUrl, 'an Administrator row is not a developer in classroom mode');
+  run('CLASSROOM = false');
+  as('boss@x.org');
+  assert(run('whoami()').sheetUrl, 'workplace mode is unchanged: administrators keep the data sheet link');
+  as('owner@x.org'); run(`removePerson('teach@school.test')`); run(`removePerson('stu7@school.test')`);
 });
 
 console.log(ok + ' tests passed');

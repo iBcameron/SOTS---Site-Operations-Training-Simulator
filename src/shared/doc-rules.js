@@ -18,7 +18,7 @@ var DOC_ROLE = {
   workplace: { operations: 'Facilitator', 'case': 'Facilitator', restricted: 'Supervisor', high_restriction: 'Manager', clinical_restricted: 'Manager', controlled: 'Manager' },
   classroom: { operations: 'Facilitator', 'case': 'Facilitator', restricted: 'Facilitator', high_restriction: 'Facilitator', clinical_restricted: 'Facilitator', controlled: 'Facilitator' } };
 var DOC_REVIEW_ROLE = 'Manager';   // marks a controlled review as reviewed or closed, and confirms attestations
-var DOC_RANK = { Viewer: 0, Facilitator: 1, Supervisor: 2, Manager: 3, Administrator: 4 };
+var DOC_RANK = { Viewer: 0, Facilitator: 1, Supervisor: 2, Manager: 3, Administrator: 4, Developer: 5 };
 var DOC_STATE_LABEL = { draft: 'Draft', finalized: 'Finalized', amended: 'Amended', in_review: 'In review', reviewed: 'Reviewed', closed_no_issue: 'Closed, no issue' };
 
 function docTemplate(id, version) {

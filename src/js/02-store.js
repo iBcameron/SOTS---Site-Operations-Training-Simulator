@@ -117,8 +117,9 @@ function offOn(name,ds,i,k){return daysOffApproved(k).find(r=>r.staff===name&&r.
 const schedReqText=r=>isOffReq(r)?`${fmtDate(r.from)}${r.to&&r.to!==r.from?' to '+fmtDate(r.to):''}${(r.offShifts||[]).length?' · '+r.offShifts.join(', ')+' only':' · all shifts'}`:prefText({shifts:r.prefShifts,days:r.prefDays,unavailable:r.unavailable,maxPerWeek:r.maxPerWeek})+(r.effective?` (from ${fmtDate(r.effective)})`:'');
 const toMin=s=>{const m=/^(\d\d):(\d\d)/.exec(s||'');return m?+m[1]*60+ +m[2]:null};
 let DBX=null,USER=null,DL=null,SHARED=false,CAN_WRITE=true,CAN_ADMIN=true,CAN_SCHEDULE=true,MY_UID=null;
-/* Layers, lowest to highest. CAN_ADMIN = Manager and up (kept name), CAN_ORG = Administrator. */
-const RANK={Viewer:0,Facilitator:1,Supervisor:2,Manager:3,Administrator:4};
+/* Layers, lowest to highest. CAN_ADMIN = Manager and up (kept name), CAN_ORG = Administrator and up.
+   Developer is the top layer: everything, plus the background files (the data sheet and Drive folders). */
+const RANK={Viewer:0,Facilitator:1,Supervisor:2,Manager:3,Administrator:4,Developer:5};
 const ROLE_ALIAS={Admin:'Administrator',Staff:'Facilitator'};
 let CLASSROOM=false,ROLE='Administrator',CAN_ORG=true,CAN_REVIEW=true,CAN_PUBLISH=true;
 function applyRole(r){ROLE=ROLE_ALIAS[r]||r||'Viewer';const n=RANK[ROLE]??0;

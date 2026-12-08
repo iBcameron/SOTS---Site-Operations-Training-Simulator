@@ -4,7 +4,8 @@
    Students & Access: instructors add people to their sites and take them off again.
    The server decides what each account may do; this page only shows what it allows.
    ===================================================================== */
-const roleName=r=>CLASSROOM?({Facilitator:'Student',Manager:'Instructor'}[r]||r):r;
+const roleName=r=>CLASSROOM?({Facilitator:'Student',Manager:'Instructor',Administrator:'Instructor'}[r]||r):r;
+const isTop=()=>CLASSROOM?ROLE==='Developer':(RANK[ROLE]??0)>=RANK.Administrator;
 function renderMySites(v){const list=allowedSites().filter(k=>S().sites[k]);
   v.innerHTML=`<h1>My Sites</h1><p class="sub">${list.length?'Choose the site to work in. You only see the sites you have been given access to.':'You have not been given access to a site yet. Ask your instructor to add you.'}</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">${list.map(k=>{const s=S().sites[k],set=SETTINGS[s.setting]||SETTINGS[s.kind==='housing'?'supportive':'transitional'];
@@ -15,7 +16,7 @@ let PEOPLE=null,PEOPLE_ERR='',PEOPLE_BUSY=false;
 async function loadPeople(){if(PEOPLE_BUSY)return;PEOPLE_BUSY=true;try{PEOPLE=(await API.run('people')).list;PEOPLE_ERR=''}catch(e){PEOPLE_ERR=e.message||'Could not load the list.'}PEOPLE_BUSY=false;if(cur==='people')render()}
 function renderPeople(v){
   const mine=allowedSites().filter(k=>S().sites[k]&&S().sites[k].status!=='Archived'),nm=k=>(S().sites[k]||{}).name||k;
-  const roles=CAN_ORG&&ROLE==='Administrator'?['Facilitator','Supervisor','Viewer','Manager','Administrator']:['Facilitator','Supervisor','Viewer'];
+  const roles=isTop()?(CLASSROOM?['Facilitator','Supervisor','Viewer','Administrator']:['Facilitator','Supervisor','Viewer','Manager','Administrator']):['Facilitator','Supervisor','Viewer'];
   if(PEOPLE===null&&!PEOPLE_ERR)loadPeople();
   const rows=(PEOPLE||[]).slice().sort((a,b)=>a.email.localeCompare(b.email));
   v.innerHTML=`<h1>Students &amp; Access</h1><p class="sub">Add people to your sites by email. They sign in with that Google account and see only the sites listed for them.</p>
