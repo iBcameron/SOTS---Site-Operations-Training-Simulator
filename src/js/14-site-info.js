@@ -2,7 +2,7 @@
    SITE INFO & CONTACTS
    ========================================================= */
 function renderInfo(v){const s=site();const ro=siteEditable()?'':'disabled';
-  v.innerHTML=`<h1>Site Info &amp; Contacts<span class="sopref">${esc(s.name)} · ${esc(programLabel())}</span></h1>
+  v.innerHTML=`<h1>Site Info &amp; Contacts<span class="sopref">${esc(s.name)} · ${esc(SETTINGS[siteSetting()].l)}</span></h1>
   <p class="sub">Details, emergency numbers and the contact directory for this site.${ro?' Only managers can change them.':''}</p>
   <div class="grid g2" style="margin-bottom:18px;max-width:820px">
    <div class="fld"><label for="si_name">Site name</label><input id="si_name" ${ro} value="${esc(s.name)}"></div>
@@ -18,6 +18,7 @@ function renderInfo(v){const s=site();const ro=siteEditable()?'':'disabled';
    ${CAN_SCHEDULE?`<div class="fld"><label for="si_pay">First day of a pay period</label><input id="si_pay" ${ro} type="date" value="${esc(s.payStart||'')}"><span class="hint">Any day in the first week of a pay period, past or future. Pay periods run two weeks, Sunday to Saturday${s.payStart?'':` (until set: from ${esc(fmtDate(PAY_ANCHOR_DEFAULT))})`}.</span></div>`:''}
    <div class="fld"><label for="si_nonurgent">Non-urgent channel for the Site Manager</label><input id="si_nonurgent" ${ro} value="${esc(s.nonUrgent||'')}" placeholder="e.g. a shared email address or a named group chat"><span class="hint">For routine questions and updates; replies within 1–2 business days. The Site Manager's personal phone is for urgent and emergency contact only.</span></div>
    <div class="fld"><label for="si_restock">Restock orders go to (email)</label><input id="si_restock" ${ro} type="email" value="${esc(s.restockEmail||'')}" placeholder="manager@example.org"></div></div>
+  ${settingCardHTML()}
   <h2 style="font-size:18px">When to contact the Site Manager</h2>
   <div class="card ref" style="margin-bottom:18px;max-width:980px">${contactGuideHTML()}<p class="meta" style="margin:6px 0 0">Staff Communication &amp; Escalation Protocol · companion to the On-Call Policy.</p></div>
   <h2 style="font-size:18px">Contact &amp; escalation directory</h2>
@@ -26,6 +27,7 @@ function renderInfo(v){const s=site();const ro=siteEditable()?'':'disabled';
     <td>${ro?'':`<button class="btn sm ghost danger" type="button" data-crm="${i}" aria-label="Remove contact ${i+1}">✕</button>`}</td></tr>`).join('')||`<tr><td colspan="5" class="empty">No contacts yet.</td></tr>`}
   </tbody></table></div>
   <div class="toolbar" style="margin-top:10px">${ro?'':`<button class="btn" type="button" id="addContact">＋ Add contact</button>`}<span class="meta" style="margin:0">Check this directory at each monthly review.</span></div>`;
+  bindSettingCard();
   const k=curSite();const fld=(id,f,msg)=>{const el=$(id);el.onchange=()=>cfgSave(()=>{CFG.sites[k][f]=el.value.trim()},msg||'Saved')};
   fld('#si_name','name','Site renamed');fld('#si_addr','address');fld('#si_phone','sitePhone');fld('#si_police','nonEmergency');fld('#si_open','opened');fld('#si_restock','restockEmail','Restock contact saved');fld('#si_nonurgent','nonUrgent','Non-urgent channel saved');if($('#si_fb'))fld('#si_fb','foodbankDates','Foodbank dates saved');if($('#si_pay'))fld('#si_pay','payStart','Pay period saved');if($('#si_ufreq')){const e=$('#si_ufreq');e.onchange=()=>cfgSave(()=>{CFG.sites[k].unitCheckFreq=e.value},'Room check frequency saved')}if($('#si_ustart'))fld('#si_ustart','unitCheckStart','Saved');if($('#si_landlord')){fld('#si_landlord','landlord','Landlord partner saved');fld('#si_prob','probation','Saved')}
   v.querySelectorAll('[data-c]').forEach(el=>el.onchange=()=>cfgSave(()=>{CFG.sites[k].contacts[+el.dataset.c][el.dataset.f]=el.value},'Contact saved'));

@@ -19,7 +19,7 @@ function buildDemo(){
   const pid=no=>(people.find(p=>p.unit===no)||{}).id||'';
   const pname=no=>(people.find(p=>p.unit===no)||{}).name||'';
   const site=mkSite('Harbour House (demo)',12,'shelter');
-  Object.assign(site,{address:'100 Example Street',sitePhone:'555-0100',nonEmergency:'555-0199',opened:day(400),setupDone:true});
+  Object.assign(site,{address:'100 Example Street',sitePhone:'555-0100',nonEmergency:'555-0199',opened:day(400),setupDone:true,setting:'transitional'});
   site.units.forEach(u=>{if(pid(u.no)){u.status='Occupied';u.participantId=pid(u.no)}});
   site.units.find(u=>u.no===5).status='Pending Move-in';
   Object.assign(site.units.find(u=>u.no===12),{status:'Out of service',notes:'Heater being replaced'});
