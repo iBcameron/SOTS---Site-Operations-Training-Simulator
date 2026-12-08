@@ -21,7 +21,10 @@ const settingOf=k=>{const s=(S().sites||{})[k]||{};return SETTINGS[s.setting]?s.
 function setSiteSetting(s,v){if(!SETTINGS[v])return;s.setting=v;delete s.terms;const kind=v==='supportive'?'housing':'shelter';if((s.kind||'shelter')!==kind||!s.program){s.kind=kind;s.program=kind==='housing'?'fulltime':'transitional'}}
 function siteTerms(){const s=site()||{},d=SETTINGS[siteSetting()],t=s.terms||{};const w=(v,f)=>String(v||'').trim().toLowerCase()||f;
   return {person:w(t.person,d.person[0]),people:w(t.people,d.person[1]),unit:w(t.unit,d.unit[0]),units:w(t.units,d.unit[1])}}
-const hiddenPages=()=>(site()||{}).hidden||[];
+/* Pages that run a workplace rather than teach a shift. Hidden at every site until someone who can edit the site turns them on. */
+const OPS_PAGES=['schedule','schedreq','schedpref','rent','parking','pets','requisitions','inventory','archive'];
+const opsOn=()=>!!(site()||{}).ops;
+const hiddenPages=()=>{const h=(site()||{}).hidden||[];return opsOn()?h:h.concat(OPS_PAGES)};
 
 /* ---- Wording: swap "participant" and "unit" in the app's own labels for the site's words.
    Only headings, labels, buttons, menu items and help text are touched, never what someone typed. ---- */
@@ -40,7 +43,7 @@ if(typeof MutationObserver!=='undefined')new MutationObserver(list=>{for(const m
 
 /* ---- The card on Site Info where a manager sets the site's setting, wording and forms ---- */
 function settingCardHTML(){if(!siteEditable())return'';const s=site(),t=siteTerms(),hid=hiddenPages();
-  const pages=NAV.flatMap(([g,items])=>g==='This site'||g==='Reference'||g==='Today'||g==='Documents'?[]:items.map(([id,l])=>[id,l||(M[id]&&M[id].nav)||id,g])).filter(([id])=>{const w=(M[id]&&M[id].kinds)||PAGE_KIND[id];return !w||w.includes(siteKind())});
+  const pages=NAV.flatMap(([g,items])=>g==='This site'||g==='Reference'||g==='Today'||g==='Documents'?[]:items.map(([id,l])=>[id,l||(M[id]&&M[id].nav)||id,g])).filter(([id])=>{const w=(M[id]&&M[id].kinds)||PAGE_KIND[id];return (!w||w.includes(siteKind()))&&(opsOn()||!OPS_PAGES.includes(id))});
   return `<h2 style="font-size:18px">Service setting, wording and forms</h2>
   <div class="card" style="margin-bottom:18px;max-width:980px" id="settingCard">
    <div class="grid g2">
@@ -48,6 +51,7 @@ function settingCardHTML(){if(!siteEditable())return'';const s=site(),t=siteTerm
     <div class="fld"><label for="st_person">The people served are called (one / many)</label><div style="display:flex;gap:8px"><input id="st_person" data-typed value="${esc(t.person)}" aria-label="One person"><input id="st_people" data-typed value="${esc(t.people)}" aria-label="Many people"></div></div>
     <div class="fld"><label for="st_unit">Their space is called (one / many)</label><div style="display:flex;gap:8px"><input id="st_unit" data-typed value="${esc(t.unit)}" aria-label="One space"><input id="st_units" data-typed value="${esc(t.units)}" aria-label="Many spaces"></div></div>
    </div>
+   <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:14px 0 0"><input type="checkbox" id="st_ops" ${opsOn()?'checked':''} style="margin-top:3px"> <span data-typed><b>Show the operations pages at this site</b><br><span class="meta">Schedule builder, schedule requests and preferences, rent, parking, pets, requisitions, inventory and the archive. These run a workplace and are not needed for assignments, so they start hidden. Nothing in them is deleted.</span></span></label>
    <b style="display:block;margin:14px 0 4px">Forms and pages shown at this site</b>
    <p class="meta" style="margin:0 0 8px">Untick anything this site doesn't use. Entries already made are kept and come back if the form is turned on again.</p>
    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 14px">${pages.map(([id,l])=>`<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" data-page="${id}" ${hid.includes(id)?'':'checked'}> <span data-typed>${esc(l)}</span></label>`).join('')}</div>
@@ -56,4 +60,5 @@ function bindSettingCard(){const c=$('#settingCard');if(!c)return;const k=curSit
   $('#st_setting').onchange=e=>cfgSave(()=>{setSiteSetting(CFG.sites[k],e.target.value)},'Service setting changed');
   const term=(id,f)=>{$(id).onchange=e=>cfgSave(()=>{const s=CFG.sites[k];s.terms=Object.assign({},s.terms,{[f]:e.target.value.trim().toLowerCase()})},'Wording saved')};
   term('#st_person','person');term('#st_people','people');term('#st_unit','unit');term('#st_units','units');
+  $('#st_ops').onchange=e=>cfgSave(()=>{const s=CFG.sites[k];if(e.target.checked)s.ops=true;else delete s.ops},e.target.checked?'Operations pages shown':'Operations pages hidden');
   c.querySelectorAll('[data-page]').forEach(b=>b.onchange=()=>cfgSave(()=>{const s=CFG.sites[k],h=new Set(s.hidden||[]);b.checked?h.delete(b.dataset.page):h.add(b.dataset.page);s.hidden=[...h]},b.checked?'Form turned on':'Form turned off'))}

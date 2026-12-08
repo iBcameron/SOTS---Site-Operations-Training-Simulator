@@ -7,7 +7,7 @@ async function setChk(k,v){CHECKS=Object.assign({},CHECKS,{[chkKey(k)]:v,date:to
 function setupChecklistHTML(){const k=curSite(),s=site();if(!CFG||!CAN_ADMIN||s.setupDone||s.status==='Archived')return'';
   const steps=[['Site details: address and site phone',!!(s.address&&s.sitePhone),'info'],['Units added',s.units.length>0,'setup'],
     ['Staff roster (at least 2 active staff)',staffNames().length>=2,'staff'],['Contacts filled in',(s.contacts||[]).some(c=>c.name&&c.reach),'info'],
-    ['Participants moved in',pplOf(k).some(p=>p.status==='Active'),'site'],['Inventory list loaded',(INV[k]||[]).length>0,'inventory']];
+    ['Participants moved in',pplOf(k).some(p=>p.status==='Active'),'site'],['Inventory list loaded',(INV[k]||[]).length>0,'inventory']].filter(x=>pageOk(x[2]));
   const done=steps.filter(x=>x[1]).length;
   return `<div class="card" style="margin-bottom:14px"><div class="toolbar" style="margin:0 0 6px"><b style="font-size:16px">Set up ${esc(s.name)}</b><span class="pill ${done===steps.length?'p-ok':'p-warn'}">${done} / ${steps.length}</span><span style="flex:1"></span><button class="btn sm" type="button" id="setupDone">${done===steps.length?'Done, hide this':'Hide checklist'}</button></div>
    ${steps.map(([l,ok,pg])=>`<div class="task"><div class="st">${ok?pill('Done','ok'):pill('To do','warn')}</div><button class="tt" type="button" data-setup="${pg}"><b>${esc(l)}</b></button></div>`).join('')}</div>`}
@@ -107,6 +107,8 @@ function renderDash(v){
   siteRecs('handoff').filter(r=>r.status!=='Acknowledged').forEach(r=>A.push(['warn',`Handoff not yet acknowledged: ${r.shift} (${fmtDate(r.date)})`,'handoff',r.id]));
   const recent=[];for(const m of MODS)siteRecs(m).forEach(r=>recent.push([m,r]));
   recent.sort((a,b)=>(b[1].updatedAt||b[1].createdAt||'').localeCompare(a[1].updatedAt||a[1].createdAt||''));
+  /* A site that hides a page shows no routine row or alert that leads to it. */
+  for(const L of [[tasks,4],[A,2]])for(let i=L[0].length-1;i>=0;i--){const pg=L[0][i][L[1]];if(pg&&pg!=='dash'&&!pageOk(pg))L[0].splice(i,1)}
   v.innerHTML=`<h1>${hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}${me()?', '+esc(me()):''}</h1><p class="sub">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})} · ${esc(site().name)} · ${esc(sh)}</p>
   ${needsNowHTML()}
   ${quickViewHTML()}
