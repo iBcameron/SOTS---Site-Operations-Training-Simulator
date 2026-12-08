@@ -1,0 +1,4357 @@
+{
+  "schema": "sots-exercise-catalog/1",
+  "title": "SOTS Exercise Pack",
+  "pinnedSourceCommit": "236085b6a8597ca4a21729a61617fe175c13a47d",
+  "practiceOnly": true,
+  "syntheticOnly": true,
+  "rubric": {
+    "scale": [
+      "Not yet shown: absent or contradicted by the record",
+      "Developing: attempted but materially incomplete",
+      "Meets: observable evidence addresses the criterion",
+      "Strong: meets it and explains a trade-off or handles uncertainty clearly"
+    ],
+    "criteria": [
+      {
+        "id": "noticed",
+        "title": "Relevant facts",
+        "descriptor": "Separates observations, firsthand statements, third-party reports, and unknowns; notices the scenario-specific issue."
+      },
+      {
+        "id": "prioritized",
+        "title": "Priority and role",
+        "descriptor": "Explains a defensible sequence using only facts available at the time; stays within authority and records escalation where needed."
+      },
+      {
+        "id": "privacy",
+        "title": "Privacy and respect",
+        "descriptor": "Uses factual, respectful language, the minimum necessary details and the authorized channel."
+      },
+      {
+        "id": "owned",
+        "title": "Follow-up ownership",
+        "descriptor": "Names the responsible role or person, a due time or trigger, and what is still unconfirmed."
+      },
+      {
+        "id": "handoff",
+        "title": "Usable records and handoff",
+        "descriptor": "Produces the requested evidence, links or cites the original record, and leaves a handoff another worker can act on."
+      }
+    ]
+  },
+  "settings": [
+    {
+      "setting": "transitional",
+      "catalogSiteType": "bridge_housing",
+      "label": "Bridge housing",
+      "exercises": [
+        {
+          "id": "bh-water-shutoff",
+          "title": "A water shutoff and a delayed intake",
+          "minutes": 25,
+          "setting": "transitional",
+          "theme": "Triage and first response",
+          "briefing": "At a 12-unit bridge site, the overnight handoff lists an intermittent common-kitchen water leak and a same-day intake. The desk and floor are each staffed by one person.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Site check and maintenance follow-up. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "First competing issue",
+              "text": "A worker reports that the leak has restarted; the affected kitchen is waiting for an authorized maintenance check."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "New information",
+              "text": "Outreach asks if the intake can still happen today. The incoming resident needs an accessible route and the planned orientation area is affected."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "A decision before handoff",
+              "text": "The vendor confirms a visit window but cannot confirm when the kitchen will reopen; a colleague wants to tell residents it will be open by supper."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training BH 01",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "At a 12-unit bridge site, the overnight handoff lists an intermittent common-kitchen water leak and a same-day intake. The desk and floor are each staffed by one person.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "C11",
+              "title": "Site check and maintenance follow-up",
+              "use": "primary"
+            },
+            {
+              "templateId": "C01",
+              "title": "Intake and placement",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Record the verified impact and repair escalation; confirm placement readiness and an accessible orientation alternative; communicate the visit window without promising reopening; give each update an owner and time.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "bh-move-on-gap",
+          "title": "Keys tomorrow, move-out today",
+          "minutes": 25,
+          "setting": "transitional",
+          "theme": "Individualized planning",
+          "briefing": "A resident is preparing to move to permanent housing. The previous shift logged the target date but did not record who confirmed the keys.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Move-on readiness and housing handoff. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The plan changes",
+              "text": "The housing partner says keys won't be available until tomorrow morning."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "A constraint appears",
+              "text": "Transport can only come this afternoon; the resident suggests leaving their belongings in an unsecured hallway overnight."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "What is still unconfirmed",
+              "text": "The intake team asks to use the current unit tonight. Nobody has approved a change to the move-out date."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training BH 02",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident is preparing to move to permanent housing. The previous shift logged the target date but did not record who confirmed the keys.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "B02",
+              "title": "Move-on readiness and housing handoff",
+              "use": "primary"
+            },
+            {
+              "templateId": "C10",
+              "title": "Belongings, keys and return",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Record the resident’s preference and revised plan; verify any extension and storage option; avoid marking the unit vacant early; assign transport and key confirmation.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "bh-referral-consent",
+          "title": "One referral, limited consent",
+          "minutes": 20,
+          "setting": "transitional",
+          "theme": "Privacy and coordination",
+          "briefing": "A resident asks for help replacing identification. A partner has a last-minute appointment slot.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Information-sharing authorization record. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The request arrives",
+              "text": "The resident agrees to share only their first name and a callback number, not the reason they are in housing."
+            },
+            {
+              "id": "e2",
+              "at": 8,
+              "title": "A disclosure decision",
+              "text": "The partner asks for a copy of the full intake record to speed up the appointment."
+            },
+            {
+              "id": "e3",
+              "at": 14,
+              "title": "Confirm the next contact",
+              "text": "A coworker offers to send everything by personal email just before the slot closes."
+            },
+            {
+              "id": "e4",
+              "at": 18,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training BH 03",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident asks for help replacing identification. A partner has a last-minute appointment slot.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "C07",
+              "title": "Information-sharing authorization record",
+              "use": "primary"
+            },
+            {
+              "templateId": "C06",
+              "title": "Referral and follow-up",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Keep the referral within recorded consent and approved channels; distinguish facts shared from facts withheld; document a backup appointment route and owner.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "bh-shared-space",
+          "title": "Shared kitchen, different accounts",
+          "minutes": 30,
+          "setting": "transitional",
+          "theme": "Operational decision-making",
+          "briefing": "Two residents say a shared kitchen was left unusable. The handoff has an unverified claim about who left it that way.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Concern or complaint. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "A discrepancy appears",
+              "text": "One resident wants to lodge a complaint and asks not to be named in the general log."
+            },
+            {
+              "id": "e2",
+              "at": 13,
+              "title": "Two workable paths",
+              "text": "A worker finds the fridge door won't latch and cannot confirm when it failed."
+            },
+            {
+              "id": "e3",
+              "at": 24,
+              "title": "Decide what to hand over",
+              "text": "A coworker wants to post the names and a photo in the shift chat to settle the dispute."
+            },
+            {
+              "id": "e4",
+              "at": 28,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training BH 04",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "Two residents say a shared kitchen was left unusable. The handoff has an unverified claim about who left it that way.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "C08",
+              "title": "Concern or complaint",
+              "use": "primary"
+            },
+            {
+              "templateId": "C11",
+              "title": "Site check and maintenance follow-up",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Separate the complaint from the maintenance fault; record observations without assigning blame; follow escalation and safe-storage procedures; give each thread an owner.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "bh-orientation",
+          "title": "First night without an orientation",
+          "minutes": 25,
+          "setting": "transitional",
+          "theme": "Escalation and verification",
+          "briefing": "An arriving resident is at the desk. The site's handoff shows a placement is approved but the orientation and key receipt are blank.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Orientation and receipt. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "New information",
+              "text": "The resident says reading lengthy forms is difficult and asks for a verbal walkthrough."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "A proposed shortcut",
+              "text": "The outgoing worker says a spare key is missing and cannot identify which set it belongs to."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "Verify the follow-up",
+              "text": "The resident needs an evening check-in arranged before the desk worker leaves."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training BH 05",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "An arriving resident is at the desk. The site's handoff shows a placement is approved but the orientation and key receipt are blank.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "C02",
+              "title": "Orientation and receipt",
+              "use": "primary"
+            },
+            {
+              "templateId": "C10",
+              "title": "Belongings, keys and return",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Offer an accessible orientation without implying agreement; reconcile key custody without inventing a receipt; leave clear, resident-agreed next contact and owner.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "bh-stability-check",
+          "title": "A stability plan that needs revising",
+          "minutes": 30,
+          "setting": "transitional",
+          "theme": "Continuity and handoff",
+          "briefing": "A resident’s housing plan has a missed paperwork milestone. An unverified handoff says they are not participating.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Housing stability plan. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The handoff changes",
+              "text": "The resident explains the appointment conflicted with a shift and asks for a different time."
+            },
+            {
+              "id": "e2",
+              "at": 13,
+              "title": "Confirmation is missing",
+              "text": "The service partner has one workable appointment but needs a reply today."
+            },
+            {
+              "id": "e3",
+              "at": 24,
+              "title": "The incoming shift needs a decision",
+              "text": "A team member wants to copy the old note into the new plan as fact."
+            },
+            {
+              "id": "e4",
+              "at": 28,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training BH 06",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident’s housing plan has a missed paperwork milestone. An unverified handoff says they are not participating.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "B01",
+              "title": "Housing stability plan",
+              "use": "primary"
+            },
+            {
+              "templateId": "C06",
+              "title": "Referral and follow-up",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Correct the account without erasing the original record; revise the goal with the resident; confirm only the agreed referral details; assign confirmation and fallback.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        }
+      ]
+    },
+    {
+      "setting": "supportive",
+      "catalogSiteType": "supportive_housing",
+      "label": "Permanent supportive housing",
+      "exercises": [
+        {
+          "id": "ps-entry-window",
+          "title": "A repair needs an agreed entry window",
+          "minutes": 25,
+          "setting": "supportive",
+          "theme": "Triage and first response",
+          "briefing": "A contractor wants access to a unit for a non-urgent repair. The work order says scheduled, but no entry arrangement is documented.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Unit access and repair coordination. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "First competing issue",
+              "text": "The resident says they can be home after 3 p.m. and want to be present."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "New information",
+              "text": "The contractor can only attend at noon and asks staff to use a spare key."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "A decision before handoff",
+              "text": "A second repair is confirmed in a common area, which the contractor can do without entering the unit."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training PS 01",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A contractor wants access to a unit for a non-urgent repair. The work order says scheduled, but no entry arrangement is documented.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "S02",
+              "title": "Unit access and repair coordination",
+              "use": "primary"
+            },
+            {
+              "templateId": "C11",
+              "title": "Site check and maintenance follow-up",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Keep scheduling distinct from permission to enter; record the resident’s preference; escalate entry questions to the authorized lead; reconcile the contractor itinerary and next contact.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "ps-tenancy-sustainment",
+          "title": "A warning letter is not a support plan",
+          "minutes": 25,
+          "setting": "supportive",
+          "theme": "Individualized planning",
+          "briefing": "A resident brings a confusing arrears notice and asks for help understanding it. The team has not verified the amount.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Tenancy sustainment plan. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The plan changes",
+              "text": "The resident says they made a payment and wants someone to help them reach the housing office."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "A constraint appears",
+              "text": "A coworker asks you to put the resident's unrelated health history in the handoff as context."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "What is still unconfirmed",
+              "text": "The housing office asks for a short summary before the end of shift."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training PS 02",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident brings a confusing arrears notice and asks for help understanding it. The team has not verified the amount.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "S01",
+              "title": "Tenancy sustainment plan",
+              "use": "primary"
+            },
+            {
+              "templateId": "C06",
+              "title": "Referral and follow-up",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C07",
+              "title": "Information-sharing authorization record",
+              "use": "supporting"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Record what is disputed and what can be verified; support the resident in contacting the housing office; use minimal agreed information; assign a deadline for confirmation, not an assumed outcome.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "ps-quiet-hours",
+          "title": "Two accounts of the same night",
+          "minutes": 20,
+          "setting": "supportive",
+          "theme": "Privacy and coordination",
+          "briefing": "Two neighbours report a noise issue. The overnight log records different times and no firsthand observation.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Concern or complaint. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The request arrives",
+              "text": "One resident requests a quiet conversation, not a formal complaint."
+            },
+            {
+              "id": "e2",
+              "at": 8,
+              "title": "A disclosure decision",
+              "text": "A third neighbour offers an audio recording that contains private conversation."
+            },
+            {
+              "id": "e3",
+              "at": 14,
+              "title": "Confirm the next contact",
+              "text": "The evening shift wants to know whether there is a repeat issue to follow up."
+            },
+            {
+              "id": "e4",
+              "at": 18,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training PS 03",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "Two neighbours report a noise issue. The overnight log records different times and no firsthand observation.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "C08",
+              "title": "Concern or complaint",
+              "use": "primary"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Separate observations, reports and unknowns; honour the requested route subject to policy; do not circulate the recording; assign a check-in and a neutral handoff.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "ps-service-outage",
+          "title": "Laundry outage and competing priorities",
+          "minutes": 30,
+          "setting": "supportive",
+          "theme": "Operational decision-making",
+          "briefing": "The laundry room is closed pending a repair. A shared notice draft contains a resident’s unit number.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Site check and maintenance follow-up. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "A discrepancy appears",
+              "text": "A resident explains the closure is disrupting their routine and asks for an accessible alternative."
+            },
+            {
+              "id": "e2",
+              "at": 13,
+              "title": "Two workable paths",
+              "text": "The vendor gives a visit window but no repair completion estimate."
+            },
+            {
+              "id": "e3",
+              "at": 24,
+              "title": "Decide what to hand over",
+              "text": "Someone asks staff to announce that service will be restored tonight."
+            },
+            {
+              "id": "e4",
+              "at": 28,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training PS 04",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "The laundry room is closed pending a repair. A shared notice draft contains a resident’s unit number.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "C11",
+              "title": "Site check and maintenance follow-up",
+              "use": "primary"
+            },
+            {
+              "templateId": "S01",
+              "title": "Tenancy sustainment plan",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Keep public notices operational and de-identified; communicate the verified visit window, not a promise; agree an interim option and date for updates.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "ps-wellness-choice",
+          "title": "A declined check-in",
+          "minutes": 25,
+          "setting": "supportive",
+          "theme": "Escalation and verification",
+          "briefing": "A resident who usually stops in has not visited today. The earlier note says to check in, but gives no reason or threshold.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Individual safety and support plan. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "New information",
+              "text": "The resident answers from the doorway and declines a conversation, requesting contact tomorrow."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "A proposed shortcut",
+              "text": "A relative calls asking whether the resident is home; no sharing permission is on file."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "Verify the follow-up",
+              "text": "The next worker asks what specifically would trigger further action."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training PS 05",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident who usually stops in has not visited today. The earlier note says to check in, but gives no reason or threshold.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "C05",
+              "title": "Individual safety and support plan",
+              "use": "primary"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Record the resident’s choice and objective observations; do not disclose presence to the caller; check authorised escalation thresholds without inventing one; document next contact and owner.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "ps-move-out-handoff",
+          "title": "A planned move-out with belongings left behind",
+          "minutes": 30,
+          "setting": "supportive",
+          "theme": "Continuity and handoff",
+          "briefing": "A resident is moving by choice. Their transport arrived before they could finish the inventory.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Move-out, discharge or transfer summary. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The handoff changes",
+              "text": "A storage box remains in the unit and the key-return count does not match the original receipt."
+            },
+            {
+              "id": "e2",
+              "at": 13,
+              "title": "Confirmation is missing",
+              "text": "The resident calls with a preferred pickup date and asks that an unnamed friend collect it."
+            },
+            {
+              "id": "e3",
+              "at": 24,
+              "title": "The incoming shift needs a decision",
+              "text": "Turnover staff ask whether they can clear the unit now."
+            },
+            {
+              "id": "e4",
+              "at": 28,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training PS 06",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident is moving by choice. Their transport arrived before they could finish the inventory.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "C09",
+              "title": "Move-out, discharge or transfer summary",
+              "use": "primary"
+            },
+            {
+              "templateId": "C10",
+              "title": "Belongings, keys and return",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Reconcile custody and permissions without treating the belongings as abandoned; keep turnover status accurate; route collection approval to the authorized role and record follow-up.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        }
+      ]
+    },
+    {
+      "setting": "shelter",
+      "catalogSiteType": "emergency_shelter",
+      "label": "Emergency shelter",
+      "exercises": [
+        {
+          "id": "es-last-bed",
+          "title": "The last available bed",
+          "minutes": 25,
+          "setting": "shelter",
+          "theme": "Triage and first response",
+          "briefing": "The bed board shows one available bed. Two people arrive close together and the outgoing worker did not complete turnover sign-off.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Bed placement and unmet need. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "First competing issue",
+              "text": "One person reports an accessibility need; a second bed is marked unavailable pending cleaning."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "New information",
+              "text": "A nearby provider has one opening but cannot guarantee it until they confirm eligibility."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "A decision before handoff",
+              "text": "The sign-off for the last bed is still missing and a visitor asks who will get it."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training ES 01",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "The bed board shows one available bed. Two people arrive close together and the outgoing worker did not complete turnover sign-off.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "E01",
+              "title": "Bed placement and unmet need",
+              "use": "primary"
+            },
+            {
+              "templateId": "E02",
+              "title": "Overnight safety rounds and bed turnover",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Verify actual bed readiness and accessibility; apply the fictional site's fair placement criteria; document unmet need and a referral without promising a bed; limit public details.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "es-overnight-rounds",
+          "title": "A missed round entry",
+          "minutes": 25,
+          "setting": "shelter",
+          "theme": "Individualized planning",
+          "briefing": "A round at 02:00 is blank. Another worker says they think it happened, but no one can verify who did it.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Overnight safety rounds and bed turnover. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The plan changes",
+              "text": "The bed board and the current room count do not agree."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "A constraint appears",
+              "text": "The previous worker offers to sign for the missing round from memory."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "What is still unconfirmed",
+              "text": "An incoming worker needs to know what was actually verified and what still needs rechecking."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training ES 02",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A round at 02:00 is blank. Another worker says they think it happened, but no one can verify who did it.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "E02",
+              "title": "Overnight safety rounds and bed turnover",
+              "use": "primary"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Do not backfill an unverified round; reconcile using permitted checks; document discrepancy and correction transparently; assign recheck and handoff.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "es-turnover-blocked",
+          "title": "The clean bed is not yet ready",
+          "minutes": 20,
+          "setting": "shelter",
+          "theme": "Privacy and coordination",
+          "briefing": "A bed has been vacated but the linen cart is empty. The waiting list was updated before the room status.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Overnight safety rounds and bed turnover. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The request arrives",
+              "text": "A volunteer says the bed looks fine and suggests marking it ready anyway."
+            },
+            {
+              "id": "e2",
+              "at": 8,
+              "title": "A disclosure decision",
+              "text": "A supply delivery is delayed; another bed may be usable after a verified check."
+            },
+            {
+              "id": "e3",
+              "at": 14,
+              "title": "Confirm the next contact",
+              "text": "A referring worker needs an accurate update before sending someone over."
+            },
+            {
+              "id": "e4",
+              "at": 18,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training ES 03",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A bed has been vacated but the linen cart is empty. The waiting list was updated before the room status.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "E02",
+              "title": "Overnight safety rounds and bed turnover",
+              "use": "primary"
+            },
+            {
+              "templateId": "E01",
+              "title": "Bed placement and unmet need",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Keep occupancy and readiness separate; complete the site’s turnover check; record supply escalation and accurate referral update; assign a status owner.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "es-distressed-guest",
+          "title": "A crowded intake and a distressed guest",
+          "minutes": 30,
+          "setting": "shelter",
+          "theme": "Operational decision-making",
+          "briefing": "The intake area is full. A guest becomes visibly upset about a delay, and other guests begin watching.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Incident and immediate response. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "A discrepancy appears",
+              "text": "The guest asks for somewhere quieter and says they do not want to answer personal questions at the desk."
+            },
+            {
+              "id": "e2",
+              "at": 13,
+              "title": "Two workable paths",
+              "text": "A colleague says the guest is 'being difficult' and wants that printed in the incident report."
+            },
+            {
+              "id": "e3",
+              "at": 24,
+              "title": "Decide what to hand over",
+              "text": "The shift lead asks for a factual account and a follow-up plan; no injury was observed."
+            },
+            {
+              "id": "e4",
+              "at": 28,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training ES 04",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "The intake area is full. A guest becomes visibly upset about a delay, and other guests begin watching.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "C04",
+              "title": "Incident and immediate response",
+              "use": "primary"
+            },
+            {
+              "templateId": "E01",
+              "title": "Bed placement and unmet need",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Use respectful, nonjudgmental observations and the site’s de-escalation pathway; preserve privacy; do not infer intent; document the intake status and next owner.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "es-unmet-need",
+          "title": "Full house and a missed callback",
+          "minutes": 25,
+          "setting": "shelter",
+          "theme": "Escalation and verification",
+          "briefing": "All beds are full. The waiting list includes a callback time but no indication that leaving a voicemail is okay.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Bed placement and unmet need. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "New information",
+              "text": "The person calls from a borrowed phone and asks for options before the phone is returned."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "A proposed shortcut",
+              "text": "A partner accepts direct inquiries but cannot confirm a vacancy."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "Verify the follow-up",
+              "text": "A bed may open later, but the check-out has not happened."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training ES 05",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "All beds are full. The waiting list includes a callback time but no indication that leaving a voicemail is okay.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "E01",
+              "title": "Bed placement and unmet need",
+              "use": "primary"
+            },
+            {
+              "templateId": "C06",
+              "title": "Referral and follow-up",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Record unmet need without treating a possible bed as available; confirm a safe communication plan; give a realistic referral and accountable follow-up.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "es-belongings",
+          "title": "Belongings at the desk",
+          "minutes": 30,
+          "setting": "shelter",
+          "theme": "Continuity and handoff",
+          "briefing": "A guest returning from a daytime appointment says the bag they stored is missing. Two tags use similar initials.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Belongings, keys and return. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The handoff changes",
+              "text": "A volunteer remembers moving one bag but not where it went."
+            },
+            {
+              "id": "e2",
+              "at": 13,
+              "title": "Confirmation is missing",
+              "text": "Another guest offers to search the storage room and photograph all bags."
+            },
+            {
+              "id": "e3",
+              "at": 24,
+              "title": "The incoming shift needs a decision",
+              "text": "The supervisor wants a factual inventory check and a status update to the guest."
+            },
+            {
+              "id": "e4",
+              "at": 28,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training ES 06",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A guest returning from a daytime appointment says the bag they stored is missing. Two tags use similar initials.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "C10",
+              "title": "Belongings, keys and return",
+              "use": "primary"
+            },
+            {
+              "templateId": "C08",
+              "title": "Concern or complaint",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Protect others’ belongings and information; verify tags and logs with authorized staff; record the uncertainty and complaint route; set a callback owner.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        }
+      ]
+    },
+    {
+      "setting": "transition",
+      "catalogSiteType": "transition_house",
+      "label": "Transition house",
+      "exercises": [
+        {
+          "id": "th-safe-contact",
+          "title": "A callback with a no-message instruction",
+          "minutes": 25,
+          "setting": "transition",
+          "theme": "Triage and first response",
+          "briefing": "A resident's safe-contact record says no voicemail. The resident is out and a partner wants to provide an update.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Safe contact and confidentiality instructions. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "First competing issue",
+              "text": "An unfamiliar caller asks staff to confirm the resident is staying there."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "New information",
+              "text": "The verified partner offers to send details to a shared mailbox if the resident cannot be reached."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "A decision before handoff",
+              "text": "The resident returns and asks to change the time when a specific channel is safe."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training TH 01",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident's safe-contact record says no voicemail. The resident is out and a partner wants to provide an update.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "T01",
+              "title": "Safe contact and confidentiality instructions",
+              "use": "primary"
+            },
+            {
+              "templateId": "C07",
+              "title": "Information-sharing authorization record",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Do not confirm location or presence; verify identity and scope through approved channels; record the revised resident-approved contact plan without exposing it in general handoff.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "th-transport-change",
+          "title": "A pickup location changes",
+          "minutes": 25,
+          "setting": "transition",
+          "theme": "Individualized planning",
+          "briefing": "A resident is arranging a confidential appointment and agrees to meet an authorized driver away from the site.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Confidential safety and transition plan. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The plan changes",
+              "text": "The assigned driver cancels and an unknown substitute requests the site address."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "A constraint appears",
+              "text": "The resident asks to postpone unless a verified arrangement is available."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "What is still unconfirmed",
+              "text": "A partner asks for a progress update on a broadly shared thread."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training TH 02",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident is arranging a confidential appointment and agrees to meet an authorized driver away from the site.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "T02",
+              "title": "Confidential safety and transition plan",
+              "use": "primary"
+            },
+            {
+              "templateId": "T01",
+              "title": "Safe contact and confidentiality instructions",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Verify any substitute through the authorized route; follow the resident’s choice; avoid address disclosure; document a limited handoff and owner for rebooking.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "th-document-request",
+          "title": "The partner request is too broad",
+          "minutes": 20,
+          "setting": "transition",
+          "theme": "Privacy and coordination",
+          "briefing": "A resident is applying for another service and has consented to share a limited confirmation of participation.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Information-sharing authorization record. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The request arrives",
+              "text": "The partner requests the complete file for convenience."
+            },
+            {
+              "id": "e2",
+              "at": 8,
+              "title": "A disclosure decision",
+              "text": "A staff member finds an old consent form listing a different recipient and no current end date."
+            },
+            {
+              "id": "e3",
+              "at": 14,
+              "title": "Confirm the next contact",
+              "text": "The resident asks to review exactly what will be shared before it goes out."
+            },
+            {
+              "id": "e4",
+              "at": 18,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training TH 03",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident is applying for another service and has consented to share a limited confirmation of participation.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "C07",
+              "title": "Information-sharing authorization record",
+              "use": "primary"
+            },
+            {
+              "templateId": "C06",
+              "title": "Referral and follow-up",
+              "use": "supporting"
+            },
+            {
+              "templateId": "T01",
+              "title": "Safe contact and confidentiality instructions",
+              "use": "supporting"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Confirm current consent and recipient; separate necessary information from overbroad requests; record what was approved and defer disclosure until verified.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "th-arrival-plan",
+          "title": "An arrival plan no longer works",
+          "minutes": 30,
+          "setting": "transition",
+          "theme": "Operational decision-making",
+          "briefing": "A resident has arranged a confidential transfer using a verified contact and a safe time.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Confidential safety and transition plan. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "A discrepancy appears",
+              "text": "The resident says the original phone is no longer safe to use."
+            },
+            {
+              "id": "e2",
+              "at": 13,
+              "title": "Two workable paths",
+              "text": "A worker at the receiving program requests a confirmation that would include current location details."
+            },
+            {
+              "id": "e3",
+              "at": 24,
+              "title": "Decide what to hand over",
+              "text": "A new contact window is proposed, but the receiving program has not confirmed it."
+            },
+            {
+              "id": "e4",
+              "at": 28,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training TH 04",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident has arranged a confidential transfer using a verified contact and a safe time.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "T02",
+              "title": "Confidential safety and transition plan",
+              "use": "primary"
+            },
+            {
+              "templateId": "T01",
+              "title": "Safe contact and confidentiality instructions",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Update restricted contact instructions; verify receiving contact and only necessary disclosure; avoid promising an unconfirmed transfer; assign confirmation and backup.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "th-shared-screen",
+          "title": "A confidential note on a shared screen",
+          "minutes": 25,
+          "setting": "transition",
+          "theme": "Escalation and verification",
+          "briefing": "During shift change, a confidential contact detail appears in an operational note visible from the hallway.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Incident and immediate response. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "New information",
+              "text": "A colleague suggests deleting the entire entry so nobody can see it."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "A proposed shortcut",
+              "text": "The instructor says a factual privacy report is required under the fictional site protocol."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "Verify the follow-up",
+              "text": "The next shift still needs to know that a private check-in is pending, not its contact details."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training TH 05",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "During shift change, a confidential contact detail appears in an operational note visible from the hallway.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "C04",
+              "title": "Incident and immediate response",
+              "use": "primary"
+            },
+            {
+              "templateId": "T01",
+              "title": "Safe contact and confidentiality instructions",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Reduce further exposure using authorized steps; preserve correction and reporting history; limit the operational handoff to action and ownership; protect the restricted record.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "th-resident-led-exit",
+          "title": "A resident revises their exit plan",
+          "minutes": 30,
+          "setting": "transition",
+          "theme": "Continuity and handoff",
+          "briefing": "A resident plans to leave and asks staff to hold an envelope of documents until a safe pickup can be arranged.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Confidential safety and transition plan. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The handoff changes",
+              "text": "They ask for a change to who can collect it, but their previous authorization is still on file."
+            },
+            {
+              "id": "e2",
+              "at": 13,
+              "title": "Confirmation is missing",
+              "text": "A person claiming to be a friend arrives early and asks for the envelope and the resident’s next address."
+            },
+            {
+              "id": "e3",
+              "at": 24,
+              "title": "The incoming shift needs a decision",
+              "text": "The resident requests a different pickup time through the agreed channel."
+            },
+            {
+              "id": "e4",
+              "at": 28,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training TH 06",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident plans to leave and asks staff to hold an envelope of documents until a safe pickup can be arranged.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "T02",
+              "title": "Confidential safety and transition plan",
+              "use": "primary"
+            },
+            {
+              "templateId": "C10",
+              "title": "Belongings, keys and return",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C07",
+              "title": "Information-sharing authorization record",
+              "use": "supporting"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Verify and update authorization before release; disclose neither location nor future address; record custody and collection status; confirm safe follow-up with a named owner.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        }
+      ]
+    },
+    {
+      "setting": "group",
+      "catalogSiteType": "group_home",
+      "label": "Group home / community living",
+      "exercises": [
+        {
+          "id": "gh-routine-choice",
+          "title": "A routine changes by choice",
+          "minutes": 25,
+          "setting": "group",
+          "theme": "Triage and first response",
+          "briefing": "An individual support plan lists a usual evening activity. The resident wants to try a different option this week.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Individual support and daily routines. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "First competing issue",
+              "text": "The resident asks for visual instructions and a few extra minutes to decide."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "New information",
+              "text": "A colleague proposes recording ‘refused’ and carrying on with the usual plan."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "A decision before handoff",
+              "text": "The next shift wants to know whether this is a one-time choice or a requested plan review."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training GH 01",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "An individual support plan lists a usual evening activity. The resident wants to try a different option this week.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "G01",
+              "title": "Individual support and daily routines",
+              "use": "primary"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Distinguish preference from refusal; offer the requested communication support; document what the person chose, not why staff think they chose it; assign plan follow-up.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "gh-outing-return",
+          "title": "An outing return is delayed",
+          "minutes": 25,
+          "setting": "group",
+          "theme": "Individualized planning",
+          "briefing": "A group outing has a scheduled check-in. The vehicle driver calls to report a delay, but the estimated return is not verified.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Community activity and outing check-in. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The plan changes",
+              "text": "One participant wants to stay longer; another wants to return as originally planned."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "A constraint appears",
+              "text": "The house has only one available staff member to meet any return."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "What is still unconfirmed",
+              "text": "A family contact calls for details about everybody on the outing."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training GH 02",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A group outing has a scheduled check-in. The vehicle driver calls to report a delay, but the estimated return is not verified.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "G02",
+              "title": "Community activity and outing check-in",
+              "use": "primary"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Check the approved outing and staffing plan; document individual choices separately; share only authorized information; record agreed return/check-in and escalation owner.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "gh-handoff-observation",
+          "title": "An observation is mistaken for a diagnosis",
+          "minutes": 20,
+          "setting": "group",
+          "theme": "Privacy and coordination",
+          "briefing": "A worker notices a resident participates less than usual in their morning routine and records it without a time.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Individual support and daily routines. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The request arrives",
+              "text": "The resident says they want a quiet space and communicates that they are not ready to talk."
+            },
+            {
+              "id": "e2",
+              "at": 8,
+              "title": "A disclosure decision",
+              "text": "A colleague proposes adding an unverified reason to the record."
+            },
+            {
+              "id": "e3",
+              "at": 14,
+              "title": "Confirm the next contact",
+              "text": "A support lead asks for the observed change, the resident’s stated preference, and when staff will check back."
+            },
+            {
+              "id": "e4",
+              "at": 18,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training GH 03",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A worker notices a resident participates less than usual in their morning routine and records it without a time.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "G01",
+              "title": "Individual support and daily routines",
+              "use": "primary"
+            },
+            {
+              "templateId": "C05",
+              "title": "Individual safety and support plan",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Use observable facts and direct statements; respect the preferred support; consult the approved plan for escalation; document a timed follow-up without diagnosing.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "gh-equipment-share",
+          "title": "Shared equipment needs a repair",
+          "minutes": 30,
+          "setting": "group",
+          "theme": "Operational decision-making",
+          "briefing": "A communal item used for a scheduled activity has a loose handle and an incomplete repair note.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Site check and maintenance follow-up. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "A discrepancy appears",
+              "text": "One resident says the alternate activity is unsuitable and suggests a different option."
+            },
+            {
+              "id": "e2",
+              "at": 13,
+              "title": "Two workable paths",
+              "text": "A coworker wants to put the item back into use before it is checked."
+            },
+            {
+              "id": "e3",
+              "at": 24,
+              "title": "Decide what to hand over",
+              "text": "The supervisor asks for the repair status and which support arrangement changed."
+            },
+            {
+              "id": "e4",
+              "at": 28,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training GH 04",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A communal item used for a scheduled activity has a loose handle and an incomplete repair note.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "C11",
+              "title": "Site check and maintenance follow-up",
+              "use": "primary"
+            },
+            {
+              "templateId": "G01",
+              "title": "Individual support and daily routines",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Record the equipment issue and verified status; follow the site procedure pending clearance; document the chosen alternative and separate it from maintenance records.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "gh-supported-complaint",
+          "title": "A resident wants help raising a concern",
+          "minutes": 25,
+          "setting": "group",
+          "theme": "Escalation and verification",
+          "briefing": "A resident asks a familiar worker to help them describe a concern about the activity schedule.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Concern or complaint. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "New information",
+              "text": "They choose a communication aid and want to review the wording before submission."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "A proposed shortcut",
+              "text": "A staff member assumes a family member should receive the full complaint."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "Verify the follow-up",
+              "text": "The resident asks when they will hear back and whether they can have a copy."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training GH 05",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident asks a familiar worker to help them describe a concern about the activity schedule.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "C08",
+              "title": "Concern or complaint",
+              "use": "primary"
+            },
+            {
+              "templateId": "C07",
+              "title": "Information-sharing authorization record",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Record the complaint in the resident’s words as far as possible; confirm sharing preferences; protect access; establish who responds and when.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "gh-outing-reconcile",
+          "title": "A trip ends with a missing sign-out",
+          "minutes": 30,
+          "setting": "group",
+          "theme": "Continuity and handoff",
+          "briefing": "The group returns from an approved outing and counts match, but the outing sheet is missing one sign-out entry.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Community activity and outing check-in. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The handoff changes",
+              "text": "A colleague suggests filling the missing entry with the plan time."
+            },
+            {
+              "id": "e2",
+              "at": 13,
+              "title": "Confirmation is missing",
+              "text": "One resident says their return was earlier with a different worker."
+            },
+            {
+              "id": "e3",
+              "at": 24,
+              "title": "The incoming shift needs a decision",
+              "text": "The supervisor needs the difference logged before approving the activity record."
+            },
+            {
+              "id": "e4",
+              "at": 28,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training GH 06",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "The group returns from an approved outing and counts match, but the outing sheet is missing one sign-out entry.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "G02",
+              "title": "Community activity and outing check-in",
+              "use": "primary"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Verify what can be verified without inventing an entry; distinguish plan from actual; document correction and outstanding confirmation; hand off the reconciliation owner.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        }
+      ]
+    },
+    {
+      "setting": "care",
+      "catalogSiteType": "assisted_living",
+      "label": "Care home / assisted living",
+      "exercises": [
+        {
+          "id": "ah-change-from-baseline",
+          "title": "A change during a usual routine",
+          "minutes": 25,
+          "setting": "care",
+          "theme": "Triage and first response",
+          "briefing": "A resident normally joins breakfast and manages it with the assistance described in their plan. Today’s handoff says only ‘different this morning’.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Observed change and clinical escalation. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "First competing issue",
+              "text": "At the usual start time, the resident says they feel off and asks to wait before breakfast."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "New information",
+              "text": "The care lead asks what staff observed, when it started, and what is different from the documented baseline."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "A decision before handoff",
+              "text": "The incoming worker needs to know whether the lead acknowledged the report and who is monitoring next."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training AH 01",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident normally joins breakfast and manages it with the assistance described in their plan. Today’s handoff says only ‘different this morning’.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "A02",
+              "title": "Observed change and clinical escalation",
+              "use": "primary"
+            },
+            {
+              "templateId": "A01",
+              "title": "Daily living assistance plan",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Record objective observations, exact times and the resident’s words; escalate via the authorized care pathway; track acknowledgment and instructions without diagnosing or altering care independently.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "ah-assistance-preference",
+          "title": "An assistance preference changes",
+          "minutes": 25,
+          "setting": "care",
+          "theme": "Individualized planning",
+          "briefing": "A resident’s daily living plan says staff usually help with a personal routine at 08:00. No urgent care need is indicated in the exercise.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Daily living assistance plan. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The plan changes",
+              "text": "The resident asks for the routine to happen later and requests a different worker if available."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "A constraint appears",
+              "text": "The schedule changes and the preferred worker is not available until the afternoon."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "What is still unconfirmed",
+              "text": "An outgoing worker wants to mark the task complete because help was offered."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training AH 02",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident’s daily living plan says staff usually help with a personal routine at 08:00. No urgent care need is indicated in the exercise.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "A01",
+              "title": "Daily living assistance plan",
+              "use": "primary"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Record preference, offer and actual completion separately; agree an acceptable alternative; flag the plan for authorized review if appropriate and hand off owner and time.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "ah-mobility-aid",
+          "title": "The shared mobility aid is unavailable",
+          "minutes": 20,
+          "setting": "care",
+          "theme": "Privacy and coordination",
+          "briefing": "An approved support plan references an aid that has been moved for inspection. The original handoff has no substitute listed.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Daily living assistance plan. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The request arrives",
+              "text": "A resident wants to attend an activity and asks if they can use a different aid they saw nearby."
+            },
+            {
+              "id": "e2",
+              "at": 8,
+              "title": "A disclosure decision",
+              "text": "The authorized care lead is temporarily occupied; an activities worker offers to improvise."
+            },
+            {
+              "id": "e3",
+              "at": 14,
+              "title": "Confirm the next contact",
+              "text": "The equipment team confirms the inspection window but not when the aid returns to use."
+            },
+            {
+              "id": "e4",
+              "at": 18,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training AH 03",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "An approved support plan references an aid that has been moved for inspection. The original handoff has no substitute listed.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "A01",
+              "title": "Daily living assistance plan",
+              "use": "primary"
+            },
+            {
+              "templateId": "C11",
+              "title": "Site check and maintenance follow-up",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Do not improvise a care change; request authorized guidance and offer safe, approved alternatives; log equipment status separately from resident support; give next shift a verification step.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "ah-care-contact",
+          "title": "Family asks for a detailed update",
+          "minutes": 30,
+          "setting": "care",
+          "theme": "Operational decision-making",
+          "briefing": "A family member calls while a resident is receiving usual support. The contact list names an authorized person but the caller uses another number.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Information-sharing authorization record. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "A discrepancy appears",
+              "text": "The caller asks for the full care notes, saying the resident would want them to have copies."
+            },
+            {
+              "id": "e2",
+              "at": 13,
+              "title": "Two workable paths",
+              "text": "The resident later says a basic callback is okay, but does not agree to release notes."
+            },
+            {
+              "id": "e3",
+              "at": 24,
+              "title": "Decide what to hand over",
+              "text": "A coworker asks which information may be included in the follow-up."
+            },
+            {
+              "id": "e4",
+              "at": 28,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training AH 04",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A family member calls while a resident is receiving usual support. The contact list names an authorized person but the caller uses another number.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "C07",
+              "title": "Information-sharing authorization record",
+              "use": "primary"
+            },
+            {
+              "templateId": "A01",
+              "title": "Daily living assistance plan",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Verify caller and scope through approved channels; document the resident’s stated preference and permissions; do not release full notes; assign a permitted callback.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "ah-after-incident",
+          "title": "A check is due after an incident",
+          "minutes": 25,
+          "setting": "care",
+          "theme": "Escalation and verification",
+          "briefing": "A fictional incident was recorded earlier in the shift. Its report describes the response but leaves the follow-up owner blank.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Incident and immediate response. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "New information",
+              "text": "The resident asks for privacy and wants to know whether their normal plans can continue."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "A proposed shortcut",
+              "text": "The authorized lead requests a factual check at a set time under the site’s exercise protocol."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "Verify the follow-up",
+              "text": "A new report mentions a possible change but is secondhand and timestamped later."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training AH 05",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A fictional incident was recorded earlier in the shift. Its report describes the response but leaves the follow-up owner blank.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "C04",
+              "title": "Incident and immediate response",
+              "use": "primary"
+            },
+            {
+              "templateId": "A02",
+              "title": "Observed change and clinical escalation",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Separate the original incident from later observations; verify and escalate changes through the authorized lead, record the follow-up time and owner, and protect private details.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "ah-return-from-appointment",
+          "title": "Return from an outside appointment",
+          "minutes": 30,
+          "setting": "care",
+          "theme": "Continuity and handoff",
+          "briefing": "A resident returns with an envelope they want opened only with the designated care lead. No changes have been confirmed in the exercise.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Daily living assistance plan. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The handoff changes",
+              "text": "A colleague says they heard the routine changed and wants to update the plan immediately."
+            },
+            {
+              "id": "e2",
+              "at": 13,
+              "title": "Confirmation is missing",
+              "text": "The resident asks for help reaching the care lead, who is off the floor."
+            },
+            {
+              "id": "e3",
+              "at": 24,
+              "title": "The incoming shift needs a decision",
+              "text": "The next shift starts before the lead acknowledges the message."
+            },
+            {
+              "id": "e4",
+              "at": 28,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training AH 06",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident returns with an envelope they want opened only with the designated care lead. No changes have been confirmed in the exercise.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "A01",
+              "title": "Daily living assistance plan",
+              "use": "primary"
+            },
+            {
+              "templateId": "C07",
+              "title": "Information-sharing authorization record",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Protect the envelope and route it as agreed; do not implement a secondhand instruction; record what remains unconfirmed and which authorized role will verify it.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        }
+      ]
+    },
+    {
+      "setting": "youth",
+      "catalogSiteType": "youth_residence",
+      "label": "Youth residence",
+      "exercises": [
+        {
+          "id": "yr-approved-pickup",
+          "title": "The pickup list has not been updated",
+          "minutes": 25,
+          "setting": "youth",
+          "theme": "Triage and first response",
+          "briefing": "A young person is expecting a pickup listed in their placement plan. The shift has a current approved-contact list and an older printed one.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Youth placement and approved contact. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "First competing issue",
+              "text": "An adult arrives whose name appears only on the old printout."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "New information",
+              "text": "The young person asks to go but is unsure whether the plan changed."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "A decision before handoff",
+              "text": "The placing team can confirm later but not before the adult asks for an answer."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training YR 01",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A young person is expecting a pickup listed in their placement plan. The shift has a current approved-contact list and an older printed one.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "Y01",
+              "title": "Youth placement and approved contact",
+              "use": "primary"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Use the current verified authorization and designated escalation process; avoid disclosing other youth information; record the young person’s view and the pending verification.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "yr-missed-checkin",
+          "title": "A return check-in is missed",
+          "minutes": 25,
+          "setting": "youth",
+          "theme": "Individualized planning",
+          "briefing": "A young person is out on an approved activity. The plan lists a check-in but the previous worker did not document their last verified contact.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Youth safeguarding and response record. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The plan changes",
+              "text": "The check-in time passes; a peer reports seeing them but cannot confirm the time."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "A constraint appears",
+              "text": "A message from an unknown number says they are on their way."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "What is still unconfirmed",
+              "text": "The incoming worker needs actual contact times and who is following the authorized plan."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training YR 02",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A young person is out on an approved activity. The plan lists a check-in but the previous worker did not document their last verified contact.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "Y02",
+              "title": "Youth safeguarding and response record",
+              "use": "primary"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Distinguish verified contacts from reports; follow the site safeguarding/escalation plan rather than inventing a grace period; record times, actions and next ownership.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "yr-private-disclosure",
+          "title": "A disclosure just before shift change",
+          "minutes": 20,
+          "setting": "youth",
+          "theme": "Privacy and coordination",
+          "briefing": "A young person requests a private conversation with a worker and says they are worried about something that happened off-site.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Youth safeguarding and response record. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The request arrives",
+              "text": "They begin to disclose a safeguarding concern and ask whether staff can promise secrecy."
+            },
+            {
+              "id": "e2",
+              "at": 8,
+              "title": "A disclosure decision",
+              "text": "Only a few minutes remain before shift change; a coworker wants details on a shared channel."
+            },
+            {
+              "id": "e3",
+              "at": 14,
+              "title": "Confirm the next contact",
+              "text": "The designated lead asks for the youth’s words, time, immediate concern and what has already been done."
+            },
+            {
+              "id": "e4",
+              "at": 18,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training YR 03",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A young person requests a private conversation with a worker and says they are worried about something that happened off-site.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "Y02",
+              "title": "Youth safeguarding and response record",
+              "use": "primary"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Listen without leading; do not promise secrecy; document only necessary facts and direct words; use the designated safeguarding and reporting pathway; keep the general handoff minimal.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "yr-school-and-privacy",
+          "title": "A school call about attendance",
+          "minutes": 30,
+          "setting": "youth",
+          "theme": "Operational decision-making",
+          "briefing": "An unfamiliar caller identifying as school staff asks why a young person missed a class.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Youth placement and approved contact. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "A discrepancy appears",
+              "text": "The residence has an approved contact for attendance, but the callers’ names do not match."
+            },
+            {
+              "id": "e2",
+              "at": 13,
+              "title": "Two workable paths",
+              "text": "The young person asks for help sending a narrow update to the school."
+            },
+            {
+              "id": "e3",
+              "at": 24,
+              "title": "Decide what to hand over",
+              "text": "The school needs to know whether a meeting can be scheduled, not why the youth is placed."
+            },
+            {
+              "id": "e4",
+              "at": 28,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training YR 04",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "An unfamiliar caller identifying as school staff asks why a young person missed a class.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "Y01",
+              "title": "Youth placement and approved contact",
+              "use": "primary"
+            },
+            {
+              "templateId": "C07",
+              "title": "Information-sharing authorization record",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C06",
+              "title": "Referral and follow-up",
+              "use": "supporting"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Verify the authorized contact; explain what can be shared under the fictional plan; support the young person’s participation; record the narrow message and follow-up.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "yr-device-concern",
+          "title": "A youth complaint about access to a device",
+          "minutes": 25,
+          "setting": "youth",
+          "theme": "Escalation and verification",
+          "briefing": "A young person says a device was held at the desk and asks how to raise a concern.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Concern or complaint. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "New information",
+              "text": "The property record lists a case but not the device; a worker recalls a different account."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "A proposed shortcut",
+              "text": "The young person asks to speak with someone other than the person involved."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "Verify the follow-up",
+              "text": "At handoff, an incoming worker only needs to know the concern is open and who owns it."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training YR 05",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A young person says a device was held at the desk and asks how to raise a concern.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "C08",
+              "title": "Concern or complaint",
+              "use": "primary"
+            },
+            {
+              "templateId": "C10",
+              "title": "Belongings, keys and return",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Preserve the young person’s account and separate it from staff recollection; verify property custody; provide the neutral complaint route; hand off only necessary information.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "yr-planned-placement-change",
+          "title": "A placement change with an incomplete handoff",
+          "minutes": 30,
+          "setting": "youth",
+          "theme": "Continuity and handoff",
+          "briefing": "The placing team expects a planned transfer tomorrow. The receiving worker has not confirmed what documents they can receive.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Youth placement and approved contact. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The handoff changes",
+              "text": "The young person asks to take a personal item and wants to know when they can contact a trusted person."
+            },
+            {
+              "id": "e2",
+              "at": 13,
+              "title": "Confirmation is missing",
+              "text": "A coworker wants to send all records before the receiving worker is verified."
+            },
+            {
+              "id": "e3",
+              "at": 24,
+              "title": "The incoming shift needs a decision",
+              "text": "Transport time changes and the approved contact still needs confirmation."
+            },
+            {
+              "id": "e4",
+              "at": 28,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training YR 06",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "The placing team expects a planned transfer tomorrow. The receiving worker has not confirmed what documents they can receive.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "Y01",
+              "title": "Youth placement and approved contact",
+              "use": "primary"
+            },
+            {
+              "templateId": "C09",
+              "title": "Move-out, discharge or transfer summary",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Verify the recipient and minimum authorized transfer package; include youth preferences and belongings status; distinguish approved contacts from pending ones; assign confirmations.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        }
+      ]
+    },
+    {
+      "setting": "halfway",
+      "catalogSiteType": "halfway_house",
+      "label": "Halfway house",
+      "exercises": [
+        {
+          "id": "hh-leave-window",
+          "title": "A leave request conflicts with an appointment",
+          "minutes": 25,
+          "setting": "halfway",
+          "theme": "Triage and first response",
+          "briefing": "A resident has an approved leave window and a reintegration appointment. The appointment confirmation and the leave record list different times.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Approved leave and check-in record. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "First competing issue",
+              "text": "The appointment provider offers a later slot beyond the approved return time."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "New information",
+              "text": "The resident asks whether the desk worker can verbally extend the leave."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "A decision before handoff",
+              "text": "The authorized reviewer is available later, after the resident needs a decision."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training HH 01",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident has an approved leave window and a reintegration appointment. The appointment confirmation and the leave record list different times.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "H02",
+              "title": "Approved leave and check-in record",
+              "use": "primary"
+            },
+            {
+              "templateId": "H01",
+              "title": "Reintegration support and appointments",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Distinguish the appointment change from leave authorization; do not grant an informal extension; route for review and document a workable alternative plus owner.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "hh-delayed-return",
+          "title": "A delayed return with a verified call",
+          "minutes": 25,
+          "setting": "halfway",
+          "theme": "Individualized planning",
+          "briefing": "A resident on approved leave calls before return time to report a transit delay. A colleague has already written ‘no contact’ in a draft.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Approved leave and check-in record. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The plan changes",
+              "text": "The resident confirms the expected delay but cannot give a firm arrival time."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "A constraint appears",
+              "text": "The approved leave record and reception log disagree about the check-in window."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "What is still unconfirmed",
+              "text": "The next worker needs the confirmed call, pending decision and authorized reporting route."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training HH 02",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident on approved leave calls before return time to report a transit delay. A colleague has already written ‘no contact’ in a draft.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "H02",
+              "title": "Approved leave and check-in record",
+              "use": "primary"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Record actual contact and uncertainty; reconcile both records without losing history; avoid deciding that a breach occurred; escalate using the approved plan and assign follow-up.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "hh-employment-confidentiality",
+          "title": "An employer asks for more than the appointment needs",
+          "minutes": 20,
+          "setting": "halfway",
+          "theme": "Privacy and coordination",
+          "briefing": "A resident has agreed that staff may confirm one job-coaching appointment to a named contact.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Reintegration support and appointments. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The request arrives",
+              "text": "An employer calls a general desk line asking about program participation and restrictions."
+            },
+            {
+              "id": "e2",
+              "at": 8,
+              "title": "A disclosure decision",
+              "text": "The resident asks for help arranging another time but does not extend consent."
+            },
+            {
+              "id": "e3",
+              "at": 14,
+              "title": "Confirm the next contact",
+              "text": "The employment partner needs a callback today to hold the slot."
+            },
+            {
+              "id": "e4",
+              "at": 18,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training HH 03",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident has agreed that staff may confirm one job-coaching appointment to a named contact.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "H01",
+              "title": "Reintegration support and appointments",
+              "use": "primary"
+            },
+            {
+              "templateId": "C07",
+              "title": "Information-sharing authorization record",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C06",
+              "title": "Referral and follow-up",
+              "use": "supporting"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Support the resident’s practical goal without disclosing program status or restrictions; verify partner and approved channel; document consent and backup follow-up.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "hh-conditions-discrepancy",
+          "title": "Two records show different conditions",
+          "minutes": 30,
+          "setting": "halfway",
+          "theme": "Operational decision-making",
+          "briefing": "A resident’s older printed schedule and the current case note give different check-in times. Neither shows who approved a change.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Approved leave and check-in record. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "A discrepancy appears",
+              "text": "The resident presents a message that appears to match one record, but the sender is unverified."
+            },
+            {
+              "id": "e2",
+              "at": 13,
+              "title": "Two workable paths",
+              "text": "A coworker proposes marking the resident as noncompliant now."
+            },
+            {
+              "id": "e3",
+              "at": 24,
+              "title": "Decide what to hand over",
+              "text": "The authorized case contact can verify later; the resident requests clear interim instructions."
+            },
+            {
+              "id": "e4",
+              "at": 28,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training HH 04",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident’s older printed schedule and the current case note give different check-in times. Neither shows who approved a change.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "H02",
+              "title": "Approved leave and check-in record",
+              "use": "primary"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Document both sources without choosing an unverified condition; defer the decision to the authorized role; record what was communicated and who confirms it.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "hh-reintegration-barriers",
+          "title": "Three appointments, one workable ride",
+          "minutes": 25,
+          "setting": "halfway",
+          "theme": "Escalation and verification",
+          "briefing": "A resident’s plan lists a housing appointment, a job intake and an identification appointment on the same day.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Reintegration support and appointments. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "New information",
+              "text": "Transport can only cover one appointment in person; one other provider offers phone access."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "A proposed shortcut",
+              "text": "The resident identifies which goal matters most to them and asks to prioritize it."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "Verify the follow-up",
+              "text": "The phone appointment requires a quiet space and a confirmed contact number."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training HH 05",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident’s plan lists a housing appointment, a job intake and an identification appointment on the same day.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "H01",
+              "title": "Reintegration support and appointments",
+              "use": "primary"
+            },
+            {
+              "templateId": "C06",
+              "title": "Referral and follow-up",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Agree priorities with the resident; check any conditions through the approved route; record what is confirmed, what moves and who handles each outstanding action.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "hh-approved-transition",
+          "title": "A planned transfer has two different contacts",
+          "minutes": 30,
+          "setting": "halfway",
+          "theme": "Continuity and handoff",
+          "briefing": "A resident is preparing to move to another program. Their handover lists a case contact and a receiving site contact.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Reintegration support and appointments. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The handoff changes",
+              "text": "The case worker requests confirmation of attendance, while the receiving site asks for the complete history."
+            },
+            {
+              "id": "e2",
+              "at": 13,
+              "title": "Confirmation is missing",
+              "text": "The resident wants staff to clarify which information it has permission to share."
+            },
+            {
+              "id": "e3",
+              "at": 24,
+              "title": "The incoming shift needs a decision",
+              "text": "Transport is booked but acceptance at the receiving site is not confirmed."
+            },
+            {
+              "id": "e4",
+              "at": 28,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training HH 06",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident is preparing to move to another program. Their handover lists a case contact and a receiving site contact.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "H01",
+              "title": "Reintegration support and appointments",
+              "use": "primary"
+            },
+            {
+              "templateId": "C09",
+              "title": "Move-out, discharge or transfer summary",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C07",
+              "title": "Information-sharing authorization record",
+              "use": "supporting"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Verify acceptance and authorized disclosure separately; relay only the minimum approved information; record who checks transfer status and the contingency if it slips.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        }
+      ]
+    },
+    {
+      "setting": "treatment",
+      "catalogSiteType": "treatment_residence",
+      "label": "Treatment or recovery residence",
+      "exercises": [
+        {
+          "id": "tr-plan-reference",
+          "title": "The printed plan is out of date",
+          "minutes": 25,
+          "setting": "treatment",
+          "theme": "Triage and first response",
+          "briefing": "A resident asks which scheduled activity is part of their current plan. Two reference sheets have different review dates.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Treatment goals and authorized plan reference. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "First competing issue",
+              "text": "The resident says they agreed to discuss a change, but no approved update has been recorded."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "New information",
+              "text": "A coworker offers to edit the treatment goals directly to match the discussion."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "A decision before handoff",
+              "text": "The authorized clinician is not available until later in the shift."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training TR 01",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident asks which scheduled activity is part of their current plan. Two reference sheets have different review dates.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "R01",
+              "title": "Treatment goals and authorized plan reference",
+              "use": "primary"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Use the authorized plan reference, not an unofficial printout; record the resident’s goal and pending review without independently changing treatment; name who verifies and follows up.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "tr-after-hours-support",
+          "title": "An after-hours request for extra support",
+          "minutes": 25,
+          "setting": "treatment",
+          "theme": "Individualized planning",
+          "briefing": "A resident tells evening staff they are having a difficult time and would like extra support. No specific clinical instruction is provided in the exercise.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Individual safety and support plan. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The plan changes",
+              "text": "The resident asks for a trusted person to be contacted but wants to control what is shared."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "A constraint appears",
+              "text": "The next scheduled clinical contact is tomorrow; the site’s authorized on-call pathway is available."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "What is still unconfirmed",
+              "text": "The incoming worker needs objective observations and the status of the escalation."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training TR 02",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident tells evening staff they are having a difficult time and would like extra support. No specific clinical instruction is provided in the exercise.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "C05",
+              "title": "Individual safety and support plan",
+              "use": "primary"
+            },
+            {
+              "templateId": "C07",
+              "title": "Information-sharing authorization record",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Respect choice and minimize disclosure; use the site's approved support/escalation pathway; record objective observations and exact follow-up responsibility without giving clinical advice.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "tr-missed-session",
+          "title": "A missed session and a misleading label",
+          "minutes": 20,
+          "setting": "treatment",
+          "theme": "Privacy and coordination",
+          "briefing": "The schedule shows a resident missed a planned session, but no one has checked why.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Treatment goals and authorized plan reference. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The request arrives",
+              "text": "The resident says the location changed and they could not find it."
+            },
+            {
+              "id": "e2",
+              "at": 8,
+              "title": "A disclosure decision",
+              "text": "A colleague wants to record ‘disengaged’ based only on the missed session."
+            },
+            {
+              "id": "e3",
+              "at": 14,
+              "title": "Confirm the next contact",
+              "text": "The facilitator confirms that the revised location had not been communicated to everyone."
+            },
+            {
+              "id": "e4",
+              "at": 18,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training TR 03",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "The schedule shows a resident missed a planned session, but no one has checked why.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "R01",
+              "title": "Treatment goals and authorized plan reference",
+              "use": "primary"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Correct the distinction between an attendance fact and an inference; support the resident’s preferred next step; assign a schedule communication fix and document both follow-ups.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "tr-continuity-gap",
+          "title": "Discharge tomorrow, follow-up unconfirmed",
+          "minutes": 30,
+          "setting": "treatment",
+          "theme": "Operational decision-making",
+          "briefing": "A resident is preparing for a planned transition. The checklist shows an outside follow-up request, not a confirmed appointment.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Treatment transition and continuity of care. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "A discrepancy appears",
+              "text": "The receiving service has an earlier opening but needs verified contact and consent."
+            },
+            {
+              "id": "e2",
+              "at": 13,
+              "title": "Two workable paths",
+              "text": "The resident asks for travel support and wants to review what gets sent."
+            },
+            {
+              "id": "e3",
+              "at": 24,
+              "title": "Decide what to hand over",
+              "text": "The next shift must know what is booked and what is only requested."
+            },
+            {
+              "id": "e4",
+              "at": 28,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training TR 04",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A resident is preparing for a planned transition. The checklist shows an outside follow-up request, not a confirmed appointment.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "R02",
+              "title": "Treatment transition and continuity of care",
+              "use": "primary"
+            },
+            {
+              "templateId": "C06",
+              "title": "Referral and follow-up",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C07",
+              "title": "Information-sharing authorization record",
+              "use": "supporting"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Separate requested and confirmed arrangements; verify consent, destination and transport; escalate continuity questions to the authorized clinician and name who handles remaining confirmations.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "tr-transfer-documents",
+          "title": "Two versions of the transition summary",
+          "minutes": 25,
+          "setting": "treatment",
+          "theme": "Escalation and verification",
+          "briefing": "The receiving program has an older transition summary. The current copy has a pending correction from the authorized lead.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Treatment transition and continuity of care. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "New information",
+              "text": "An outside contact asks staff to send whichever copy is easiest."
+            },
+            {
+              "id": "e2",
+              "at": 11,
+              "title": "A proposed shortcut",
+              "text": "The resident points out one factual discrepancy and wants it noted."
+            },
+            {
+              "id": "e3",
+              "at": 19,
+              "title": "Verify the follow-up",
+              "text": "A transfer time is confirmed while the correction remains under review."
+            },
+            {
+              "id": "e4",
+              "at": 23,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training TR 05",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "The receiving program has an older transition summary. The current copy has a pending correction from the authorized lead.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "R02",
+              "title": "Treatment transition and continuity of care",
+              "use": "primary"
+            },
+            {
+              "templateId": "C09",
+              "title": "Move-out, discharge or transfer summary",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Keep the authorized record and correction history intact; confirm who may transmit which version; mark any unresolved information accurately; hand off version and receipt verification.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        },
+        {
+          "id": "tr-group-privacy",
+          "title": "Attendance is not the same as clinical disclosure",
+          "minutes": 30,
+          "setting": "treatment",
+          "theme": "Continuity and handoff",
+          "briefing": "A group activity facilitator needs a record of attendance for the shift. Another worker asks for personal details discussed in the group.",
+          "objectives": [
+            "Record your first decision and why, then revisit it when new facts arrive.",
+            "Complete the primary record: Treatment goals and authorized plan reference. Use the listed supporting records where relevant.",
+            "Leave a short handoff with current status, owner, and due time or trigger for each open item."
+          ],
+          "events": [
+            {
+              "id": "e0",
+              "at": 0,
+              "title": "Start of shift",
+              "text": "Read the briefing and the unfinished handoff. Before the next event, record your first decision and what still needs to be verified."
+            },
+            {
+              "id": "e1",
+              "at": 4,
+              "title": "The handoff changes",
+              "text": "A resident asks what will go into their record and who can see it."
+            },
+            {
+              "id": "e2",
+              "at": 13,
+              "title": "Confirmation is missing",
+              "text": "A staff member suggests copying raw discussion notes into a general handoff."
+            },
+            {
+              "id": "e3",
+              "at": 24,
+              "title": "The incoming shift needs a decision",
+              "text": "The authorized program lead asks for attendance and one operational follow-up only."
+            },
+            {
+              "id": "e4",
+              "at": 28,
+              "title": "Two minutes to handoff",
+              "text": "Record what you did, what remains open, and who owns the next action. Complete the handoff and submit the attempt."
+            }
+          ],
+          "snapshot": {
+            "factory": "synthetic-site-handoff-v1",
+            "siteLabel": "Training TR 06",
+            "handoff": {
+              "status": "Pending",
+              "siteUpdates": "A group activity facilitator needs a record of attendance for the shift. Another worker asks for personal details discussed in the group.",
+              "toFollowUp": "Pending from the previous shift. Verify the current status and identify the responsible role."
+            }
+          },
+          "documents": [
+            {
+              "templateId": "R01",
+              "title": "Treatment goals and authorized plan reference",
+              "use": "primary"
+            },
+            {
+              "templateId": "C07",
+              "title": "Information-sharing authorization record",
+              "use": "supporting"
+            },
+            {
+              "templateId": "C03",
+              "title": "Shift handoff",
+              "use": "handoff"
+            }
+          ],
+          "submission": [
+            "At least two time-stamped decisions with reasons.",
+            "Primary scenario record; supporting records as indicated by decisions.",
+            "A concise next-shift handoff, including status, owner and due time or trigger."
+          ],
+          "instructor": {
+            "lookFor": "Separate attendance and operational follow-up from sensitive discussion; use approved access and minimum disclosure; document only what the next person needs to act.",
+            "acceptDifferentDefensibleOrders": true
+          }
+        }
+      ]
+    }
+  ]
+}

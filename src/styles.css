@@ -198,3 +198,6 @@ td.clip{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowra
 
 .copyr{margin:18px 6px 14px;font-size:11px;line-height:1.4;color:var(--navMuted)}
 @media print{.copyr{display:none}}
+
+.exgrp>summary{cursor:pointer;padding:2px 0}
+.exgrp>summary:focus-visible{outline:2px solid var(--acc,#1e3a4c);outline-offset:3px}
