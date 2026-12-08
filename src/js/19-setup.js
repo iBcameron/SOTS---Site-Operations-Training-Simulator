@@ -57,7 +57,7 @@ function renderSetup(v){const ad=CAN_ORG&&CAN_WRITE&&!!CFG;const dis=ad?'':'disa
   v.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{SHOW_CLOSED=true;PREF.site=b.dataset.view;subscribeSite();go('dash')});
   const as=$('#addSite');if(as)as.onclick=async()=>{const a=await ask({title:'Open a new site',ok:'Create site',fields:[{l:'Site name',req:1},{l:'Program',o:Object.values(PROGRAMS).map(o=>o.l),v:PROGRAMS.transitional.l},{l:'Address',v:''},{l:'Number of units / homes',t:'number',v:0},{l:'Opening date',t:'date',v:today()}]});if(!a)return;
     const k='s'+uid();const pk=Object.keys(PROGRAMS).find(kk=>PROGRAMS[kk].l===a[1])||'transitional';await cfgSave(()=>{const s=mkSite(a[0].trim(),Math.max(0,Math.min(200,+a[3]||0)),PROGRAMS[pk].kind);s.program=pk;s.address=a[2].trim();s.opened=a[4]||today();CFG.sites[k]=s},'Site created');
-    if(CFG.sites[k]){PREF.site=k;savePref();subscribeSite();go('dash')}}}
+    if(CFG.sites[k]){if(ALLOWED_RAW)ALLOWED_RAW=[...ALLOWED_RAW,k];PREF.site=k;savePref();subscribeSite();go('dash')}}}
 
 async function download(name,data){
   if(DL){try{await DL.save({filename:name,data});toast('Saved '+name)}catch(e){if(e&&e.code!=='declined')toast('Could not save the file'+(e&&e.message?': '+e.message:''),'err')}return}

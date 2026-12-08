@@ -14,6 +14,7 @@ The same code can also run as a shared, multi-device system with its own server 
 
 | Guide | For |
 |---|---|
+| [docs/CLASSROOM.md](docs/CLASSROOM.md) | Instructors and students: roles, setting up a class, adding and removing students |
 | [docs/SITE-SETUP.md](docs/SITE-SETUP.md) | Adding a site, a manager, staff or a device (about 30 minutes per site) |
 | [docs/SETUP.md](docs/SETUP.md) | Setting it up from nothing, and how every part works |
 | [docs/STORAGE.md](docs/STORAGE.md) | Options for moving off Google Sheets and Drive |

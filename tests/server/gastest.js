@@ -4,6 +4,7 @@ assert.deepStrictEqual = (a, b, m) => assert.strictEqual(JSON.stringify(a), JSON
 const ctx = vm.createContext(Object.assign({}, env.globals));
 vm.runInContext(fs.readFileSync(process.argv[2], 'utf8'), ctx, { filename: 'Code.gs' });
 const run = (code) => vm.runInContext(code, ctx);
+run('CLASSROOM = false');   // the workplace rules are tested first; the classroom tests at the end turn it on
 // each Apps Script request starts fresh; tests edit the Access and Devices tabs by hand, so the one-minute tab cache is cleared too
 const reset = () => run("REG_ = null; BOOK_ = {}; CacheService.getScriptCache().remove('tab_access'); CacheService.getScriptCache().remove('tab_devices');");
 const DEV = 'devLaptopA123456789abcd', DEV2 = 'devPhone0123456789abcde';
@@ -330,4 +331,55 @@ t('the Access and Devices tabs are cached between requests; approving a device a
   ctx.REQ_EMAIL = 'f@x.org'; ctx.REQ_DEVICE = { id: D3, label: 'x' }; // no reset: the approval must not wait for the cache
   assert.strictEqual(run('whoami()').email, 'f@x.org');
 });
+// ---- classroom use: instructors open their own sites and add students from the app ----
+t('classroom: a student needs no approved device and only gets their sites', () => {
+  run('CLASSROOM = true');
+  as('boss@x.org');
+  run(`setPerson('stu1@school.test','Student',['s1'],'Class A')`);
+  as('stu1@school.test', 'someNewLaptop000000000000');
+  assert.strictEqual(run('whoami()').role, 'Facilitator');
+  const docs = run('changes(0)').docs;
+  assert(docs.length > 0 && !docs.some(d => d.d && d.d.site === 's2'), 'only site s1 records');
+  assert.throws(() => run('people()'), /Only instructors/);
+});
+t('classroom: an instructor adds and removes students on their own sites only', () => {
+  as('m1@x.org');
+  assert.throws(() => run(`setPerson('stu2@school.test','Student',['s2'])`), /your own sites/);
+  assert.throws(() => run(`setPerson('stu2@school.test','Instructor',['s1'])`), /Only an administrator/);
+  assert.throws(() => run(`setPerson('stu2@school.test','Student',[])`), /at least one site/);
+  assert.throws(() => run(`setPerson('not-an-email','Student',['s1'])`), /not a valid email/);
+  assert.throws(() => run(`setPerson('m2@x.org','Student',['s1'])`), /Only an administrator can change/);
+  run(`setPerson('stu2@school.test','Student',['s1'])`);
+  assert.deepStrictEqual(run('people()').list.map(p => p.email).filter(e => /^stu/.test(e)).sort(), ['stu1@school.test', 'stu2@school.test']);
+  as('m2@x.org');
+  run(`setPerson('stu2@school.test','Student',['s2'])`);          // a second instructor adds the same student to their site
+  assert.deepStrictEqual(run('people()').list.filter(p => p.email === 'stu2@school.test')[0].sites, ['s2']);
+  as('boss@x.org');
+  assert.deepStrictEqual(run('people()').list.filter(p => p.email === 'stu2@school.test')[0].sites.sort(), ['s1', 's2']);
+  as('m1@x.org');
+  run(`removePerson('stu2@school.test')`);                        // off m1's site, still on m2's
+  as('stu2@school.test', 'x');
+  assert(!run('changes(0)').docs.some(d => d.d && d.d.site === 's1'));
+  as('m2@x.org');
+  run(`removePerson('stu2@school.test')`);
+  as('stu2@school.test', 'x');
+  assert.throws(() => run('whoami()'), /not on the SOTS access list/);
+});
+t('classroom: an instructor opens a new site, gets access to it, and cannot touch other sites', () => {
+  as('m1@x.org');
+  const cfg1 = JSON.parse(JSON.stringify(run('readConfig_()')));
+  cfg1.sites.sNew = { name: 'Lesson 4 care home', kind: 'shelter', setting: 'care', units: [] };
+  run(`put('config','main',${JSON.stringify(JSON.stringify(cfg1))})`);
+  as('m1@x.org');
+  assert(run('allowedIds_(user_())').sNew === true, 'the new site is on the instructor\'s own row');
+  run(`setPerson('stu1@school.test','Student',['s1','sNew'])`);
+  const cfg2 = JSON.parse(JSON.stringify(run('readConfig_()')));
+  cfg2.sites.s2.name = 'Renamed by someone else';
+  assert.throws(() => run(`put('config','main',${JSON.stringify(JSON.stringify(cfg2))})`), /not set up for that site/);
+  const cfg3 = JSON.parse(JSON.stringify(run('readConfig_()')));
+  delete cfg3.sites.sNew;
+  assert.throws(() => run(`put('config','main',${JSON.stringify(JSON.stringify(cfg3))})`), /Only administrators can remove a site/);
+  run('CLASSROOM = false');
+});
+
 console.log(ok + ' tests passed');

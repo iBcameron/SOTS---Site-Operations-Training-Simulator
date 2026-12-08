@@ -3,7 +3,7 @@
    ========================================================= */
 /* Sidebar: the shift's routine first, in the order it happens, then participant work, safety, programs, housing,
    facilities, scheduling, site admin and reference. Pages a role or site type can't use are hidden. */
-const NAV=[['Today',[['dash','Today · Dashboard']]],
+const NAV=[['Today',[['dash','Today · Dashboard'],['mysites','My Sites']]],
  ['Shift',[['tasks','Shift Tasks'],['notes'],['patrols'],['inout'],['handoff']]],
  ['Participants',[['wellness'],['requests'],['engagement'],['guestunit'],['foodbank'],['intakes'],['escalations'],['pathway','Escalation Pathway']]],
  ['Safety & Security',[['incidents'],['visitors'],['trespass'],['firstaid'],['safetyaudit']]],
@@ -11,7 +11,7 @@ const NAV=[['Today',[['dash','Today · Dashboard']]],
  ['Residents',[['board','Community Dashboard'],['notices'],['inspections'],['plans'],['rent'],['pets'],['parking'],['entries']]],
  ['Facilities',[['workorders'],['requisitions'],['inventory','Inventory & Par Levels']]],
  ['Schedule',[['schedule','Schedule'],['schedreq'],['schedpref']]],
- ['This site',[['site','Participants & Units'],['staff','Staff Roster'],['info','Site Info & Contacts'],['devices','Devices']]],
+ ['This site',[['site','Participants & Units'],['staff','Staff Roster'],['info','Site Info & Contacts'],['people','Students & Access'],['devices','Devices']]],
  ['Reference',[['sop','SOP Quick Reference'],['archive','Archive'],['setup','Sites & Export']]]];
 let cur=(location.hash||'').slice(1)||'dash';const chipState={},searchState={};
 function badgeFor(id){
@@ -23,13 +23,13 @@ function badgeFor(id){
   if(id==='intakes')return siteRecs('intakes').filter(r=>r.status==='New Inquiry').length;
   if(id==='handoff')return siteRecs('handoff').filter(r=>r.status!=='Acknowledged').length;
   return 0}
-const PAGE_MIN={devices:'Supervisor',staff:'Supervisor',schedpref:'Supervisor',archive:'Supervisor',setup:'Manager',pathway:'Supervisor'};
+const PAGE_MIN={people:'Manager',devices:'Supervisor',staff:'Supervisor',schedpref:'Supervisor',archive:'Supervisor',setup:'Manager',pathway:'Supervisor'};
 const PAGE_KIND={board:['housing'],pathway:['shelter'],tasks:['shelter']};
 (()=>{const keep=new Set(['date','time','unit','staff','staff2','result','exemptReason','notes']);
   for(const f of M.wellness.fields){if(keep.has(f.k))continue;const s=f.show,q=f.req;f.show=r=>r.result!=='Exempt'&&(!s||s(r));
     if(q)f.req=typeof q==='function'?(r=>r.result!=='Exempt'&&q(r)):(r=>r.result!=='Exempt')}})();
 const kindOk=id=>{const w=(M[id]&&M[id].kinds)||PAGE_KIND[id];const pg=M[id]&&M[id].programs;return (!w||w.includes(siteKind()))&&(!pg||pg.includes(siteProgram()))&&!hiddenPages().includes(id)};
-const pageOk=id=>kindOk(id)&&(!PAGE_MIN[id]||(RANK[ROLE]??0)>=RANK[PAGE_MIN[id]]);
+const pageOk=id=>!(id==='people'&&MODE!=='api')&&!(id==='devices'&&CLASSROOM)&&!(id==='mysites'&&!SHARED)&&kindOk(id)&&(!PAGE_MIN[id]||(RANK[ROLE]??0)>=RANK[PAGE_MIN[id]]);
 function renderNav(){let h=`<div class="logo"><img src="${LOGO}" alt="Site Operations Training Simulator" width="400" height="177"><small>Site Operations Training Simulator</small></div>`;
   for(const [g,items0] of NAV){const items=items0.filter(([id])=>pageOk(id));if(!items.length)continue;h+=`<div class="ngrp">${g==='Participants'&&isHousing()?'Community':g}</div>`;for(const [id,lab] of items){const b=badgeFor(id);
     h+=`<button class="nitem ${cur===id?'on':''}" type="button" data-go="${id}"><span>${esc((id==='site'&&isHousing()?'Residents & Homes':lab)||M[id].nav)}</span>${b?`<span class="cnt">${b}</span>`:''}</button>`}}
@@ -52,7 +52,7 @@ function renderHeader(){
   $('#on2').innerHTML=`<option value="">— staff 2 —</option>`+opts(p2,st)+add;
   $('#on1').disabled=$('#on2').disabled=!CAN_WRITE;
   const who=pair().length?pair():st;$('#meSel').innerHTML=`<option value="">— who is logging? —</option>`+opts(me(),who);
-  $('#shiftPill').textContent=shiftFor();const rp=$('#rolePill');if(rp){rp.hidden=!SHARED;rp.textContent=ROLE}updateSync()}
+  $('#shiftPill').textContent=shiftFor();const rp=$('#rolePill');if(rp){rp.hidden=!SHARED;rp.textContent=roleName(ROLE)}updateSync()}
 $('#siteSel').onchange=e=>{PREF.site=e.target.value;SHOW_CLOSED=false;savePref();subscribeSite();render()};
 async function addVisitor(i){
   const others=Object.keys(S().sites).filter(k=>k!==curSite());
@@ -94,5 +94,5 @@ function render(){if(DEVICE_BLOCK)return showDeviceBlock();if(MODE==='api'&&!API
   renderHeader();renderNav();renderBanner();const v=$('#view');
   if(cur==='dash')return renderDash(v);if(cur==='inventory')return renderInventory(v);if(cur==='site')return renderParticipants(v);if(cur==='staff')return renderStaff(v);
   if(cur==='info')return renderInfo(v);if(cur==='schedule')return renderSchedule(v);if(cur==='archive')return renderArchive(v);
-  if(cur==='sop')return renderSOP(v);if(cur==='board')return renderBoard(v);if(cur==='pathway')return renderPathway(v);if(cur==='tasks')return renderTasks(v);if(cur==='setup')return renderSetup(v);if(cur==='devices')return renderDevices(v);if(M[cur])return renderList(v,cur);cur='dash';renderDash(v)}
+  if(cur==='sop')return renderSOP(v);if(cur==='board')return renderBoard(v);if(cur==='pathway')return renderPathway(v);if(cur==='tasks')return renderTasks(v);if(cur==='setup')return renderSetup(v);if(cur==='devices')return renderDevices(v);if(cur==='people')return renderPeople(v);if(cur==='mysites')return renderMySites(v);if(M[cur])return renderList(v,cur);cur='dash';renderDash(v)}
 

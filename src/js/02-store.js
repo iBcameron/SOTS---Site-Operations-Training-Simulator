@@ -120,7 +120,7 @@ let DBX=null,USER=null,DL=null,SHARED=false,CAN_WRITE=true,CAN_ADMIN=true,CAN_SC
 /* Layers, lowest to highest. CAN_ADMIN = Manager and up (kept name), CAN_ORG = Administrator. */
 const RANK={Viewer:0,Facilitator:1,Supervisor:2,Manager:3,Administrator:4};
 const ROLE_ALIAS={Admin:'Administrator',Staff:'Facilitator'};
-let ROLE='Administrator',CAN_ORG=true,CAN_REVIEW=true,CAN_PUBLISH=true;
+let CLASSROOM=false,ROLE='Administrator',CAN_ORG=true,CAN_REVIEW=true,CAN_PUBLISH=true;
 function applyRole(r){ROLE=ROLE_ALIAS[r]||r||'Viewer';const n=RANK[ROLE]??0;
   CAN_WRITE=n>=1;CAN_REVIEW=n>=2;CAN_SCHEDULE=n>=2;CAN_ADMIN=n>=3;CAN_PUBLISH=n>=3;CAN_ORG=n>=4}
 let MODE='local',GAS_OFFLINE=false,SHEET_URL='',SITE_SHEETS={},SITE_FOLDERS={},WEBAPP_URL='',ARCHIVE_URL='',GAS=null,ALLOWED_RAW=null,LAUNCH_SITE='',PENDING=0,SIGNIN_NEEDED=false,API=null,INSTALL_PROMPT=null;

@@ -156,7 +156,9 @@ async function bootApi(){
   try{LAUNCH_SITE=new URLSearchParams(location.search).get('site')||''}catch(e){}
   API=makeApiDb();GAS=API;await API.load();
   let sess=null;try{sess=JSON.parse(localStorage.getItem('sots-session')||'null')}catch(e){}
-  const applySess=u=>{SERVER_API_SEEN=+u.serverApi||0;MY_UID=u.email||null;applyRole(u.role);SHEET_URL=u.sheetUrl||'';SITE_SHEETS=u.siteSheets||{};SITE_FOLDERS=u.siteFolders||{};ARCHIVE_URL=u.recordsUrl||'';ALLOWED_RAW=Array.isArray(u.sites)&&u.sites.length?u.sites:null};
+  const applySess=u=>{SERVER_API_SEEN=+u.serverApi||0;MY_UID=u.email||null;applyRole(u.role);SHEET_URL=u.sheetUrl||'';SITE_SHEETS=u.siteSheets||{};SITE_FOLDERS=u.siteFolders||{};ARCHIVE_URL=u.recordsUrl||'';ALLOWED_RAW=Array.isArray(u.sites)&&u.sites.length?u.sites:null;
+    CLASSROOM=!!u.classroom;if(CLASSROOM&&ROLE==='Manager')CAN_ORG=true; /* instructors open and close their own sites; the server checks each change */
+    if(!PREF.site&&cur==='dash')cur='mysites'};
   let started=false;const startApp=()=>{if(started)return;started=true;API_STARTED=true;DBX=API.db;SHARED=true;CFG_READY=false;subscribeAll();API.start();render()};
   const refresh=async()=>{try{const u=await API.run('whoami');if(sess&&sess.email&&u.email!==sess.email){await API.clearAll()}sess=u;localStorage.setItem('sots-session',JSON.stringify(u));applySess(u);startApp();render()}
     catch(e){if(e.code==='device')return;if(e.code==='invalid_argument'){forgetToken();try{localStorage.removeItem('sots-session')}catch(x){}await API.clearAll();showSignIn(e.message)}

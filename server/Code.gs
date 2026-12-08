@@ -24,6 +24,8 @@
 var OAUTH_CLIENT_ID = ''; // Web client ID from Google Cloud
 var ALLOWED_DOMAIN = '';    // optional: a Google Workspace domain (e.g. 'example.org'). Blank = any Google account that is on the Access tab
 var APP_URL = ''; // where the installed app is hosted (only used for a link)
+var CLASSROOM = true;   // true: teaching use. Instructors (Manager) open their own sites and add students to them in the app; no device approval.
+                        // false: workplace use. Only administrators open sites, and facilitators work from approved site devices.
 var NEW_OWNER = '';                          // only when handing everything to someone else: their email, then run transferOwnership
 
 var FIXED = ['Collection', 'ID', 'Server Updated', 'Deleted', 'Record (JSON)', 'Saved By'];
@@ -45,7 +47,7 @@ var FORMAL = { incidents: 'Incident Reports', wellness: 'Room Wellness Checks', 
   escalations: 'Resident Escalations' };
 var COLLECTION_RE = /^((log|arch)-[a-z]+|inv-[A-Za-z0-9_-]+|config|checks|sites\/[A-Za-z0-9_-]+\/(staff|participants|schedule))$/;
 var ID_RE = /^[A-Za-z0-9_\-.~:@+]{1,200}$/;
-var SERVER_API = 1; // raise by one whenever the app needs something new from this server (build.py builds it into the app)
+var SERVER_API = 2; // raise by one whenever the app needs something new from this server (build.py builds it into the app)
 var REQ_EMAIL = null; // set per request from the verified Google sign-in
 var REQ_DEVICE = null; // {id, label} the app sends with every request (see Devices below)
 
@@ -180,7 +182,7 @@ function user_() {
   var e = own || wild;
   if (!e) throw new Error('DENIED: ' + email + ' is not on the SOTS access list. Ask a manager to add you.');
   var u = { email: email, role: e.role, sites: e.sites, siteAccount: !!e.siteAccount };
-  if (!atLeast_(u, 'Supervisor')) deviceGate_(u);
+  if (!CLASSROOM && !atLeast_(u, 'Supervisor')) deviceGate_(u);
   return u;
 }
 
@@ -298,8 +300,8 @@ function revokeDevice(id) {
 var RANK = { Viewer: 0, Facilitator: 1, Supervisor: 2, Manager: 3, Administrator: 4 };
 function normRole_(v) {
   v = String(v || '').trim().toLowerCase();
-  return v === 'administrator' || v === 'admin' ? 'Administrator' : v === 'manager' ? 'Manager' : v === 'supervisor' ? 'Supervisor'
-    : v === 'facilitator' || v === 'staff' ? 'Facilitator' : v === 'viewer' ? 'Viewer' : '';
+  return v === 'administrator' || v === 'admin' ? 'Administrator' : v === 'manager' || v === 'instructor' ? 'Manager' : v === 'supervisor' ? 'Supervisor'
+    : v === 'facilitator' || v === 'staff' || v === 'student' ? 'Facilitator' : v === 'viewer' ? 'Viewer' : '';
 }
 function atLeast_(u, role) { return (RANK[u.role] || 0) >= RANK[role]; }
 function need_(u, role, what) { if (!atLeast_(u, role)) throw new Error('DENIED: ' + what); }
@@ -311,6 +313,7 @@ function checkConfigChange_(u, data) {
   var old = readConfig_();
   if (!old) throw new Error('DENIED: Only an administrator can set up the first site.');
   if (String(old.portalUrl || '') !== String(data.portalUrl || '')) throw new Error('DENIED: Only administrators can change organization settings.');
+  if (CLASSROOM) return checkClassConfig_(u, old, data);
   var a = Object.keys(old.sites || {}).sort().join('|'), b = Object.keys(data.sites || {}).sort().join('|');
   if (a !== b) throw new Error('DENIED: Only administrators can open new sites.');
   var allowed = allowedIds_(u);
@@ -322,6 +325,109 @@ function checkConfigChange_(u, data) {
     if ((o.kind || 'shelter') !== (n.kind || 'shelter') || String(o.program || '') !== String(n.program || '')) throw new Error('DENIED: Only administrators can change a site\'s program.');
   });
 }
+/* Classroom use: an instructor may open new sites and change their own sites in any way, but cannot remove a site
+   or touch a site that isn't theirs. A site an instructor opens is added to their own row on the Access tab. */
+function checkClassConfig_(u, old, data) {
+  var allowed = allowedIds_(u), added = [];
+  Object.keys(old.sites || {}).forEach(function (k) {
+    if (!(data.sites || {})[k]) throw new Error('DENIED: Only administrators can remove a site. Close it instead.');
+    if (!siteOk_(allowed, k) && JSON.stringify(old.sites[k]) !== JSON.stringify(data.sites[k])) throw new Error('DENIED: Your account is not set up for that site.');
+  });
+  Object.keys(data.sites || {}).forEach(function (k) { if (!(old.sites || {})[k]) { if (!/^[A-Za-z0-9_-]{1,40}$/.test(k)) throw new Error('DENIED: That site ID is not valid.'); added.push(k); } });
+  if (added.length && u.sites) withLock_(function () {
+    var sh = central_().getSheetByName('Access'), row = accessFind_(sh, u.email);
+    if (!row) return;
+    var cur = String(sh.getRange(row, 3).getDisplayValues()[0][0] || '').trim();
+    sh.getRange(row, 3).setValue((cur ? cur + ', ' : '') + added.join(', '));
+    forgetAccess_();
+  });
+}
+
+/* ---------------- People: who can open which sites (the Access tab, managed from the app) ----------------
+   Administrators see and change everyone. Instructors (Managers) see and change only students, viewers and
+   supervisors on their own sites, and can only give access to their own sites. */
+function forgetAccess_() { try { CacheService.getScriptCache().remove('tab_access'); } catch (e) {} }
+function accessFind_(sh, email) {
+  var n = sh.getLastRow(); if (n < 2) return 0;
+  var v = sh.getRange(2, 1, n - 1, 1).getDisplayValues();
+  for (var i = 0; i < v.length; i++) if (String(v[i][0]).trim().toLowerCase() === email) return i + 2;
+  return 0;
+}
+/** Site names or IDs as typed on the Access tab → site IDs. null means every site. */
+function siteIdsOf_(list) { return list ? Object.keys(allowedIds_({ sites: list })) : null; }
+function people() {
+  var u = user_();
+  need_(u, 'Manager', 'Only instructors and administrators can manage access.');
+  var mine = allowedIds_(u), admin = atLeast_(u, 'Administrator'), out = [];
+  accessRows_().forEach(function (r) {
+    var email = String(r[0] || '').trim().toLowerCase(), role = normRole_(r[1]);
+    if (!email || !role || email.indexOf('*') >= 0) return;
+    var ids = siteIdsOf_(parseSites_(r[2]));
+    if (!admin) {
+      if (RANK[role] >= RANK.Manager || !ids) return;
+      ids = ids.filter(function (k) { return siteOk_(mine, k); });
+      if (!ids.length) return;
+    }
+    out.push({ email: email, role: role, sites: ids, notes: String(r[3] || '') });
+  });
+  return { list: out, classroom: !!CLASSROOM };
+}
+/** Adds a person or changes their role and sites. sites = a list of site IDs (administrators may pass null for every site). */
+function setPerson(email, role, sites, notes) {
+  var u = user_();
+  need_(u, 'Manager', 'Only instructors and administrators can manage access.');
+  var admin = atLeast_(u, 'Administrator');
+  email = String(email || '').trim().toLowerCase();
+  if (!/^[^@\s,;*]+@[^@\s,;*]+\.[^@\s,;*]+$/.test(email) || email.length > 200) throw new Error('DENIED: "' + email + '" is not a valid email address.');
+  role = normRole_(role);
+  if (!role) throw new Error('DENIED: Choose a role.');
+  if (!admin && RANK[role] >= RANK.Manager) throw new Error('DENIED: Only an administrator can add instructors or administrators.');
+  var cfg = readConfig_(), all = (cfg && cfg.sites) || {}, mine = allowedIds_(u), every = admin && sites === null, want = [];
+  (Array.isArray(sites) ? sites : []).forEach(function (k) {
+    k = String(k);
+    if (!all[k] || want.indexOf(k) >= 0) return;
+    if (!siteOk_(mine, k)) throw new Error('DENIED: You can only give access to your own sites.');
+    want.push(k);
+  });
+  if (!every && !want.length) throw new Error('DENIED: Choose at least one site.');
+  return withLock_(function () {
+    var sh = central_().getSheetByName('Access'), row = accessFind_(sh, email), cur = ['', '', '', '', ''], keep = [];
+    if (row) {
+      cur = sh.getRange(row, 1, 1, 5).getDisplayValues()[0];
+      if (!admin) {
+        if (RANK[normRole_(cur[1])] >= RANK.Manager) throw new Error('DENIED: ' + email + ' is an instructor or administrator. Only an administrator can change that account.');
+        var had = siteIdsOf_(parseSites_(cur[2]));
+        if (!had) throw new Error('DENIED: ' + email + ' has access to every site. Only an administrator can change that account.');
+        keep = had.filter(function (k) { return !siteOk_(mine, k); });   // sites given by other instructors stay
+      }
+    }
+    var line = [email, role, every ? '' : keep.concat(want).join(', '), safe_(notes === undefined || notes === null ? cur[3] : String(notes).slice(0, 200)), cur[4]];
+    sh.getRange(row || sh.getLastRow() + 1, 1, 1, 5).setValues([line]);
+    forgetAccess_();
+    return { email: email, role: role, sites: every ? null : keep.concat(want) };
+  });
+}
+/** Takes a person off the caller's sites. They are removed from the Access tab when no sites are left. */
+function removePerson(email) {
+  var u = user_();
+  need_(u, 'Manager', 'Only instructors and administrators can manage access.');
+  var admin = atLeast_(u, 'Administrator');
+  email = String(email || '').trim().toLowerCase();
+  if (email === u.email) throw new Error('DENIED: You cannot remove your own access.');
+  return withLock_(function () {
+    var sh = central_().getSheetByName('Access'), row = accessFind_(sh, email), keep = [];
+    if (!row) return { removed: false };
+    if (!admin) {
+      var cur = sh.getRange(row, 1, 1, 5).getDisplayValues()[0], mine = allowedIds_(u), had = siteIdsOf_(parseSites_(cur[2]));
+      if (RANK[normRole_(cur[1])] >= RANK.Manager || !had) throw new Error('DENIED: Only an administrator can remove that account.');
+      keep = had.filter(function (k) { return !siteOk_(mine, k); });
+    }
+    if (keep.length) sh.getRange(row, 3).setValue(keep.join(', ')); else sh.deleteRow(row);
+    forgetAccess_();
+    return { removed: true };
+  });
+}
+
 /* Fields only Managers and Administrators may see. They are removed from everything sent to other roles,
    and kept as they were when someone below Manager saves the entry. Keys are the log name; values are
    [field key in the record, column heading in the Sheet]. */
@@ -524,7 +630,7 @@ function whoami() {
     email: u.email, role: u.role, sites: u.sites,
     sheetUrl: org ? central_().getUrl() : '',
     recordsUrl: org ? rootFolder_().getUrl() : '',
-    siteSheets: siteSheets, siteFolders: siteFolders, serverApi: SERVER_API
+    siteSheets: siteSheets, siteFolders: siteFolders, serverApi: SERVER_API, classroom: !!CLASSROOM
   };
 }
 
@@ -1288,4 +1394,5 @@ function child_(parent, name) {
 
 /* Functions the app may call (doPost). */
 var API_ = { whoami: whoami, changes: changes, put: put, remove: remove, archiveMove: archiveMove, archiveRestore: archiveRestore, archiveQuery: archiveQuery,
-  devices: devices, registerDevice: registerDevice, revokeDevice: revokeDevice, emailSchedule: emailSchedule, importRecords: importRecords };
+  devices: devices, registerDevice: registerDevice, revokeDevice: revokeDevice, emailSchedule: emailSchedule, importRecords: importRecords,
+  people: people, setPerson: setPerson, removePerson: removePerson };
