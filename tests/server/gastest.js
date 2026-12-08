@@ -3,6 +3,7 @@ const env = require('./gasmock.js');
 assert.deepStrictEqual = (a, b, m) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b), m);
 const ctx = vm.createContext(Object.assign({}, env.globals));
 vm.runInContext(fs.readFileSync(process.argv[2], 'utf8'), ctx, { filename: 'Code.gs' });
+{ const tg = require('path').join(require('path').dirname(process.argv[2]), 'Templates.gs'); if (fs.existsSync(tg)) vm.runInContext(fs.readFileSync(tg, 'utf8'), ctx, { filename: 'Templates.gs' }); }
 const run = (code) => vm.runInContext(code, ctx);
 run('CLASSROOM = false');   // the workplace rules are tested first; the classroom tests at the end turn it on
 // each Apps Script request starts fresh; tests edit the Access and Devices tabs by hand, so the one-minute tab cache is cleared too
@@ -380,6 +381,141 @@ t('classroom: an instructor opens a new site, gets access to it, and cannot touc
   delete cfg3.sites.sNew;
   assert.throws(() => run(`put('config','main',${JSON.stringify(JSON.stringify(cfg3))})`), /Only administrators can remove a site/);
   run('CLASSROOM = false');
+});
+
+// ---- document templates (mock sites and people only) ----
+const SET = { transitional: 'bridge_housing', supportive: 'supportive_housing', shelter: 'emergency_shelter', transition: 'transition_house', group: 'group_home',
+  care: 'assisted_living', youth: 'youth_residence', halfway: 'halfway_house', treatment: 'treatment_residence' };
+const J = o => JSON.stringify(JSON.stringify(o));
+const save = (site, id, tpl, caseRef, payload, action, reason) => run(`docSave('${site}','${id}','${tpl}','${caseRef || ''}',${J(payload)},'${action}',${JSON.stringify(reason || '')})`);
+const putCfg = fn => { const c = JSON.parse(JSON.stringify(run('readConfig_()'))); fn(c); run(`put('config','main',${J(c)})`); };
+const T1 = '2026-01-15T19:10:00-04:00';
+t('templates: each of nine site types gets 11 shared forms and its own 2; controlled reviews are off', () => {
+  const cat = run('DOC_CATALOG');
+  assert.strictEqual(cat.templates.length, 31);
+  Object.keys(SET).forEach(k => {
+    const ids = run(`docTemplatesFor({setting:'${k}'}).map(function(t){return t.id})`);
+    const ext = cat.site_types.find(s => s.id === SET[k]).extension_template_ids;
+    assert.strictEqual(ids.length, 13, k);
+    assert.deepStrictEqual(ids.filter(i => i[0] !== 'C').sort(), ext.slice().sort(), k);
+    assert.deepStrictEqual(ids.filter(i => i[0] === 'C'), ['C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C08', 'C09', 'C10', 'C11'], k);
+  });
+  assert.deepStrictEqual(run(`docTemplatesFor({name:'Emergency shelter'})`), [], 'a site with no setting gets nothing, whatever its name');
+});
+t('templates: an unclassified site cannot issue a form, and another site\'s user cannot list or open records', () => {
+  as('boss@x.org');
+  putCfg(c => { Object.keys(SET).forEach(k => { c.sites['t' + k] = { name: 'TEST-' + k, setting: k, units: [] }; }); c.sites.tnone = { name: 'TEST-unclassified', units: [] }; });
+  as('boss@x.org');
+  run(`put('sites/tshelter/participants','pp1',${J({ id: 'pp1', name: 'Mock Person', unit: 1, status: 'Active' })})`);
+  run(`put('sites/ttransition/participants','pp2',${J({ id: 'pp2', name: 'Mock Person Two', unit: 1, status: 'Active' })})`);
+  central.getSheetByName('Access').rows.push(['sup@d.test', 'Supervisor', 'tshelter, ttransition, tcare', ''], ['mgr@d.test', 'Manager', 'tshelter, ttransition, tcare, tyouth', ''], ['other@d.test', 'Manager', 's1', '']);
+  as('boss@x.org');
+  assert.deepStrictEqual(run(`docList('tnone')`).templates, []);
+  assert.throws(() => save('tnone', 'dnone', 'C03', '', {}, 'draft'), /no service setting/);
+  as('sup@d.test');
+  save('tshelter', 'MOCK-E01-01', 'E01', '', { request_at: T1, placement: 'no_space', alternative_offered: 'Staff provided the approved after-hours referral option' }, 'draft');
+  as('other@d.test');
+  assert.throws(() => run(`docList('tshelter')`), /not set up for that site/);
+  assert.throws(() => save('tshelter', 'MOCK-E01-01', 'E01', '', {}, 'draft'), /not set up for that site/);
+  assert.throws(() => save('s1', 'MOCK-E01-01', 'E01', '', {}, 'draft'), /no service setting|not set up/);
+});
+t('templates: documents never travel with the ordinary sync and cannot be written or deleted around the rules', () => {
+  as('boss@x.org');
+  assert(!run('changes(0)').docs.some(d => d.c === 'log-docs'), 'not in changes()');
+  assert.throws(() => run(`put('log-docs','x1',${J({ site: 'tshelter', site_id: 'tshelter', record_state: 'finalized' })})`), /Documents page/);
+  assert.throws(() => run(`remove('log-docs','MOCK-E01-01')`), /not deleted/);
+});
+t('templates: drafts may be incomplete; finalizing checks required fields, dates, options and references', () => {
+  as('sup@d.test');
+  save('tshelter', 'd1', 'E01', '', {}, 'draft');
+  assert.throws(() => save('tshelter', 'd1', 'E01', '', {}, 'finalize'), /Request date and time is required.*Placement is required/);
+  assert.throws(() => save('tshelter', 'd1', 'E01', '', { request_at: '15 Jan 2026', placement: 'assigned' }, 'draft'), /enter a date and time/);
+  assert.throws(() => save('tshelter', 'd1', 'E01', '', { request_at: T1, placement: 'maybe' }, 'draft'), /listed options/);
+  assert.throws(() => save('tshelter', 'd1', 'E01', '', { request_at: T1, verified: true }, 'draft'), /not a field on this form/);
+  assert.throws(() => save('tshelter', 'd1', 'E01', '', { request_at: T1, placement: 'assigned' }, 'finalize'), /Bed reference is required/);
+  assert.throws(() => save('tshelter', 'd1', 'E01', '', { request_at: T1, placement: 'no_space' }, 'finalize'), /Alternative offered is required/);
+  const r = save('tshelter', 'd1', 'E01', '', { request_at: T1, placement: 'no_space', alternative_offered: 'Referral given' }, 'finalize');
+  assert.strictEqual(r.record_state, 'finalized'); assert.strictEqual(r.case_ref, ''); assert.strictEqual(r.site_type_id_at_creation, 'emergency_shelter');
+  assert.throws(() => save('tshelter', 'd2', 'C02', 'nobody', {}, 'draft'), /not on this site's roster/);
+  assert.throws(() => save('tshelter', 'd2', 'C02', 'pp2', {}, 'draft'), /not on this site's roster/, 'a person from another site is not a valid reference');
+  assert.throws(() => save('tshelter', 'd2', 'C02', '', { topics_reviewed: ['rights'], materials_version: 'v1', receipt_status: 'declined_to_sign' }, 'finalize'), /Choose who this document is about/);
+  assert.strictEqual(save('tshelter', 'd2', 'C02', 'pp1', { topics_reviewed: ['rights'], materials_version: 'v1', receipt_status: 'declined_to_sign' }, 'finalize').record_state, 'finalized');
+  assert.throws(() => save('tshelter', 'd3', 'C03', 'pp1', {}, 'draft'), /never linked to a person/);
+  assert.throws(() => save('tshelter', 'd3', 'B01', '', {}, 'draft'), /not available at this site/);
+});
+t('templates: access classes are enforced on list, open and save', () => {
+  as('sup@d.test');                                  // workplace rules: a supervisor reaches restricted, not highly restricted or clinical
+  let l = run(`docList('ttransition')`);
+  assert(l.templates.includes('C04') && !l.templates.includes('T01') && !l.templates.includes('T02'));
+  assert.throws(() => save('ttransition', 't1', 'T01', 'pp2', {}, 'draft'), /do not have access to this form/);
+  assert(!run(`docList('tcare')`).templates.some(i => i[0] === 'A'));
+  as('mgr@d.test');
+  assert.throws(() => save('ttransition', 't1', 'T01', 'pp2', { allowed_channels: ['none', 'phone'], message_permission: 'none' }, 'finalize'), /cannot be combined/);
+  assert.throws(() => save('ttransition', 't1', 'T01', 'pp2', { allowed_channels: ['none'], message_permission: 'neutral_callback' }, 'finalize'), /does not allow this step/);
+  assert.throws(() => save('ttransition', 't1', 'T01', 'pp2', { message_permission: 'none' }, 'finalize'), /Allowed channels is required/);
+  save('ttransition', 't1', 'T01', 'pp2', { allowed_channels: ['none'], message_permission: 'none', safe_windows: 'MOCK protected detail' }, 'finalize');
+  as('sup@d.test');
+  l = run(`docList('ttransition')`);
+  assert(!JSON.stringify(l).includes('MOCK protected detail'), 'a supervisor never receives the highly restricted record');
+  assert.throws(() => save('ttransition', 't1', 'T01', 'pp2', {}, 'amend', 'x'), /do not have access/);
+  run('CLASSROOM = true');                           // classroom rules: a student reaches restricted practice forms, still not T01 or clinical
+  central.getSheetByName('Access').rows.push(['stu9@school.test', 'Student', 'ttransition, tcare', '']);
+  as('stu9@school.test', 'x');
+  l = run(`docList('ttransition')`);
+  assert(l.templates.includes('C04') && !l.templates.includes('T01') && !JSON.stringify(l).includes('MOCK protected detail'));
+  assert(!run(`docList('tcare')`).templates.some(i => i[0] === 'A'));
+  run('CLASSROOM = false');
+});
+t('templates: a finalized document is amended without losing history, and keeps its form after the site type changes', () => {
+  as('sup@d.test');
+  assert.throws(() => save('tshelter', 'd1', 'E01', '', { request_at: T1, placement: 'waitlist' }, 'finalize'), /not available for this document/);
+  assert.throws(() => save('tshelter', 'd1', 'E01', '', { request_at: T1, placement: 'waitlist' }, 'amend', ''), /reason for the amendment/);
+  const a = save('tshelter', 'd1', 'E01', '', { request_at: T1, placement: 'waitlist' }, 'amend', 'A bed list place was offered');
+  assert.strictEqual(a.record_state, 'amended'); assert.strictEqual(a.record_revision, 2);
+  assert.strictEqual(a.revisions.length, 1); assert.strictEqual(a.revisions[0].payload.placement, 'no_space'); assert.strictEqual(a.revisions[0].record_state, 'finalized');
+  assert.strictEqual(a.amendments[0].by, 'sup@d.test');
+  as('boss@x.org');
+  putCfg(c => { c.sites.tshelter.setting = 'group'; });
+  as('sup@d.test');
+  const l = run(`docList('tshelter')`);
+  assert.strictEqual(l.siteType, 'group_home');
+  const old = l.docs.find(d => d.record_id === 'd1');
+  assert(old && old.template_id === 'E01' && old.site_type_id_at_creation === 'emergency_shelter', 'the old record still opens as it was made');
+  assert(!l.templates.includes('E01') && l.templates.includes('G02'));
+  assert.throws(() => save('tshelter', 'd9', 'E01', '', {}, 'draft'), /not available at this site/);
+  assert.strictEqual(save('tshelter', 'd1', 'E01', '', { request_at: T1, placement: 'assigned', bed_reference: 'B-4' }, 'amend', 'Bed assigned').record_revision, 3);
+  as('m1@x.org');
+  assert.throws(() => putCfg(c => { c.sites.s1.setting = 'youth'; }), /Only administrators can change a site's service setting/);
+});
+t('templates: controlled reviews need a manager, confirmed attestations and verified rights; nothing is issued', () => {
+  as('mgr@d.test');
+  assert.throws(() => save('ttransition', 'c12', 'C12', '', {}, 'draft'), /not available at this site/, 'off by default');
+  as('boss@x.org');
+  putCfg(c => { c.sites.ttransition.docs = { on: ['C12', 'C13'], off: [] }; });
+  as('sup@d.test');
+  assert(!run(`docList('ttransition')`).templates.includes('C12'), 'supervisors do not reach controlled reviews');
+  as('mgr@d.test');
+  const base = { nonparticipant_ref: 'REF-1', restricted_area: 'Main entrance', factual_reason: 'Mock reason' };
+  assert.throws(() => save('ttransition', 'c12', 'C12', '', base, 'finalize'), /not available for this document/);
+  save('ttransition', 'c12', 'C12', '', base, 'submit');
+  assert.throws(() => save('ttransition', 'c12', 'C12', '', base, 'review'), /Delegated authority reference is required[\s\S]*person is not participant/);
+  const full = Object.assign({ delegated_authority_ref: 'AUTH-1', start_at: T1, end_or_review_at: T1, review_contact: 'Mock contact', exceptions_and_safe_access: 'None' }, base);
+  assert.throws(() => save('ttransition', 'c12', 'C12', '', full, 'review'), /must confirm: person is not participant/);
+  assert.throws(() => save('ttransition', 'c12', 'C12', '', Object.assign({ person_is_not_participant: true }, full), 'review'), /not a field on this form/, 'a flag sent by the app is not a confirmation');
+  ['person_is_not_participant', 'no_applicable_occupancy_or_access_rights', 'delegated_decision_maker'].forEach(k => run(`docVerify('ttransition','c12','${k}')`));
+  assert.throws(() => run(`docVerify('ttransition','c12','anything_else')`), /not something this form asks/);
+  const done = save('ttransition', 'c12', 'C12', '', full, 'review');
+  assert.strictEqual(done.record_state, 'reviewed'); assert.strictEqual(done.reviewed_by, 'mgr@d.test');
+  const c13 = { occupancy_basis: 'program_placement', current_right_of_access: 'active', separation_summary: 'Mock summary', access_restriction_status: 'approved_instrument_verified',
+    decision_maker: 'Mock manager', authority_and_evidence_ref: 'AUTH-2', manager_review: 'Reviewed', approved_restriction_instrument_ref: 'INS-1', proposed_restriction_scope: 'Mock scope', restriction_end_or_review_at: T1 };
+  save('ttransition', 'c13', 'C13', 'pp2', c13, 'submit');
+  ['restriction_authorized_under_applicable_arrangement', 'current_access_rights_ended'].forEach(k => run(`docVerify('ttransition','c13','${k}')`));
+  assert.throws(() => save('ttransition', 'c13', 'C13', 'pp2', c13, 'review'), /Current right of access: the current answer does not allow this step/, 'active rights block the restriction');
+  assert.throws(() => save('ttransition', 'c13', 'C13', 'pp2', Object.assign({}, c13, { current_right_of_access: 'unknown' }), 'review'), /does not allow this step/, 'unknown rights block the review');
+  assert.strictEqual(save('ttransition', 'c13', 'C13', 'pp2', Object.assign({}, c13, { current_right_of_access: 'ended_verified' }), 'review').record_state, 'reviewed');
+  assert.strictEqual(run(`docOutput(docTemplate('C13'))`), 'disabled'); assert.strictEqual(run(`docOutput(docTemplate('T01'))`), 'disabled'); assert.strictEqual(run(`docOutput(docTemplate('C04'))`), 'internal_redacted_only');
+  const sheetRow = env.FILES[run(`siteBook_('ttransition', false)`).id];
+  assert(!MAILS.some(m => /C12|C13|restriction/i.test(JSON.stringify(m))), 'no message is sent by any document step');
 });
 
 console.log(ok + ' tests passed');

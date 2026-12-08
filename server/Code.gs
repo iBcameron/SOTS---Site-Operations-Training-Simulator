@@ -47,7 +47,7 @@ var FORMAL = { incidents: 'Incident Reports', wellness: 'Room Wellness Checks', 
   escalations: 'Resident Escalations' };
 var COLLECTION_RE = /^((log|arch)-[a-z]+|inv-[A-Za-z0-9_-]+|config|checks|sites\/[A-Za-z0-9_-]+\/(staff|participants|schedule))$/;
 var ID_RE = /^[A-Za-z0-9_\-.~:@+]{1,200}$/;
-var SERVER_API = 2; // raise by one whenever the app needs something new from this server (build.py builds it into the app)
+var SERVER_API = 3; // raise by one whenever the app needs something new from this server (build.py builds it into the app)
 var REQ_EMAIL = null; // set per request from the verified Google sign-in
 var REQ_DEVICE = null; // {id, label} the app sends with every request (see Devices below)
 
@@ -323,6 +323,7 @@ function checkConfigChange_(u, data) {
     if ((o.status || 'Active') !== (n.status || 'Active') || String(o.closed || '') !== String(n.closed || '')) throw new Error('DENIED: Only administrators can close or reopen sites.');
     if ((o.units || []).length !== (n.units || []).length) throw new Error('DENIED: Only administrators can add or remove units.');
     if ((o.kind || 'shelter') !== (n.kind || 'shelter') || String(o.program || '') !== String(n.program || '')) throw new Error('DENIED: Only administrators can change a site\'s program.');
+    if (String(o.setting || '') !== String(n.setting || '') || JSON.stringify(o.docs || {}) !== JSON.stringify(n.docs || {})) throw new Error('DENIED: Only administrators can change a site\'s service setting or its document templates.');
   });
 }
 /* Classroom use: an instructor may open new sites and change their own sites in any way, but cannot remove a site
@@ -426,6 +427,76 @@ function removePerson(email) {
     forgetAccess_();
     return { removed: true };
   });
+}
+
+/* ---------------- Documents: the template library (rules and catalogue are in Templates.gs) ----------------
+   Documents never travel with the ordinary sync. They are listed and saved only through the functions below,
+   which check the site, the template's access class and the document's state on every call.
+   The sheet row shows the template, state and revision; the form's content is only in the record itself. */
+var DOC_OK_ = false;   // true only while docWrite_ is saving
+function docSite_(u, site) {
+  site = String(site || '');
+  var cfg = readConfig_(), s = cfg && cfg.sites && cfg.sites[site];
+  if (!s || !siteOk_(allowedIds_(u), site)) throw new Error('DENIED: Your account is not set up for that site.');
+  return { id: site, site: s, type: docSiteType(s) };
+}
+function docMay_(u, tpl) { return !!tpl && docRoleMay(u.role, tpl.access_class, CLASSROOM); }
+function docRows_(site) {
+  var b = siteBook_(site, false), sh = b && b.getSheetByName('Documents'), out = [];
+  if (!sh) return out;
+  readChanged_(sh, 0).forEach(function (r) {
+    if (String(r[0]) !== 'log-docs' || r[3] === true || String(r[3]).toUpperCase() === 'TRUE') return;
+    try { var d = JSON.parse(r[4]); if (d && d.site_id === site) out.push(d); } catch (e) {}
+  });
+  return out;
+}
+function docWrite_(rec, tpl) {
+  DOC_OK_ = true;
+  try { put('log-docs', rec.record_id, JSON.stringify(rec), JSON.stringify({ Template: tpl.id + ' v' + tpl.version, State: rec.record_state, Revision: rec.record_revision })); }
+  finally { DOC_OK_ = false; }
+  return rec;
+}
+/** The site's type, the templates this account may start there, and the documents it may open. */
+function docList(site) {
+  var u = user_(), x = docSite_(u, site);
+  return {
+    siteType: x.type,
+    templates: docTemplatesFor(x.site).filter(function (t) { return docMay_(u, t); }).map(function (t) { return t.id; }),
+    docs: docRows_(x.id).filter(function (d) { return docMay_(u, docTemplate(d.template_id, d.template_version)); })
+  };
+}
+/** Saves one step of a document: draft, finalize, amend, or (controlled reviews) submit, review, close. */
+function docSave(site, id, templateId, caseRef, payloadJson, action, reason) {
+  var u = user_(), x = docSite_(u, site);
+  need_(u, 'Facilitator', 'You have view-only access.');
+  id = String(id || '');
+  if (!ID_RE.test(id)) throw new Error('DENIED: Invalid record id.');
+  if (String(payloadJson).length > 40000) throw new Error('DENIED: This document is too long to save.');
+  var payload; try { payload = JSON.parse(payloadJson); } catch (e) { throw new Error('DENIED: The form could not be read.'); }
+  var old = readRecord_('log-docs', id, { site: x.id }), tpl;
+  if (old) {
+    if (old.site_id !== x.id) throw new Error('DENIED: Your account is not set up for that site.');
+    tpl = docTemplate(old.template_id, old.template_version);          // an existing document keeps its own template and version
+  } else {
+    if (!x.type) throw new Error('DENIED: This site has no service setting yet. An administrator sets it under Site Info.');
+    tpl = docTemplate(String(templateId || ''));
+    if (!tpl || docTemplatesFor(x.site).indexOf(tpl) < 0) throw new Error('DENIED: That form is not available at this site.');
+  }
+  if (!docMay_(u, tpl)) throw new Error('DENIED: You do not have access to this form.');
+  caseRef = String(caseRef || '');
+  if (caseRef && (!ID_RE.test(caseRef) || !readRecord_('sites/' + x.id + '/participants', caseRef, null))) throw new Error('DENIED: The person chosen is not on this site\'s roster.');
+  var rec = docApply(old, tpl, { id: id, action: action, payload: payload, caseRef: caseRef, reason: reason },
+    { siteId: x.id, siteType: x.type, user: u.email, role: u.role, now: new Date().toISOString() });
+  return docWrite_(rec, tpl);
+}
+/** A manager confirms one attestation on a controlled review that is in review. */
+function docVerify(site, id, key) {
+  var u = user_(), x = docSite_(u, site);
+  var old = readRecord_('log-docs', String(id || ''), { site: x.id });
+  if (!old || old.site_id !== x.id) throw new Error('DENIED: That document was not found.');
+  var tpl = docTemplate(old.template_id, old.template_version);
+  if (!docMay_(u, tpl)) throw new Error('DENIED: You do not have access to this form.');
+  return docWrite_(docAttest(old, tpl, String(key || ''), { user: u.email, role: u.role, now: new Date().toISOString() }), tpl);
 }
 
 /* Fields only Managers and Administrators may see. They are removed from everything sent to other roles,
@@ -650,6 +721,7 @@ function changes(since) {
       if (since && (Number(tabTs[b.key + name]) || 0) <= since) return;
       readChanged_(sh, since).forEach(function (r) {
         var c = String(r[0]), id = String(r[1]);
+        if (c === 'log-docs') return;   // documents are only ever sent by docList, after the access-class check
         var del = r[3] === true || String(r[3]).toUpperCase() === 'TRUE';
         var d = null;
         if (!del) { try { d = JSON.parse(r[4]); } catch (e) { return; } }
@@ -665,6 +737,7 @@ function changes(since) {
 function put(c, id, json, flatJson) {
   var u = user_();
   check_(c, id);
+  if (c === 'log-docs' && !DOC_OK_) throw new Error('DENIED: Documents are saved from the Documents page.');
   need_(u, 'Facilitator', 'You have view-only access.');
   if (c.indexOf('arch-') === 0) throw new Error('DENIED: Use the Archive page to archive entries.');
   if (String(json).length > 45000) throw new Error('DENIED: This entry is too long to save. Shorten the notes and try again.');
@@ -714,6 +787,7 @@ function remove(c, id) {
   check_(c, id);
   // Facilitators can delete a Participant In/Out entry made by mistake; other entries need a manager.
   // Deleted rows stay in the sheet, struck through, with who deleted them.
+  if (c === 'log-docs') throw new Error('DENIED: Documents are not deleted. Amend the document instead.');
   if (c === 'log-inout') need_(u, 'Facilitator', 'Only staff can delete In/Out entries.');
   else need_(u, 'Manager', 'Only managers can delete entries.');
   var allowed = allowedIds_(u);
@@ -1327,7 +1401,7 @@ function check_(c, id) {
 }
 function tabName_(c) {
   var m = String(c).replace(/^(log|arch)-/, '');
-  return /^(log|arch)-/.test(c) && TAB_NAMES[m] ? TAB_NAMES[m]
+  return c === 'log-docs' ? 'Documents' : /^(log|arch)-/.test(c) && TAB_NAMES[m] ? TAB_NAMES[m]
     : c.indexOf('inv-') === 0 ? 'Inventory'
     : /\/staff$/.test(c) ? 'Staff'
     : /\/participants$/.test(c) ? 'Participants'
@@ -1395,4 +1469,5 @@ function child_(parent, name) {
 /* Functions the app may call (doPost). */
 var API_ = { whoami: whoami, changes: changes, put: put, remove: remove, archiveMove: archiveMove, archiveRestore: archiveRestore, archiveQuery: archiveQuery,
   devices: devices, registerDevice: registerDevice, revokeDevice: revokeDevice, emailSchedule: emailSchedule, importRecords: importRecords,
-  people: people, setPerson: setPerson, removePerson: removePerson };
+  people: people, setPerson: setPerson, removePerson: removePerson,
+  docList: docList, docSave: docSave, docVerify: docVerify };

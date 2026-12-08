@@ -5,6 +5,7 @@
    facilities, scheduling, site admin and reference. Pages a role or site type can't use are hidden. */
 const NAV=[['Today',[['dash','Today · Dashboard'],['mysites','My Sites']]],
  ['Shift',[['tasks','Shift Tasks'],['notes'],['patrols'],['inout'],['handoff']]],
+ ['Documents',[['docs','Documents']]],
  ['Participants',[['wellness'],['requests'],['engagement'],['guestunit'],['foodbank'],['intakes'],['escalations'],['pathway','Escalation Pathway']]],
  ['Safety & Security',[['incidents'],['visitors'],['trespass'],['firstaid'],['safetyaudit']]],
  ['Program',[['session'],['eventprop'],['tplan'],['moveon']]],
@@ -94,5 +95,5 @@ function render(){if(DEVICE_BLOCK)return showDeviceBlock();if(MODE==='api'&&!API
   renderHeader();renderNav();renderBanner();const v=$('#view');
   if(cur==='dash')return renderDash(v);if(cur==='inventory')return renderInventory(v);if(cur==='site')return renderParticipants(v);if(cur==='staff')return renderStaff(v);
   if(cur==='info')return renderInfo(v);if(cur==='schedule')return renderSchedule(v);if(cur==='archive')return renderArchive(v);
-  if(cur==='sop')return renderSOP(v);if(cur==='board')return renderBoard(v);if(cur==='pathway')return renderPathway(v);if(cur==='tasks')return renderTasks(v);if(cur==='setup')return renderSetup(v);if(cur==='devices')return renderDevices(v);if(cur==='people')return renderPeople(v);if(cur==='mysites')return renderMySites(v);if(M[cur])return renderList(v,cur);cur='dash';renderDash(v)}
+  if(cur==='sop')return renderSOP(v);if(cur==='board')return renderBoard(v);if(cur==='pathway')return renderPathway(v);if(cur==='tasks')return renderTasks(v);if(cur==='setup')return renderSetup(v);if(cur==='devices')return renderDevices(v);if(cur==='docs')return renderDocs(v);if(cur==='people')return renderPeople(v);if(cur==='mysites')return renderMySites(v);if(M[cur])return renderList(v,cur);cur='dash';renderDash(v)}
 

@@ -37,7 +37,7 @@ if(typeof MutationObserver!=='undefined')new MutationObserver(list=>{for(const m
 
 /* ---- The card on Site Info where a manager sets the site's setting, wording and forms ---- */
 function settingCardHTML(){if(!siteEditable())return'';const s=site(),t=siteTerms(),hid=hiddenPages();
-  const pages=NAV.flatMap(([g,items])=>g==='This site'||g==='Reference'||g==='Today'?[]:items.map(([id,l])=>[id,l||(M[id]&&M[id].nav)||id,g])).filter(([id])=>{const w=(M[id]&&M[id].kinds)||PAGE_KIND[id];return !w||w.includes(siteKind())});
+  const pages=NAV.flatMap(([g,items])=>g==='This site'||g==='Reference'||g==='Today'||g==='Documents'?[]:items.map(([id,l])=>[id,l||(M[id]&&M[id].nav)||id,g])).filter(([id])=>{const w=(M[id]&&M[id].kinds)||PAGE_KIND[id];return !w||w.includes(siteKind())});
   return `<h2 style="font-size:18px">Service setting, wording and forms</h2>
   <div class="card" style="margin-bottom:18px;max-width:980px" id="settingCard">
    <div class="grid g2">
