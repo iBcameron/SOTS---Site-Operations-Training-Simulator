@@ -36,7 +36,7 @@ jobs:
       - name: Build
         run: python3 build.py
       - name: App code check
-        run: node tests/app/check.js dist/app/index.html
+        run: node tests/app/check.js dist/app/index.html && node tests/app/check.js dist/app/live/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

@@ -5,12 +5,13 @@ Sources
   src/styles.css          all styles
   src/js/NN-name.js       the app's code, one file per section, joined in file-name order into one script
   assets/                 logo (embedded so every copy works offline) and app icons
-  config/config.js        this deployment's connection settings (server address, sign-in client, domain)
+  config/config.js        blank settings: the simulator at the main address (everything stays in the browser)
+  config/live.js          settings for the connected copy published at /live/ (server address, sign-in client)
   server/Code.gs          the server; its SERVER_API number is built into the app so the app can tell
                           when the pasted server is out of date
 
 Outputs (dist/, not committed; the GitHub workflow builds and publishes it)
-  dist/app/                       the installable app published to GitHub Pages
+  dist/app/                       the simulator published to GitHub Pages; dist/app/live/ is the connected copy
   dist/SOTS-Offline.html  a single-device copy with no server, for emergencies
   dist/SOTS-Shared.html   the whole app as one page body (what the claude.ai copy publishes)
 
@@ -95,7 +96,8 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET') return;                  // app data goes to the server (POST) and is never cached here
+  if (req.method !== 'GET') return;
+  if (new URL(req.url).origin === location.origin && new URL(req.url).pathname.replace(/[^/]*$/, '') !== new URL('./', location).pathname) return;  // another copy's folder (e.g. live/): leave it alone                  // app data goes to the server (POST) and is never cached here
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     const shell = req.mode === 'navigate' || url.pathname.endsWith('/config.js') || url.pathname.endsWith('/index.html');
@@ -121,13 +123,19 @@ if check_only:
 app = DIST / 'app'
 if app.exists():
     shutil.rmtree(app)
-app.mkdir(parents=True)
-(app / 'index.html').write_text(index, encoding='utf-8')
-(app / 'manifest.webmanifest').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
-(app / 'sw.js').write_text(sw, encoding='utf-8')
-shutil.copy(here / 'config' / 'config.js', app / 'config.js')
-for name in ICONS:
-    shutil.copy(ASSETS / 'icons' / name, app / name)
+def write_app(folder, config):
+    folder.mkdir(parents=True)
+    (folder / 'index.html').write_text(index, encoding='utf-8')
+    (folder / 'manifest.webmanifest').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
+    (folder / 'sw.js').write_text(sw, encoding='utf-8')
+    shutil.copy(config, folder / 'config.js')
+    for name in ICONS:
+        shutil.copy(ASSETS / 'icons' / name, folder / name)
+
+
+write_app(app, here / 'config' / 'config.js')            # the simulator: blank settings, nothing leaves the browser
+if (here / 'config' / 'live.js').exists():
+    write_app(app / 'live', here / 'config' / 'live.js')  # the connected copy: signs in and saves to its server
 (DIST / 'SOTS-Offline.html').write_text(offline, encoding='utf-8')
 (DIST / 'SOTS-Shared.html').write_text(body + '\n', encoding='utf-8')
 print('Built dist/app (version', version + ', server API', server_api + '), dist/SOTS-Offline.html, dist/SOTS-Shared.html')
