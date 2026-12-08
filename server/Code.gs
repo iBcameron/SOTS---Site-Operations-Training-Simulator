@@ -1,6 +1,8 @@
 /**
  * SOTS — server (Google Apps Script)
  * Site Operations Training Simulator
+ * Copyright (c) 2026 Cameron Human Services Technologies. All rights reserved.
+ * Proprietary software: see the LICENSE file.
  *
  * The SOTS app (installed on each site's devices) signs staff in with
  * their organization Google account and sends changes here. This script:

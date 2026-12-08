@@ -37,6 +37,7 @@ function renderNav(){let h=`<div class="logo"><img src="${LOGO}" alt="Site Opera
     h+=`<button class="nitem ${cur===id?'on':''}" type="button" data-go="${id}"><span>${esc((id==='site'&&isHousing()?'Residents & Homes':lab)||M[id].nav)}</span>${b?`<span class="cnt">${b}</span>`:''}</button>`}}
   const portal=CFG&&CFG.portalUrl;
   if(portal&&/^https:\/\//.test(portal))h+=`<div class="ngrp">The organization</div><a class="nitem" href="${esc(portal)}" target="_blank" rel="noopener" style="text-decoration:none"><span>Staff Portal ↗</span></a>`;
+  h+=`<div class="copyr" data-typed>© 2026 Cameron Human Services Technologies. All rights reserved. Fictional data only.</div>`;
   $('#side').innerHTML=h}
 $('#side').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 $('#menuBtn').onclick=()=>$('#side').classList.toggle('open');

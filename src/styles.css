@@ -195,3 +195,6 @@ td.clip{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowra
   .psheet .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.psheet .pgrid .btn{min-height:52px;justify-content:flex-start;text-align:left}
 }
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:10px 0}
+
+.copyr{margin:18px 6px 14px;font-size:11px;line-height:1.4;color:var(--navMuted)}
+@media print{.copyr{display:none}}

@@ -1,0 +1,80 @@
+SOTS: Site Operations Training Simulator
+Proprietary Software Licence
+
+Copyright (c) 2026 Cameron Human Services Technologies. All rights reserved.
+
+1. Ownership
+
+SOTS: Site Operations Training Simulator, including its source code, form
+templates, scenarios, exercises, rubrics, documentation, name and wordmark
+(the "Software"), is owned by Cameron Human Services Technologies (the
+"Owner"). The Software is licensed, not sold. Making the source code visible
+does not grant any right to it beyond what this licence states.
+
+2. What you may do without asking
+
+You may open and use the copy of the Software that the Owner publishes on the
+web, free of charge, for your own personal learning, practice and evaluation.
+
+3. What needs a written licence from the Owner
+
+Unless you hold a signed licence agreement with the Owner, you may not:
+
+  a. copy, download for reuse, modify, translate, or create works based on
+     the Software or any part of it;
+  b. host, publish, mirror, distribute, sell, rent, sublicense or otherwise
+     make the Software available to anyone else;
+  c. use the Software in a course, program, workplace or any other
+     organizational or commercial setting, whether or not a fee is charged;
+  d. remove or change any copyright, ownership or licence notice;
+  e. use the name "SOTS", "Site Operations Training Simulator", "Cameron
+     Human Services Technologies" or the wordmark to identify any other
+     product or service;
+  f. use the Software, or any part of it, to train or build a competing
+     product.
+
+Colleges, training providers and employers who want to use the Software with
+learners or staff need a program licence. Contact the Owner through the
+project's repository page.
+
+4. Fictional data only
+
+The Software is a training simulator. It is not a system of record. Do not
+enter information about any real person, including anyone met through a
+placement or workplace. You are responsible for anything you enter.
+
+5. Feedback
+
+If you send the Owner suggestions or feedback about the Software, the Owner
+may use them without restriction or payment.
+
+6. Third-party components
+
+The Software loads third-party components that remain under their own
+licences, including SheetJS Community Edition (Apache License 2.0) for
+spreadsheet export. This licence does not change those terms.
+
+7. No warranty
+
+The Software is provided "as is", without warranty of any kind, express or
+implied, including warranties of merchantability, fitness for a particular
+purpose and non-infringement. It is a teaching aid and does not give legal,
+clinical or professional advice.
+
+8. Limit of liability
+
+To the fullest extent the law allows, the Owner is not liable for any claim,
+loss or damage arising from the Software or its use, however caused.
+
+9. Ending
+
+Your permission under section 2 ends automatically if you break this licence.
+The Owner may also withdraw or change the published copy at any time.
+
+10. Governing law
+
+This licence is governed by the laws of the Canadian province in which the
+Owner is based and the federal laws of Canada that apply there.
+
+A signed licence agreement with the Owner replaces this licence to the extent
+the two differ.

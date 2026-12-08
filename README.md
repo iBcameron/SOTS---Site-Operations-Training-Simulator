@@ -43,3 +43,9 @@ The same code can also run as a shared, multi-device system with its own server 
 4. If `server/Code.gs` changed: paste it into Apps Script and deploy a new version. If the app needs the new server, raise `SERVER_API` in `server/Code.gs` first, so managers see a reminder until it's deployed.
 
 No participant or staff data is stored in this repository.
+
+## Licence
+
+© 2026 Cameron Human Services Technologies. All rights reserved.
+
+SOTS is proprietary software. Anyone may use the published copy for personal learning and evaluation. Copying, modifying, hosting or using it in a course, program or workplace needs a written licence from the owner. See [LICENSE](LICENSE).
