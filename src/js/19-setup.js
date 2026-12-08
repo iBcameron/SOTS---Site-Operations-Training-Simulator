@@ -102,7 +102,18 @@ function exportExcel(){
   add('Staff Roster',[['Site','Name','Role','Phone','Email','Start','End','Status'],...Object.entries(S().sites).flatMap(([k,s])=>staffOf(k).map(x=>[s.name,x.name,x.role,x.phone,x.email,x.start||'',x.end||'',x.status]))]);
   add('Contacts',[['Site','Role','Contact name','Phone / email','Escalate for'],...Object.values(S().sites).flatMap(s=>[[s.name,'Police non-emergency','',s.nonEmergency,''],[s.name,'Site phone','',s.sitePhone,''],...(s.contacts||[]).map(c=>[s.name,c.role,c.name,c.reach,c.when])])]);
   const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});download(`SOTS-Site-Operations-${today()}.xlsx`,new Blob([buf]))}
-function exportJSON(){download(`SOTS-backup-${today()}.json`,JSON.stringify({v:2,settings:clone(S()),rec:Object.fromEntries(MODS.map(m=>[m,recs(m)])),inv:INV,staff:STAFF,participants:PPL,schedule:SCHED},null,1))}
+/* In the practice copy the backup is also the hand-in file, so it carries the Documents page too: drafts, finalized
+   documents and every amendment with its history. The connected copy keeps documents on the server and leaves them out. */
+function exportJSON(){const out={v:3,settings:clone(S()),rec:Object.fromEntries(MODS.map(m=>[m,recs(m)])),inv:INV,staff:STAFF,participants:PPL,schedule:SCHED};
+  if(MODE==='local')out.docs=clone(LOCAL.docs||{});
+  download(`SOTS-backup-${today()}.json`,JSON.stringify(out,null,1))}
+/* Documents from a practice backup. A document already here is replaced only by a later revision of the same document. */
+function importDocs(d){if(MODE!=='local'||!d.docs||typeof d.docs!=='object')return 0;let n=0;LOCAL.docs=LOCAL.docs||{};
+  for(const k in d.docs){if(!S().sites[k]||!Array.isArray(d.docs[k]))continue;const have=LOCAL.docs[k]||(LOCAL.docs[k]=[]);
+    for(const r of d.docs[k]){if(!r||!r.record_id||!r.template_id||!docTemplate(r.template_id,r.template_version))continue;
+      const i=have.findIndex(y=>y.record_id===r.record_id);
+      if(i<0){have.push(clone(r));n++}else if((+r.record_revision||0)>(+have[i].record_revision||0)||String(r.updated_at||'')>String(have[i].updated_at||'')){have[i]=clone(r);n++}}}
+  if(n){persistLocal();DOCS=null}return n}
 /* Site details file ({type:'sots-site-details'}): a site's address and phones, contacts, staff roster and who is in each unit,
    gathered from a site's old operations workbook. Goes into the site that is open now. Only fills what is missing:
    filled-in fields, staff already on the roster and occupied units are left alone. Never holds passwords. */
@@ -166,7 +177,7 @@ async function importLogs(d){
   }catch(e){if(api)API.poll();return ask({title:'Import stopped',cancel:'',ok:'OK',body:`Stopped after ${done} of ${total}: ${esc(e.message||String(e))}. Run the import again with the same file to carry on; entries already imported are skipped.`})}
   if(api)API.poll();
   await ask({title:'Old records imported',cancel:'',ok:'OK',body:`${added} added to ${esc(site().name)}${skipped?`, ${skipped} skipped (already here)`:''}.${api?' Archived entries are on the Archive page.':''}`})}
-function importJSON(file){if(!file)return;const rd=new FileReader();rd.onload=async()=>{let d;try{d=JSON.parse(rd.result);if(d&&d.type==='sots-site-details')return importSiteDetails(d);if(d&&d.type==='sots-log-import')return importLogs(d);if(!d||!d.rec)throw 0}catch(e){toast('That file is not a valid backup.','err');return}
+function importJSON(file){if(!file)return;const rd=new FileReader();rd.onload=async()=>{let d;try{d=JSON.parse(rd.result);if(d&&d.type==='sots-site-details')return importSiteDetails(d);if(d&&d.type==='sots-log-import')return importLogs(d);if(d&&d.type==='sots-submission'&&d.run&&d.data){if(MODE!=='local')return toast('Open submission files in the practice copy.','err');DEBRIEF={sub:d,idx:-1};return go('exercise')}if(!d||!d.rec)throw 0}catch(e){toast('That file is not a valid backup.','err');return}
   // Site setup (sites, staff and participant rosters, contacts): managers only, and only when asked.
   if(d.settings&&d.settings.sites&&CAN_ORG){const names=Object.values(d.settings.sites).map(s=>s.name).join(', ');
     if(await ask({title:'Also copy the site setup?',body:`The backup includes setup for: ${names}.\nThis replaces the sites, staff rosters, participant rosters and contacts here.`,ok:'Replace setup',cancel:'Keep current setup'})){
@@ -177,7 +188,8 @@ function importJSON(file){if(!file)return;const rd=new FileReader();rd.onload=as
     for(const k in src)if(S().sites[k])for(const x of src[k]||[]){const have=kind==='staff'?STAFF[k]:kind==='schedule'?SCHED[k]:PPL[k];if(x&&x.id&&!(have||[]).some(y=>y.id===x.id)){try{await putSub(k,kind,x);n++}catch(e){writeErr(e);break}}}
     if(n)toast(`Imported ${n} ${kind==='staff'?'staff records':'participant records'}`)}
   const invIn=[];for(const k in (d.inv||{}))if(S().sites[k])for(const it of d.inv[k]||[])if(it&&it.id&&!(INV[k]||[]).some(x=>x.id===it.id))invIn.push([k,it]);
-  if(!incoming.length&&!invIn.length){toast('Every entry in that backup is already here.');return}
+  const docsIn=importDocs(d);if(docsIn)toast(`Imported ${docsIn} document${docsIn===1?'':'s'}`);
+  if(!incoming.length&&!invIn.length){if(!docsIn)toast('Every entry in that backup is already here.');else render();return}
   if(!await ask({title:`Import ${incoming.length} entr${incoming.length===1?'y':'ies'}${invIn.length?` and ${invIn.length} inventory items`:''}?`,body:'They will be added to the shared log for everyone. Entries already here are kept.',ok:'Import'}))return;
   let n=0;const total=incoming.length+invIn.length;
   try{for(const [m,r] of incoming){if(!S().sites[r.site])r.site=curSite();await putRec(m,r);n++;if(n%20===0)toast(`Importing… ${n}/${total}`)}

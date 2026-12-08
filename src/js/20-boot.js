@@ -191,5 +191,5 @@ async function bootApi(){
     else applyRole('Facilitator')
     subscribeAll()}
   else{MODE='local';try{LAUNCH_SITE=new URLSearchParams(location.search).get('site')||''}catch(e){}loadLocal();applyLaunchSite()}
-  render()})();
+  render();if(MODE==='local')exStartTicker()})();
 if(!(window.google&&window.google.script)&&!window.APP_CONFIG)render();

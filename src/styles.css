@@ -157,3 +157,20 @@ td.clip{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowra
 }
 @media (max-width:520px){.task .tm{width:78px}.tsel{flex:1 1 140px}}
 @media (prefers-reduced-motion:reduce){nav.side{transition:none}}
+
+/* Today: needs-you-now, quick view, follow-up queue */
+.tgrp{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,var(--ink2,inherit));opacity:.8;margin:12px 0 2px}
+.qv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}
+.qvi{display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;text-align:left;min-height:44px}
+.qvi.bad{background:var(--badSoft)}.qvi.warn{background:var(--warnSoft)}.qvi.ok{background:var(--okSoft,transparent)}
+.qvn{font-size:24px;font-weight:700;line-height:1.1}.qvl{font-size:13px}
+.qi{padding:10px 12px;border-radius:10px;border:1px solid var(--line);margin-top:8px}
+.qi.bad{background:var(--badSoft)}.qi.warn{background:var(--warnSoft)}
+.qih{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}.qit{margin:6px 0 8px;font-size:15px;line-height:1.35}
+.qia{display:flex;gap:8px;flex-wrap:wrap}.qia .btn{min-height:40px}
+
+/* Exercises and debrief */
+.expill{position:fixed;right:14px;bottom:14px;z-index:40;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card,var(--bg));color:var(--ink);font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25);min-height:44px}
+.expill.new{background:var(--warnSoft);border-color:var(--warn)}.expill.over{background:var(--badSoft);border-color:var(--bad)}
+.dbf{font-size:14px;margin-top:4px;line-height:1.35}.dbf span{display:inline-block;min-width:120px;margin-right:8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
+@media print{nav.side,.topbar,.expill,#dbBack,.qia{display:none!important}}
