@@ -1,0 +1,17 @@
+# Local tools and editor settings
+.claude/
+.vscode/
+__pycache__/
+*.pyc
+desktop.ini
+Thumbs.db
+.DS_Store
+
+# Exports and backups contain participant data: never commit them
+*.xlsx
+*.xls
+*.csv
+*backup*.json
+
+# Built by build.py (the GitHub workflow builds and publishes it)
+dist/

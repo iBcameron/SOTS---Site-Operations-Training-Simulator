@@ -1,0 +1,45 @@
+# Tests, builds and publishes the installable app (dist/app) to GitHub Pages on every push to main.
+# Turn on once: Settings → Pages → Source: GitHub Actions (and again after the repository is made private and then public).
+# To re-run a failed deploy without changing anything: Actions → "Test and publish app" → Run workflow.
+# A failure only at "deploy-pages" is usually a temporary GitHub problem; re-running fixes it.
+# A failure at "Server tests", "Build" or "App code check" means the change broke something: nothing is published.
+name: Test and publish app
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'server/**', 'config/**', 'assets/**', 'tests/**', 'build.py', '.github/workflows/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Server tests
+        run: node tests/server/gastest.js server/Code.gs
+      - name: Build
+        run: python3 build.py
+      - name: App code check
+        run: node tests/app/check.js dist/app/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/app
+      - id: deployment
+        uses: actions/deploy-pages@v4
