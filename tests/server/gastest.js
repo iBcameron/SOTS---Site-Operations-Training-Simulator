@@ -458,12 +458,15 @@ t('templates: access classes are enforced on list, open and save', () => {
   l = run(`docList('ttransition')`);
   assert(!JSON.stringify(l).includes('MOCK protected detail'), 'a supervisor never receives the highly restricted record');
   assert.throws(() => save('ttransition', 't1', 'T01', 'pp2', {}, 'amend', 'x'), /do not have access/);
-  run('CLASSROOM = true');                           // classroom rules: a student reaches restricted practice forms, still not T01 or clinical
+  run('CLASSROOM = true');                           // classroom rules: every form is open to a student, but only at the sites they are allowed into
   central.getSheetByName('Access').rows.push(['stu9@school.test', 'Student', 'ttransition, tcare', '']);
   as('stu9@school.test', 'x');
   l = run(`docList('ttransition')`);
-  assert(l.templates.includes('C04') && !l.templates.includes('T01') && !JSON.stringify(l).includes('MOCK protected detail'));
-  assert(!run(`docList('tcare')`).templates.some(i => i[0] === 'A'));
+  assert(l.templates.includes('C04') && l.templates.includes('T01') && l.templates.includes('T02') && JSON.stringify(l).includes('MOCK protected detail'));
+  assert.strictEqual(run(`docList('tcare')`).templates.filter(i => i[0] === 'A').length, 2);
+  assert.strictEqual(save('ttransition', 't2', 'T01', 'pp2', { allowed_channels: ['none'], message_permission: 'none' }, 'finalize').record_state, 'finalized');
+  assert.throws(() => run(`docList('tshelter')`), /not set up for that site/, 'a student still cannot reach a site they were not given');
+  assert.throws(() => save('tshelter', 't3', 'C03', '', {}, 'draft'), /not set up for that site/);
   run('CLASSROOM = false');
 });
 t('templates: a finalized document is amended without losing history, and keeps its form after the site type changes', () => {
