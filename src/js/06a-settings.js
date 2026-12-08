@@ -16,6 +16,9 @@ const SETTINGS={
   halfway:{l:'Halfway house',person:['resident','residents'],unit:['room','rooms']},
   treatment:{l:'Treatment or recovery residence',person:['client','clients'],unit:['room','rooms']}};
 const siteSetting=()=>{const s=site()||{};return SETTINGS[s.setting]?s.setting:(s.kind==='housing'?'supportive':'transitional')};
+const settingOf=k=>{const s=(S().sites||{})[k]||{};return SETTINGS[s.setting]?s.setting:(s.kind==='housing'?'supportive':'transitional')};
+/* Sets a site's service setting. The page set follows it: supportive housing uses the community pages, every other setting the residential program pages. */
+function setSiteSetting(s,v){if(!SETTINGS[v])return;s.setting=v;delete s.terms;const kind=v==='supportive'?'housing':'shelter';if((s.kind||'shelter')!==kind||!s.program){s.kind=kind;s.program=kind==='housing'?'fulltime':'transitional'}}
 function siteTerms(){const s=site()||{},d=SETTINGS[siteSetting()],t=s.terms||{};const w=(v,f)=>String(v||'').trim().toLowerCase()||f;
   return {person:w(t.person,d.person[0]),people:w(t.people,d.person[1]),unit:w(t.unit,d.unit[0]),units:w(t.units,d.unit[1])}}
 const hiddenPages=()=>(site()||{}).hidden||[];
@@ -50,7 +53,7 @@ function settingCardHTML(){if(!siteEditable())return'';const s=site(),t=siteTerm
    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 14px">${pages.map(([id,l])=>`<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" data-page="${id}" ${hid.includes(id)?'':'checked'}> <span data-typed>${esc(l)}</span></label>`).join('')}</div>
   </div>`}
 function bindSettingCard(){const c=$('#settingCard');if(!c)return;const k=curSite();
-  $('#st_setting').onchange=e=>cfgSave(()=>{const s=CFG.sites[k];s.setting=e.target.value;delete s.terms},'Service setting changed');
+  $('#st_setting').onchange=e=>cfgSave(()=>{setSiteSetting(CFG.sites[k],e.target.value)},'Service setting changed');
   const term=(id,f)=>{$(id).onchange=e=>cfgSave(()=>{const s=CFG.sites[k];s.terms=Object.assign({},s.terms,{[f]:e.target.value.trim().toLowerCase()})},'Wording saved')};
   term('#st_person','person');term('#st_people','people');term('#st_unit','unit');term('#st_units','units');
   c.querySelectorAll('[data-page]').forEach(b=>b.onchange=()=>cfgSave(()=>{const s=CFG.sites[k],h=new Set(s.hidden||[]);b.checked?h.delete(b.dataset.page):h.add(b.dataset.page);s.hidden=[...h]},b.checked?'Form turned on':'Form turned off'))}
