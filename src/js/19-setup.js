@@ -4,6 +4,11 @@
 function launchLink(k){const base=MODE==='api'?location.origin+location.pathname:WEBAPP_URL;return base?`${base}?site=${encodeURIComponent(k)}`:''}
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Copied')}
   catch(e){await ask({title:'Copy this link',body:`<input readonly value="${esc(t)}" style="width:100%;padding:6px;border:1px solid var(--line);border-radius:6px" onfocus="this.select()">`,ok:'Done',cancel:''})}}
+/* Rename a site or change its address from any list of sites. The server checks the change. */
+async function editSiteDetails(k){const s=S().sites[k];if(!s||!CFG)return;
+  const a=await ask({title:'Edit site details',ok:'Save',fields:[{l:'Site name',req:1,v:s.name},{l:'Address',v:s.address||''}]});if(!a)return;
+  const name=String(a[0]||'').trim();if(!name)return toast('A site needs a name.','err');
+  await cfgSave(()=>{Object.assign(CFG.sites[k],{name,address:String(a[1]||'').trim()})},'Site details saved');render()}
 function renderSetup(v){const ad=CAN_ORG&&CAN_WRITE&&!!CFG;const dis=ad?'':'disabled';const keys=allowedSites();
   v.innerHTML=`<h1>Sites &amp; Export</h1><p class="sub">${MODE==='api'?'Entries save on this device first, then sync to the SOTS Google Sheet. Formal reports are also kept as Google Docs in each site\'s Drive folder.':MODE==='gas'?'Entries save to the SOTS Google Sheet, and every device sees them within about 20 seconds.':SHARED?'Entries save to this page\'s shared log, and everyone it\'s shared with sees them live.':'Entries are saved in this browser only.'} ${CAN_ORG?'Administrators open and close sites here.':'Only administrators can open or close sites, change units or change organization settings.'}</p>
   <div class="grid g2" style="align-items:start">
@@ -15,7 +20,7 @@ function renderSetup(v){const ad=CAN_ORG&&CAN_WRITE&&!!CFG;const dis=ad?'':'disa
      <td style="white-space:nowrap">${s.units.length} ${ad&&s.status!=='Archived'?`<button class="btn sm" type="button" data-addu="${esc(k)}" aria-label="Add a unit to ${esc(s.name)}">＋</button><button class="btn sm" type="button" data-rmu="${esc(k)}" aria-label="Remove the last unit from ${esc(s.name)}">−</button>`:''}</td>
      <td>${act}</td><td>${staffOf(k).filter(x=>x.status==='Active').length}</td>
      ${SERVER()?`<td><button class="btn sm" type="button" data-link="${esc(k)}">Copy link</button></td>`:''}
-     <td style="white-space:nowrap">${ad?(s.status==='Archived'?`<button class="btn sm" type="button" data-reopen="${esc(k)}">Reopen</button>`:`<button class="btn sm danger" type="button" data-close="${esc(k)}">Close site</button>`):''}
+     <td style="white-space:nowrap">${ad&&s.status!=='Archived'?`<button class="btn sm" type="button" data-edit="${esc(k)}" aria-label="Edit details for ${esc(s.name)}">Edit</button> `:''}${ad?(s.status==='Archived'?`<button class="btn sm" type="button" data-reopen="${esc(k)}">Reopen</button>`:`<button class="btn sm danger" type="button" data-close="${esc(k)}">Close site</button>`):''}
       ${s.status==='Archived'&&k!==curSite()?`<button class="btn sm" type="button" data-view="${esc(k)}">View records</button>`:''}</td></tr>`}).join('')}</tbody></table></div>
     ${ad?`<button class="btn pri" type="button" id="addSite" style="margin-top:10px">＋ Open a new site</button>`:''}</div>
    ${SHARED?'':`<div class="card"><b style="font-size:16px">Practice scenario</b><p class="meta" style="margin-top:2px">The demo scenario is a fictional site, Harbour House, with residents, staff and three days of shift history. An instructor's own scenario is loaded with <b>Choose backup file</b> below.</p>
@@ -53,6 +58,7 @@ function renderSetup(v){const ad=CAN_ORG&&CAN_WRITE&&!!CFG;const dis=ad?'':'disa
     const a=await ask({title:`Close ${s.name}?`,body:`${act?`<b>${act} participant${act>1?'s are':' is'} still active.</b> Move them out first if they have left.\n\n`:''}The site and all its records are kept. It disappears from the site picker, and you can reopen it at any time.`,ok:'Close site',danger:true,fields:[{l:'Closing date',t:'date',v:today()}]});
     if(a)cfgSave(()=>{Object.assign(CFG.sites[k],{status:'Archived',closed:a[0]||today()})},`${s.name} closed`)});
   v.querySelectorAll('[data-set]').forEach(el=>el.onchange=()=>{const st=SETTINGS[el.value];if(!st)return;cfgSave(()=>{setSiteSetting(CFG.sites[el.dataset.set],el.value)},`Service setting: ${st.l}`)});
+  v.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editSiteDetails(b.dataset.edit));
   v.querySelectorAll('[data-reopen]').forEach(b=>b.onclick=()=>cfgSave(()=>{Object.assign(CFG.sites[b.dataset.reopen],{status:'Active',closed:''})},'Site reopened'));
   v.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{SHOW_CLOSED=true;PREF.site=b.dataset.view;subscribeSite();go('dash')});
   const as=$('#addSite');if(as)as.onclick=async()=>{const a=await ask({title:'Open a new site',ok:'Create site',fields:[{l:'Site name',req:1},{l:'Service setting',o:Object.values(SETTINGS).map(o=>o.l),v:SETTINGS.transitional.l},{l:'Address',v:''},{l:'Number of living spaces',t:'number',v:0},{l:'Opening date',t:'date',v:today()}]});if(!a)return;

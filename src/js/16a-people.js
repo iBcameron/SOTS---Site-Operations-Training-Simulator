@@ -9,7 +9,8 @@ const isTop=()=>CLASSROOM?ROLE==='Developer':(RANK[ROLE]??0)>=RANK.Administrator
 function renderMySites(v){const list=allowedSites().filter(k=>S().sites[k]);
   v.innerHTML=`<h1>My Sites</h1><p class="sub">${list.length?'Choose the site to work in. You only see the sites you have been given access to.':'You have not been given access to a site yet. Ask your instructor to add you.'}</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">${list.map(k=>{const s=S().sites[k],set=SETTINGS[s.setting]||SETTINGS[s.kind==='housing'?'supportive':'transitional'];
-    return `<div class="card"><b style="font-size:16px" data-typed>${esc(s.name)}</b><p class="meta" style="margin:4px 0 10px">${esc(set.l)}${s.status==='Archived'?' · closed':''}${k===curSite()?' · open now':''}</p><button class="btn ${k===curSite()?'':'pri'}" type="button" data-open="${esc(k)}">${k===curSite()?'Go to dashboard':'Open'}</button></div>`}).join('')}</div>`;
+    return `<div class="card"><b style="font-size:16px" data-typed>${esc(s.name)}</b><p class="meta" style="margin:4px 0 10px">${esc(set.l)}${s.status==='Archived'?' · closed':''}${k===curSite()?' · open now':''}</p><button class="btn ${k===curSite()?'':'pri'}" type="button" data-open="${esc(k)}">${k===curSite()?'Go to dashboard':'Open'}</button>${CAN_ADMIN&&CAN_WRITE&&CFG&&s.status!=='Archived'?` <button class="btn" type="button" data-edit="${esc(k)}" aria-label="Edit details for ${esc(s.name)}">Edit details</button>`:''}</div>`}).join('')}</div>`;
+  v.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editSiteDetails(b.dataset.edit));
   v.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{PREF.site=b.dataset.open;SHOW_CLOSED=S().sites[PREF.site].status==='Archived';savePref();subscribeSite();go('dash')})}
 
 let PEOPLE=null,PEOPLE_ERR='',PEOPLE_BUSY=false;
