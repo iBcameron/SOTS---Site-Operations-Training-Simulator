@@ -12,6 +12,7 @@ function setupChecklistHTML(){const k=curSite(),s=site();if(!CFG||!CAN_ADMIN||s.
   return `<div class="card" style="margin-bottom:14px"><div class="toolbar" style="margin:0 0 6px"><b style="font-size:16px">Set up ${esc(s.name)}</b><span class="pill ${done===steps.length?'p-ok':'p-warn'}">${done} / ${steps.length}</span><span style="flex:1"></span><button class="btn sm" type="button" id="setupDone">${done===steps.length?'Done, hide this':'Hide checklist'}</button></div>
    ${steps.map(([l,ok,pg])=>`<div class="task"><div class="st">${ok?pill('Done','ok'):pill('To do','warn')}</div><button class="tt" type="button" data-setup="${pg}"><b>${esc(l)}</b></button></div>`).join('')}</div>`}
 function bindSetupChecklist(v){v.querySelectorAll('[data-setup]').forEach(b=>b.onclick=()=>go(b.dataset.setup));const sd=$('#setupDone');if(sd)sd.onclick=()=>cfgSave(()=>{CFG.sites[curSite()].setupDone=true},'Setup checklist hidden').then(render)}
+let DASH_ROUTINE=null;
 function renderDash(v){
   const t=today(),sh=shiftFor(),hr=new Date().getHours();const pt=siteRecs('patrols').filter(r=>r.date===t);const has=re=>pt.some(r=>re.test(r.checkType));
   const lastP=sorted(siteRecs('patrols'))[0];const mins=lastP?Math.round((Date.now()-new Date(`${lastP.date}T${lastP.time}`))/6e4):null;
@@ -109,23 +110,34 @@ function renderDash(v){
   recent.sort((a,b)=>(b[1].updatedAt||b[1].createdAt||'').localeCompare(a[1].updatedAt||a[1].createdAt||''));
   /* A site that hides a page shows no routine row or alert that leads to it. */
   for(const L of [[tasks,4],[A,2]])for(let i=L[0].length-1;i>=0;i--){const pg=L[0][i][L[1]];if(pg&&pg!=='dash'&&!pageOk(pg))L[0].splice(i,1)}
-  v.innerHTML=`<h1>${hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}${me()?', '+esc(me()):''}</h1><p class="sub">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})} · ${esc(site().name)} · ${esc(sh)}</p>
-  ${needsNowHTML()}
-  ${quickViewHTML()}
-  ${!me()?`<div class="card" style="margin-bottom:14px;background:var(--warnSoft);border-color:var(--line);color:var(--warnInk)"><b>Start each shift by choosing both staff</b> under “On shift” at the top, then who is logging. Every entry is signed with it.</div>`:''}
-  <div class="card" style="margin-bottom:14px"><b>Quick log</b><div class="qa" style="margin-top:8px">
-   <button class="btn pri" type="button" data-q="notes">＋ Shift note</button><button class="btn" type="button" data-q="patrols">＋ Patrol / walkthrough</button>
-   <button class="btn" type="button" data-q="incidents">＋ Incident report</button><button class="btn" type="button" data-q="workorders">＋ Work order</button>
-   <button class="btn" type="button" data-q="visitors">＋ Visitor sign-in</button><button class="btn" type="button" data-q="handoff">＋ Shift handoff</button></div></div>
-  <div class="grid g2" style="align-items:start">
-   <div class="card"><b style="font-size:16px">Daily shift routine</b><p class="meta" style="margin:2px 0 6px">Status updates from everyone's entries. Tap a task to log it.</p>
-    ${[['Start of shift',t=>/^(Shift start|by 8)/.test(t[0])],['During the shift',t=>!/^(Shift start|by 8|Last )/.test(t[0])],['End of shift',t=>/^Last /.test(t[0])]].map(([hd,f])=>{const rows=tasks.map((t,i)=>[t,i]).filter(([t])=>f(t));return rows.length?`<div class="tgrp">${hd}</div>`+rows.map(([[tm,ti,de,st],i])=>`<div class="task"><div class="tm">${tm}</div><button class="tt" type="button" data-task="${i}"><b>${ti}</b><span>${de}</span></button><div class="st">${st}</div></div>`).join(''):''}).join('')}</div>
-   <div class="grid">
-    <div class="card"><b style="font-size:16px">Needs attention</b><div style="margin-top:8px">${A.length?A.map(([c,txt,m,id])=>`<button class="alert ${c}" type="button" data-m="${m}" data-id="${esc(id)}"><span class="dot"></span>${esc(txt)}</button>`).join(''):'<p class="meta">Nothing outstanding.</p>'}</div></div>
-    <div class="card"><b style="font-size:16px">Recent activity</b>${recent.length?`<div class="tblwrap" style="margin-top:6px;border:0"><table>${recent.slice(0,8).map(([m,r])=>`<tr class="click" data-m="${m}" data-id="${esc(r.id)}"><td style="width:42%"><span class="pill">${esc(M[m].nav)}</span></td><td>${esc(r.updatedBy||r.createdBy)}<div class="meta" style="margin:0">${esc(new Date(r.updatedAt||r.createdAt).toLocaleString([],{dateStyle:'short',timeStyle:'short'}))}</div></td></tr>`).join('')}</table></div>`:'<p class="meta">No entries yet. They will appear here as staff log them.</p>'}</div>
-    <div class="card"><b style="font-size:16px">Emergency</b><p style="margin:6px 0 0">Emergency: <b>911</b> · Police non-emergency: <b>${esc(site().nonEmergency||'—')}</b> · Site phone: <b>${esc(site().sitePhone||'—')}</b></p><p class="meta" style="margin-top:4px">Call 911 for imminent danger, a medical need or a crime. Never respond alone if it feels unsafe. File an Incident Report within 12 hours.</p></div>
+  /* The queue already lists these, with an owner and a due time, so they are not repeated as alerts. */
+  for(let i=A.length-1;i>=0;i--){const [,txt,m]=A[i];if(m==='handoff'||(m==='notes'&&/^(Follow-up overdue|High-priority follow-up)/.test(txt))||(m==='incidents'&&/^Incident awaiting/.test(txt))||(m==='workorders'&&/^Critical work order/.test(txt)))A.splice(i,1)}
+  const pend=siteRecs('handoff').filter(r=>r.status==='Pending').sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))),h0=pend[0];
+  const run=typeof EX_RUN!=='undefined'&&EX_RUN&&!EX_RUN.endedAt&&exDef();
+  const routine=[['Start of shift',t=>/^(Shift start|by 8)/.test(t[0])],['During the shift',t=>!/^(Shift start|by 8|Last )/.test(t[0])],['End of shift',t=>/^Last /.test(t[0])]];
+  if(DASH_ROUTINE===null)DASH_ROUTINE=window.innerWidth>700;
+  v.innerHTML=`<div class="hero tight"><div><div class="eyebrow">${esc(sh)}</div><h1>Today</h1><p>${hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}${me()?', '+esc(me()):''}. ${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}. Start with the handoff, then pick up what needs action.</p></div>
+   ${CAN_WRITE?'<button class="btn pri" type="button" id="dashLog">＋ Log</button>':''}</div>
+  ${!me()&&CAN_WRITE?`<div class="infob warn" role="status" style="margin:0 0 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span><b>Nobody is chosen as logging yet.</b> Choose both staff on shift, then who is logging. Every entry is signed with it.</span><button class="btn sm" type="button" id="dashCrew">Choose who is on shift</button></div>`:''}
+  <div class="desk">
+   <div class="stack">
+    ${needsNowHTML()}
+    <details class="panel" id="dashRoutine"${DASH_ROUTINE?' open':''}><summary><h2>Shift checklist</h2><span>${tasks.length} routine items. They stay below the priority items.</span></summary><div class="pad" style="padding-top:0">
+     ${routine.map(([hd,f])=>{const rows=tasks.map((t,i)=>[t,i]).filter(([t])=>f(t));return rows.length?`<div class="tgrp">${hd}</div>`+rows.map(([[tm,ti,de,st],i])=>`<div class="task"><div class="tm">${tm}</div><button class="tt" type="button" data-task="${i}"><b>${ti}</b><span>${de}</span></button><div class="st">${st}</div></div>`).join(''):''}).join('')}</div></details>
+    <section class="panel"><div class="phd"><div><h2>Site alerts</h2><p>${A.length?`${A.length} to check. These come from the site's records, not the queue.`:'Raised from the site\'s records.'}</p></div></div><div class="pad">${A.length?A.map(([c,txt,m,id])=>`<button class="alert ${c}" type="button" data-m="${m}" data-id="${esc(id)}"><span class="dot"></span>${esc(txt)}</button>`).join(''):'<p class="meta" style="margin:0">Nothing outstanding.</p>'}</div></section>
+   </div>
+   <div class="stack">
+    <section class="panel tone"><div class="pad">${h0?`<span class="badge warn">${pend.length} to acknowledge</span><h2 style="margin:6px 0 4px">Incoming handoff</h2><p style="margin:0 0 4px" data-typed>${esc(String(h0.toFollowUp||h0.siteUpdates||h0.participantUpdates||'The last shift left a handoff.').slice(0,220))}</p><small class="meta" style="margin:0;display:block">From ${esc([h0.outgoing,h0.outgoing2].filter(Boolean).join(' & ')||'the last shift')} · ${esc(h0.shift||'')} · ${esc(fmtWhen(h0.createdAt))}</small>
+      <div class="qia" style="margin-top:10px"><button class="btn sm pri" type="button" data-qopen="handoff" data-id="${esc(h0.id)}">Read handoff</button>${CAN_WRITE?`<button class="btn sm" type="button" data-qack="${esc(h0.id)}">Acknowledge receipt</button>`:''}</div>`
+      :`<span class="badge">Nothing waiting</span><h2 style="margin:6px 0 4px">Incoming handoff</h2><p style="margin:0">${queueState()==='ok'?'No handoff is waiting to be acknowledged.':'Handoffs could not be refreshed just now.'}</p>${pageOk('handoff')?'<div class="qia" style="margin-top:10px"><button class="btn sm" type="button" data-go="handoff">Open Shift Handoff</button></div>':''}`}</div></section>
+    ${run?`<section class="panel"><div class="pad"><div class="eyebrow">Current exercise</div><h2>${esc(run.title)}</h2><p class="meta" style="margin:2px 0 0">${run.minutes} min · attempt ${EX_RUN.attempt} · ${esc(EX_RUN.learner||'')}</p><p role="status" style="margin:8px 0 10px;font-weight:650;color:var(--accent)">In progress on this device</p><button class="btn pri" type="button" data-go="exercise">Resume exercise</button></div></section>`:''}
+    ${quickViewHTML()}
+    <section class="panel"><div class="pad"><h2>Emergency</h2><p style="margin:6px 0 0">Emergency: <b>911</b> · Police non-emergency: <b>${esc(site().nonEmergency||'—')}</b> · Site phone: <b>${esc(site().sitePhone||'—')}</b></p><p class="meta" style="margin-top:4px">Call 911 for imminent danger, a medical need or a crime. Never respond alone if it feels unsafe. File an Incident Report within 12 hours.</p></div></section>
+    <section class="panel"><div class="phd"><h2>Recent activity</h2></div>${recent.length?`<div class="tblwrap" style="border:0"><table>${recent.slice(0,6).map(([m,r])=>`<tr class="click" data-m="${m}" data-id="${esc(r.id)}"><td style="width:42%"><span class="pill">${esc(M[m].nav)}</span></td><td>${esc(r.updatedBy||r.createdBy)}<div class="meta" style="margin:0">${esc(new Date(r.updatedAt||r.createdAt).toLocaleString([],{dateStyle:'short',timeStyle:'short'}))}</div></td></tr>`).join('')}</table></div>`:'<p class="pnote">No entries yet. They appear here as staff log them.</p>'}</section>
    </div></div>`;
-  v.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>openForm(b.dataset.q));bindQueue(v);
+  {const dl=$('#dashLog');if(dl)dl.onclick=openLogSheet;const dc=$('#dashCrew');if(dc)dc.onclick=()=>{const h=$('header.top');if(getComputedStyle($('#crewBtn')).display!=='none'&&!h.classList.contains('crewopen'))$('#crewBtn').click();else $('#on1').focus()};
+   const dr=$('#dashRoutine');if(dr)dr.ontoggle=()=>{DASH_ROUTINE=dr.open}}
+  bindQueue(v);
   v.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>{const t=tasks[+b.dataset.task];t[5]&&M[t[4]]?openForm(t[4],null,t[5]):go(t[4])});
   v.querySelectorAll('[data-m][data-id]').forEach(b=>b.onclick=()=>{const m=b.dataset.m,id=b.dataset.id;if(!id){if(m==='dash')$('#on1').focus();else{if(m==='archive')ARCH.tab='run';if(m==='schedule'){const w=(SCHED[curSite()]||[]).find(x=>x.submitted);if(w)SCHED_WEEK=w.week}go(m)}return}go(m);openForm(m,id)});
   const us=$('#useSched');if(us)us.onclick=async()=>{const s=schedNow();if(s[0])await setPair(0,s[0]);if(s[1])await setPair(1,s[1])};

@@ -3,7 +3,7 @@
    ========================================================= */
 /* Sidebar: the shift's routine first, in the order it happens, then participant work, safety, programs, housing,
    facilities, scheduling, site admin and reference. Pages a role or site type can't use are hidden. */
-const NAV=[['Today',[['dash','Today · Dashboard'],['queue','Follow-up Queue'],['find','Search'],['exercise','Exercises'],['mysites','My Sites']]],
+const NAV=[['Today',[['dash','Today'],['queue','Follow-up Queue'],['find','Search'],['exercise','Exercises'],['mysites','My Sites']]],
  ['Shift',[['tasks','Shift Tasks'],['notes'],['patrols'],['inout'],['handoff']]],
  ['Documents',[['docs','Documents']]],
  ['Participants',[['wellness'],['requests'],['engagement'],['guestunit'],['foodbank'],['intakes'],['escalations'],['pathway','Escalation Pathway']]],
@@ -48,6 +48,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const all=docume
   const f=[...box.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]')].filter(x=>!x.disabled&&x.tabIndex>=0&&x.offsetParent!==null);if(!f.length)return;
   const first=f[0],last=f[f.length-1];if(!box.contains(document.activeElement)){e.preventDefault();first.focus()}else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
 $('#menuBtn').onclick=()=>$('#side').classList.toggle('open');
+/* Escape closes the phone menu and puts focus back on the More button. */
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!$('#side').classList.contains('open')||document.querySelector('.dlg,#scrim'))return;$('#side').classList.remove('open');const m=document.querySelector('[data-pb=more]');if(m){m.setAttribute('aria-expanded','false');m.focus()}});
 function go(id){closeForm();cur=id;try{location.hash=id}catch(e){}$('#side').classList.remove('open');render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'dash';if(h!==cur){closeForm();cur=h;render()}});
 function renderHeader(){
@@ -62,7 +64,13 @@ function renderHeader(){
   $('#on2').innerHTML=`<option value="">— staff 2 —</option>`+opts(p2,st)+add;
   $('#on1').disabled=$('#on2').disabled=!CAN_WRITE;
   const who=pair().length?pair():st;$('#meSel').innerHTML=`<option value="">— who is logging? —</option>`+opts(me(),who);
-  $('#shiftPill').textContent=shiftFor();const rp=$('#rolePill');if(rp){rp.hidden=!SHARED;rp.textContent=roleName(ROLE)}updateSync()}
+  $('#shiftPill').textContent=shiftFor();const rp=$('#rolePill');if(rp){rp.hidden=!ROLE;rp.textContent=roleName(ROLE)}
+  /* Site context: the setting under the site name, who is on, and whether this is practice or a connected class, in words. */
+  {const set=SETTINGS[siteSetting()];$('#ctxLine').textContent=set?set.l:'';
+   const mp=$('#modePill');mp.textContent=typeof SANDBOX!=='undefined'&&SANDBOX?'Exercise · Fictional':!SHARED?'Practice · Fictional':CLASSROOM?'Connected class':'Connected';
+   const cb=$('#crewBtn');cb.textContent=(pair().length?'On shift: '+pair().join(' & '):'Choose who is on shift')+(me()?' · logging as '+me():'')+' ▾'}
+  updateSync()}
+$('#crewBtn').onclick=()=>{const h=$('header.top'),o=h.classList.toggle('crewopen');$('#crewBtn').setAttribute('aria-expanded',o?'true':'false');if(o)$('#on1').focus()};
 $('#siteSel').onchange=e=>{PREF.site=e.target.value;SHOW_CLOSED=false;savePref();subscribeSite();render()};
 async function addVisitor(i){
   const others=Object.keys(S().sites).filter(k=>k!==curSite());
@@ -85,7 +93,7 @@ function renderBanner(){let h='';
   const moved=window.APP_CONFIG&&APP_CONFIG.movedTo;
   if(moved&&/^https:\/\//.test(moved)&&!location.href.startsWith(moved)){$('#banner').innerHTML=`<div class="banner"><b>SOTS has a new address.</b> ${PENDING?`First let the ${PENDING} entr${PENDING===1?'y':'ies'} waiting on this device sync (stay online with this copy open). Then o`:'O'}pen <a href="${esc(moved)}">${esc(moved)}</a>, sign in, and install the app from there. After that, this copy can be removed.</div>`;return}
   if(SANDBOX)h=`<div class="banner"><b>Exercise site.</b> This is the practice site for your exercise. It is kept on this device, and nothing you write here is added to your class sites. Use fictional people only. Go to <b>Exercises</b> to hand in or leave.</div>`;
-  else if(!SHARED)h=`<div class="banner">Practice copy: everything you enter stays in <b>this browser on this computer</b> and isn't sent anywhere. Use fictional people only. Back up or hand in your work under Reference → Sites &amp; Export.${localHasWork()?'':' <button class="btn sm" type="button" id="demoLoad">Load the demo scenario</button>'}</div>`;
+  else if(!SHARED)h=`<div class="banner">Practice copy: everything stays in <b>this browser on this computer</b>. Use fictional people only. Back up or hand in under Reference → Sites &amp; Export.${localHasWork()?'':' <button class="btn sm" type="button" id="demoLoad">Load the demo scenario</button>'}</div>`;
   else if(MODE==='api'&&SIGNIN_NEEDED)h=`<div class="banner">Your Google sign-in has expired. Entries are being kept on this device${PENDING?` (${PENDING} waiting)`:''} and will sync after you sign in again. <span id="gisBanner" style="display:inline-block;vertical-align:middle"></span></div>`;
   else if(MODE==='api'&&GAS_OFFLINE)h=`<div class="banner">No connection right now. You can keep working: entries are saved on this device${PENDING?` (${PENDING} waiting)`:''} and sync automatically when the connection is back. Archive searches need a connection.</div>`;
   else if(MODE==='gas'&&GAS_OFFLINE)h=`<div class="banner">Can't reach the shared log right now. New entries won't save until the connection is back. Note anything urgent on paper and enter it later.</div>`;

@@ -23,12 +23,12 @@ const SETTING_SHIFT={
   rows:x=>[['Shift start','Bed count','Free, being cleaned and out of service. Tell the next request the truth about space.',pill(`${x.free} free of ${x.total}`,x.free?'ok':'bad'),'site'],
    ['Whole shift','Bed requests and turn-aways','Every request gets a Bed placement record, including "no space". Record what was offered instead.',(()=>{const n=docCount('E01',docToday),ns=docCount('E01',d=>docToday(d)&&(d.payload||{}).placement==='no_space');return n==null?pill('Open Documents',''):pill(`${n} today${ns?` · ${ns} no space`:''}`,ns?'warn':n?'ok':'')})(),'docs'],
    ['Overnight','Safety rounds and bed turnover','Record each bed as occupied, vacant, cleaning or out of service.',countPill(docCount('E02',docToday),'today'),'docs']],
-  quick:x=>[['Beds free',x.free,x.free?'ok':'bad','site'],['Beds occupied',x.occ,'','site'],['Out of service',x.oos,x.oos?'warn':'','site'],['Turned away today',docCount('E01',d=>docToday(d)&&(d.payload||{}).placement==='no_space'),'warn','docs']]},
+  quick:x=>[['Beds free to assign',x.free,x.free?'ok':'warn','site'],['Beds occupied',x.occ,'','site'],['Out of service',x.oos,x.oos?'warn':'','site'],['Turned away today',docCount('E01',d=>docToday(d)&&(d.payload||{}).placement==='no_space'),'warn','docs']]},
  transition:{tasks:['Read the safe-contact instructions before answering the phone or the door','Never confirm or deny that someone lives here; take a message and a callback number','Check every arrival against the approved list before opening the door','Keep addresses, schedules and photos out of general notes and handoffs','Refer in the handoff to a record by its reference, not by its details'],
   rows:x=>[['Shift start','Read the safe-contact instructions','Who may be contacted, how, and what may be said. They are on the Documents page, not here.',countPill(docCount('T01'),'on file'),'docs'],
    ['Whole shift','Calls and visitors: neither confirm nor deny','Take a message and a callback number. Do not say who lives here.',x.Tick('confid'),'visitors'],
    ['Whole shift','Screen every arrival','Check the approved list before opening the door.',x.Tick('door'),'visitors']],
-  quick:x=>[['Safe-contact records to read',docCount('T01'),'','docs'],['Safety plans on file',docCount('T02'),'','docs'],['Visitors on site',x.visIn,x.visIn?'warn':'','visitors'],['Rooms free',x.free,'','site']]},
+  quick:x=>[['Open follow-ups',x.fu,x.fu?'warn':'ok','queue'],['Handoffs to acknowledge',x.ho,x.ho?'warn':'ok','handoff'],['Outstanding repairs',x.wo,x.wo?'warn':'ok','workorders']]},
  group:{tasks:['Read each person\'s support and routines record before helping','Follow the person\'s own routine and preferences; offer choices','Record outings: who went, who supported, when they are due back','Check in when an outing returns and note anything that changed'],
   rows:x=>[['Shift start','Support and daily routines','Read each plan. Support the routine the person chose, not the one that is easiest.',countPill(docCount('G01'),'on file'),'docs'],
    ['Whole shift','Outings and check-ins','Who is out, who is with them and when they are due back.',countPill(docCount('G02',docToday),'today'),'docs']],
@@ -57,11 +57,12 @@ function shiftFacts(Tick){const u=units(),t=today();const wo=siteRecs('workorder
   const out=siteRecs('inout').filter(r=>r.date>=addDays(t,-1)&&((r.events||[]).slice(-1)[0]||{}).t==='Out').length;
   return {total:u.length,occ:u.filter(x=>x.status==='Occupied').length,free:u.filter(x=>!x.status||x.status==='Vacant').length,oos:u.filter(x=>x.status==='Out of service').length,
     wo:wo.length,woUrgent:wo.filter(r=>/^1|^2/.test(r.severity||'')).length,newInt:siteRecs('intakes').filter(r=>r.status==='New Inquiry').length,
-    visIn:siteRecs('visitors').filter(r=>!r.timeOut).length,out,Tick:Tick||(()=>'')}}
+    visIn:siteRecs('visitors').filter(r=>!r.timeOut).length,out,fu:siteRecs('notes').filter(r=>r.followUp==='Yes'&&r.followUpStatus!=='Resolved').length,ho:siteRecs('handoff').filter(r=>r.status==='Pending').length,Tick:Tick||(()=>'')}}
 const settingRows=Tick=>{const s=SETTING_SHIFT[siteSetting()];return s?s.rows(shiftFacts(Tick)):[]};
-function quickViewHTML(){const s=SETTING_SHIFT[siteSetting()];if(!s)return'';const items=s.quick(shiftFacts()).filter(([,n])=>n!=null);if(!items.length)return'';
-  return `<div class="card" style="margin-bottom:14px"><b style="font-size:16px">${esc(SETTINGS[siteSetting()].l)}: right now</b>
-   <div class="qv">${items.map(([l,n,c,pg])=>`<button type="button" class="qvi ${c||''}" data-go="${pg}"><span class="qvn">${n}</span><span class="qvl">${esc(l)}</span></button>`).join('')}</div></div>`}
+function quickViewHTML(){const s=SETTING_SHIFT[siteSetting()];if(!s)return'';const items=s.quick(shiftFacts()).filter(([,n,,pg])=>n!=null&&pageOk(pg));if(!items.length)return'';
+  return `<section class="panel"><div class="pad"><div class="eyebrow">Site glance</div><h2>${esc(SETTINGS[siteSetting()].l)}</h2>
+   <div class="qv glance">${items.map(([l,n,c,pg])=>`<button type="button" class="qvi ${c||''}" data-go="${pg}"><span class="qvn">${n}</span><span class="qvl">${esc(l)}</span></button>`).join('')}</div>
+   <p class="meta" style="margin:8px 0 0">Counts only. Open a tile to see the records your role may read.</p></div></section>`}
 /* Shift Tasks: the housing list for transitional sites, a general list elsewhere, plus the setting's own section. */
 const GENERAL_TASKS={
  0:[['People',['Greet each participant you see and note anything that has changed since yesterday','Follow up on requests left by the last shift','Remind participants of today\'s appointments']],
@@ -79,56 +80,69 @@ function settingTaskList(s,base){const set=siteSetting(),x=SETTING_SHIFT[set];co
 /* ---------------- One follow-up queue ----------------
    Open items from shift notes, work orders, incidents and handoffs in one list. Each has an owner, a due time and a link
    to the original. The incoming shift can acknowledge a handoff or take ownership of a follow-up without copying it. */
-function followQueue(){const out=[],now=new Date();
-  siteRecs('handoff').filter(r=>r.status==='Pending').forEach(r=>out.push({m:'handoff',id:r.id,kind:'Handoff to read',text:[r.toFollowUp,r.participantUpdates,r.incidents].filter(Boolean).join(' ')||'Handoff from '+(r.outgoing||'the last shift'),owner:[r.incoming,r.incoming2].filter(Boolean).join(' & ')||'Incoming shift',due:r.createdAt||'',urgent:true,act:'ack'}));
-  siteRecs('notes').filter(r=>r.followUp==='Yes'&&r.followUpStatus!=='Resolved').forEach(r=>{const over=followDue(r);out.push({m:'notes',id:r.id,kind:over?'Follow-up overdue':'Follow-up',text:`${r.participantLabel||''}${r.participantLabel?': ':''}${r.followUpDetails||r.notes||''}`,owner:r.followUpWho||'',due:r.followUpBy||'',overdue:!!over,urgent:!!over||r.priority==='HIGH',act:'own'})});
-  siteRecs('incidents').filter(r=>r.review&&r.review!=='Closed'&&r.review!=='Reviewed').forEach(r=>out.push({m:'incidents',id:r.id,kind:'Incident to review',text:`${r.reportType||'Incident'} at ${r.location||''} (${r.time||''})`,owner:r.supWho||'Supervisor',due:r.createdAt||'',urgent:true}));
-  siteRecs('workorders').filter(r=>r.stage!=='Completed').forEach(r=>{const u=/^1|^2/.test(r.severity||'');out.push({m:'workorders',id:r.id,kind:u?'Urgent repair':'Repair',text:`${r.where||''}${r.where?': ':''}${r.description||''}`,owner:r.assignedTo||r.owner||'',due:r.dueDate||r.date||'',urgent:u})});
-  out.forEach(q=>{q.mine=!!me()&&String(q.owner).toLowerCase().includes(String(me()).toLowerCase());if(q.due&&!q.overdue&&q.m==='notes')q.soon=(new Date(q.due)-now)<4*36e5});
+function followQueue(){const out=[],now=new Date(),cut=s=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>140?s.slice(0,137)+'…':s};
+  /* A handoff waits for a receipt. Acknowledging it does not close any follow-up it mentions. */
+  siteRecs('handoff').filter(r=>r.status==='Pending').forEach(r=>out.push({m:'handoff',id:r.id,src:'Handoff',title:cut([r.toFollowUp,r.participantUpdates,r.incidents].filter(Boolean).join(' '))||'Handoff from '+(r.outgoing||'the last shift'),owner:[r.incoming,r.incoming2].filter(Boolean).join(' & '),due:'',since:r.createdAt||'',urgent:true,act:'ack',status:'To acknowledge',tone:'warn'}));
+  siteRecs('notes').filter(r=>r.followUp==='Yes'&&r.followUpStatus!=='Resolved').forEach(r=>{const over=!!followDue(r),high=r.priority==='HIGH';out.push({m:'notes',id:r.id,src:'Shift note',title:cut(`${r.participantLabel||''}${r.participantLabel?': ':''}${r.followUpDetails||r.notes||''}`),owner:r.followUpWho||'',due:r.followUpBy||'',overdue:over,urgent:over||high,act:'own',status:over?'Overdue':high?'High priority':'Open',tone:over||high?'urgent':'plain'})});
+  siteRecs('incidents').filter(r=>r.review&&r.review!=='Closed'&&r.review!=='Reviewed').forEach(r=>out.push({m:'incidents',id:r.id,src:'Incident',title:cut(`${r.reportType||'Incident'}${r.location?' at '+r.location:''}${r.time?' ('+r.time+')':''}`),owner:r.supWho||'',due:'',since:r.createdAt||'',urgent:true,status:'To review',tone:'warn'}));
+  /* A work order has an owner and may have a scheduled visit. A visit is not a deadline, so a repair is never shown as overdue. */
+  siteRecs('workorders').filter(r=>r.stage!=='Completed').forEach(r=>{const u=/^1|^2/.test(r.severity||'');out.push({m:'workorders',id:r.id,src:'Work order',title:cut(`${r.where||''}${r.where?': ':''}${r.description||''}`),owner:r.assigned||'',due:'',visit:r.scheduled||'',since:r.createdAt||r.date||'',urgent:u,status:u?'Urgent repair':(r.stage||'Open'),tone:u?'urgent':'plain'})});
+  out.forEach(q=>{q.mine=!!me()&&String(q.owner).toLowerCase().includes(String(me()).toLowerCase());if(q.due&&!q.overdue){q.soon=(new Date(q.due)-now)<4*36e5;if(q.soon&&q.tone==='plain'){q.status='Due soon';q.tone='warn'}}});
   const rank=q=>q.overdue?0:q.m==='handoff'?1:q.urgent?2:q.soon?3:4;
-  return out.sort((a,b)=>rank(a)-rank(b)||String(a.due).localeCompare(String(b.due)))}
-const queueWhen=q=>{if(!q.due)return'No due time';const d=new Date(q.due);if(isNaN(d))return esc(q.due);return (q.m==='notes'?'Due ':'Since ')+d.toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})};
-function queueItemHTML(q){return `<div class="qi ${q.overdue?'bad':q.urgent?'warn':''}" data-typed>
-  <div class="qih"><span class="pill ${q.overdue?'bad':q.urgent?'warn':''}">${esc(q.kind)}</span><span class="qio">${q.owner?`Owner: <b>${esc(q.owner)}</b>`:'<b>No owner yet</b>'} · ${queueWhen(q)}</span></div>
-  <div class="qit">${esc(String(q.text).slice(0,260))}</div>
-  <div class="qia"><button class="btn sm" type="button" data-qopen="${q.m}" data-id="${esc(q.id)}">Open the original</button>${CAN_WRITE&&q.act==='ack'?`<button class="btn sm pri" type="button" data-qack="${esc(q.id)}">Acknowledge</button>`:''}${CAN_WRITE&&q.act==='own'&&!q.mine?`<button class="btn sm pri" type="button" data-qown="${esc(q.id)}">Take ownership</button>`:''}</div></div>`}
+  return out.sort((a,b)=>rank(a)-rank(b)||String(a.due||a.since).localeCompare(String(b.due||b.since)))}
+const queueWhen=q=>q.due?'Due '+esc(fmtWhen(q.due)):q.visit?'Visit '+esc(fmtDate(q.visit))+', no deadline set':q.m==='workorders'?'No visit or deadline set':q.since?'Received '+esc(fmtWhen(q.since)):'No due time';
+function queueItemHTML(q){return `<article class="frow" data-typed>
+  <div><span class="badge ${q.tone}">${esc(q.status)}</span><h3>${esc(q.title)}</h3><small>${esc(q.src)} · ${q.owner?esc(q.owner):'<b>Unassigned</b>'} · ${queueWhen(q)}</small></div>
+  <div class="acts">${CAN_WRITE&&q.act==='ack'?`<button class="btn sm pri" type="button" data-qack="${esc(q.id)}">Acknowledge receipt<span class="sr">: ${esc(q.title)}</span></button>`:''}${CAN_WRITE&&q.act==='own'&&!q.mine?`<button class="btn sm" type="button" data-qown="${esc(q.id)}">Take ownership<span class="sr">: ${esc(q.title)}</span></button>`:''}<button class="btn sm" type="button" data-qopen="${q.m}" data-id="${esc(q.id)}">Open source<span class="sr">: ${esc(q.title)}</span></button></div></article>`}
+/* The source opens over the page you are on, so closing it puts you back where you were with the same filter. */
 function bindQueue(v){
-  v.querySelectorAll('[data-qopen]').forEach(b=>b.onclick=()=>{go(b.dataset.qopen);openForm(b.dataset.qopen,b.dataset.id)});
+  v.querySelectorAll('[data-qopen]').forEach(b=>b.onclick=()=>openForm(b.dataset.qopen,b.dataset.id));
   v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  v.querySelectorAll('[data-qf]').forEach(b=>b.onclick=()=>{const k=b.dataset.qf;QUEUE_F=k;render();const again=[...document.querySelectorAll('[data-qf]')].find(x=>x.dataset.qf===k);if(again)again.focus()});
   const need=()=>{if(me())return true;toast('Choose who is logging at the top of the page first.','err');return false};
   v.querySelectorAll('[data-qack]').forEach(b=>b.onclick=async()=>{if(!need())return;const r=siteRecs('handoff').find(x=>x.id===b.dataset.qack);if(!r)return;b.disabled=true;
-    try{await putRec('handoff',Object.assign({},r,{status:'Acknowledged',ackBy:me(),ackAt:new Date().toISOString(),updatedAt:new Date().toISOString(),updatedBy:me()}));toast('Handoff acknowledged')}catch(e){writeErr(e)}render()});
+    try{await putRec('handoff',Object.assign({},r,{status:'Acknowledged',ackBy:me(),ackAt:new Date().toISOString(),updatedAt:new Date().toISOString(),updatedBy:me()}));toast('Handoff acknowledged. Its follow-ups stay open until they are resolved.')}catch(e){writeErr(e)}render()});
   v.querySelectorAll('[data-qown]').forEach(b=>b.onclick=async()=>{if(!need())return;const r=siteRecs('notes').find(x=>x.id===b.dataset.qown);if(!r)return;b.disabled=true;
     try{await putRec('notes',Object.assign({},r,{followUpWho:me(),followUpTakenAt:new Date().toISOString(),followUpFrom:r.followUpWho||'',updatedAt:new Date().toISOString(),updatedBy:me()}));toast('You own this follow-up now')}catch(e){writeErr(e)}render()})}
-/* Top of Today: what needs this worker now. */
-function needsNowHTML(){const q=followQueue();const top=q.filter(x=>x.overdue||x.urgent||x.soon||x.mine).slice(0,5);
-  return `<div class="card needs" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="font-size:17px">What needs you now</b><button class="btn sm" type="button" data-go="queue">All follow-ups (${q.length})</button></div>
-   ${top.length?top.map(queueItemHTML).join(''):`<p class="meta" style="margin:8px 0 0">${q.length?'Nothing urgent. '+q.length+' routine item'+(q.length>1?'s are':' is')+' open in the follow-up queue.':'Nothing is waiting. No unread handoff, no open follow-ups, no open repairs.'}</p>`}</div>`}
-let QUEUE_F='all';
-function renderQueue(v){const all=followQueue();const F={all:['Everything',()=>true],mine:['Mine',q=>q.mine],urgent:['Urgent or overdue',q=>q.urgent||q.overdue],none:['No owner',q=>!q.owner],notes:['Follow-ups',q=>q.m==='notes'],handoff:['Handoffs',q=>q.m==='handoff'],incidents:['Incidents',q=>q.m==='incidents'],workorders:['Repairs',q=>q.m==='workorders']};
-  const list=all.filter(F[QUEUE_F][1]);
-  v.innerHTML=`<h1>Follow-up Queue<span class="sopref">${esc(site().name)}</span></h1><p class="sub">Every open item from shift notes, handoffs, incidents and work orders, in one list. The original record is not copied: acknowledging or taking ownership changes it in place.</p>
-  <div class="toolbar">${Object.entries(F).map(([k,[l,f]])=>`<button type="button" class="chip ${k===QUEUE_F?'on':''}" data-qf="${k}">${l} · ${all.filter(f).length}</button>`).join('')}</div>
-  <div class="card">${list.length?list.map(queueItemHTML).join(''):'<p class="meta">Nothing here.</p>'}</div>`;
-  v.querySelectorAll('[data-qf]').forEach(b=>b.onclick=()=>{QUEUE_F=b.dataset.qf;render()});bindQueue(v)}
+/* Whether the list can be trusted as complete: loaded, still loading, or not refreshed (offline or signed out). */
+function queueState(){if(!SHARED)return 'ok';if((MODE==='api'&&SIGNIN_NEEDED)||(SERVER()&&GAS_OFFLINE))return 'stale';return confirmed.size>=MODS.length+1?'ok':syncTimedOut?'stale':'loading'}
+let QUEUE_F='all',QUEUE_SRC='';
+const QUEUE_FS={all:['All open',()=>true],mine:['Mine',q=>q.mine],none:['Unassigned',q=>!q.owner]};
+function queueFiltersHTML(all){return `<div class="filters" role="group" aria-label="Filter follow-ups">${Object.entries(QUEUE_FS).map(([k,[l,f]])=>`<button type="button" data-qf="${k}" aria-pressed="${QUEUE_F===k}">${l} · ${all.filter(f).length}</button>`).join('')}</div>`}
+function queueListHTML(list,all){const st=queueState();
+  if(!list.length)return `<p class="pnote" role="status">${st==='loading'?'Loading follow-ups…':st==='stale'?'<b>Could not refresh just now.</b> Nothing is saved on this device for this view, so this is not a confirmed empty list.':all.length?`Nothing in this view. ${all.length} open under All open.`:'Nothing due right now.'}</p>`;
+  return (st==='stale'?'<p class="pnote" role="status"><b>Could not refresh just now.</b> Showing what is saved on this device.</p>':st==='loading'?'<p class="pnote" role="status">Still loading. More may appear.</p>':'')+list.map(queueItemHTML).join('')}
+const queueSub=all=>`${all.length} open · ${all.filter(q=>!q.owner).length} unassigned${me()?` · ${all.filter(q=>q.mine).length} yours`:''}`;
+/* Today: the first few, in the same order and with the same filters as the full queue. */
+function needsNowHTML(){const all=followQueue(),list=all.filter(QUEUE_FS[QUEUE_F][1]),top=list.slice(0,6);
+  return `<section class="panel"><div class="phd"><div><h2>Follow-ups</h2><p>${queueSub(all)}</p></div><button class="btn sm" type="button" data-go="queue">Open the full queue</button></div>
+   ${queueFiltersHTML(all)}${queueListHTML(top,all)}${list.length>top.length?`<p class="pnote" style="border-top:1px solid var(--line2)">${list.length-top.length} more in the Follow-up Queue.</p>`:''}</section>`}
+function renderQueue(v){const all=followQueue();const SRC={'':'Every source',notes:'Shift notes',handoff:'Handoffs',incidents:'Incidents',workorders:'Work orders'};
+  const list=all.filter(QUEUE_FS[QUEUE_F][1]).filter(q=>!QUEUE_SRC||q.m===QUEUE_SRC);
+  v.innerHTML=`<div class="hero"><div><div class="eyebrow">${esc(site().name)}</div><h1>Follow-up Queue</h1><p>Every open item from shift notes, handoffs, incidents and work orders, most pressing first. Nothing is copied: acknowledging or taking ownership changes the original record.</p></div></div>
+  <section class="panel"><div class="phd"><div><h2>Open items</h2><p>${queueSub(all)}</p></div>
+    <div class="fld" style="margin:0"><label class="sr" for="qSrc">Source</label><select id="qSrc">${Object.entries(SRC).map(([k,l])=>`<option value="${k}" ${QUEUE_SRC===k?'selected':''}>${l}${k?` · ${all.filter(q=>q.m===k).length}`:''}</option>`).join('')}</select></div></div>
+   ${queueFiltersHTML(all)}${queueListHTML(list,all)}</section>`;
+  $('#qSrc').onchange=e=>{QUEUE_SRC=e.target.value;render();const s=$('#qSrc');if(s)s.focus()};bindQueue(v)}
 
 /* ---------------- Phone menu: Today, Log, Tasks, People, More ----------------
    Five places a worker needs with one thumb. + Log lists the common entries for this site and shows
    who is logging, at which site and on which shift, so a mistake is caught before saving. */
 const QUICK_LOG=[['notes','Shift note'],['inout','Sign in / out'],['patrols','Check or walkthrough'],['incidents','Incident report'],['workorders','Work order'],['visitors','Visitor sign-in'],['requests','Request'],['intakes','Intake or inquiry'],['handoff','Shift handoff']];
-function openLogSheet(){const old=document.querySelector('.psheet');if(old)old.remove();
+function openLogSheet(){const old=document.querySelector('.psheet');if(old)old.remove();const opener=document.activeElement;
   const items=QUICK_LOG.filter(([m])=>M[m]&&pageOk(m));const d=document.createElement('div');d.className='dlg psheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Log something');
   d.innerHTML=`<div class="box"><h3>Log something</h3><p data-typed style="margin:0">${me()?`Logging as <b>${esc(me())}</b>`:'<b>Nobody is chosen under “Logging as” yet.</b> Choose your name at the top first.'} · <b>${esc(site().name)}</b> · ${esc(shiftFor())}</p>
    <div class="pgrid">${items.map(([m,l])=>`<button class="btn" type="button" data-plog="${m}">＋ ${esc(l)}</button>`).join('')}${pageOk('docs')?'<button class="btn" type="button" data-pgo="docs">＋ Document from a form</button>':''}</div>
    <div class="acts"><button class="btn" type="button" data-pclose>Close</button></div></div>`;
-  const close=()=>d.remove();d.onclick=e=>{if(e.target===d||e.target.closest('[data-pclose]'))return close();const b=e.target.closest('[data-plog]');if(b){close();if(b.dataset.plog==='inout')go('inout');else openForm(b.dataset.plog);return}const g=e.target.closest('[data-pgo]');if(g){close();go(g.dataset.pgo)}};
-  d.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};document.body.appendChild(d);(d.querySelector('[data-plog]')||d.querySelector('[data-pclose]')).focus()}
+  const close=back=>{d.remove();if(back&&opener&&document.contains(opener))try{opener.focus()}catch(e){}};d.onclick=e=>{if(e.target===d||e.target.closest('[data-pclose]'))return close(true);const b=e.target.closest('[data-plog]');if(b){close();if(b.dataset.plog==='inout')go('inout');else openForm(b.dataset.plog);return}const g=e.target.closest('[data-pgo]');if(g){close();go(g.dataset.pgo)}};
+  d.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();close(true)}};document.body.appendChild(d);(d.querySelector('[data-plog]')||d.querySelector('[data-pclose]')).focus()}
 function phoneBar(){let b=document.getElementById('pbar');
   if(!b){b=document.createElement('nav');b.id='pbar';b.className='pbar';b.setAttribute('aria-label','Main');
-    b.innerHTML=[['dash','⌂','Today'],['tasks','☑','Tasks'],['log','＋','Log'],['site','☺','People'],['more','☰','More']].map(([k,i,l])=>`<button type="button" data-pb="${k}" class="${k==='log'?'plog':''}"><span class="pi" aria-hidden="true">${i}</span><span>${l}</span></button>`).join('');
-    b.onclick=e=>{const x=e.target.closest('[data-pb]');if(!x)return;const k=x.dataset.pb;if(k==='log')return openLogSheet();if(k==='more'){$('#side').classList.toggle('open');return}$('#side').classList.remove('open');go(k==='tasks'&&!pageOk('tasks')?'queue':k)};
+    b.onclick=e=>{const x=e.target.closest('[data-pb]');if(!x)return;const k=x.dataset.pb;if(k==='more'){const o=$('#side').classList.toggle('open');x.setAttribute('aria-expanded',o?'true':'false');if(o){const f=$('#side .nitem');if(f)f.focus()}return}$('#side').classList.remove('open');go(k);focusPage()};
     document.body.appendChild(b)}
-  b.querySelectorAll('[data-pb]').forEach(x=>{const on=x.dataset.pb===cur||(x.dataset.pb==='tasks'&&cur==='queue'&&!pageOk('tasks'));x.classList.toggle('on',on);if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')})}
+  const n=pageOk('queue')?followQueue().filter(q=>q.urgent||q.overdue).length:0,inMore=!['dash','queue','exercise'].includes(cur);
+  b.innerHTML=[['dash','⌂','Today'],['queue','☑','Follow-ups'],['exercise','▶','Exercises'],['more','☰','More']].filter(([k])=>k==='more'||pageOk(k)).map(([k,i,l])=>{const on=k===cur||(k==='more'&&inMore);
+    return `<button type="button" data-pb="${k}" class="${on?'on':''}"${on&&k!=='more'?' aria-current="page"':''}${k==='more'?` aria-expanded="${$('#side').classList.contains('open')}" aria-controls="side"`:''}><span class="pi" aria-hidden="true">${i}</span><span>${l}</span>${k==='queue'&&n?`<span class="cnt">${n}<span class="sr"> urgent or overdue</span></span>`:''}</button>`}).join('')}
 
 /* ---------------- Site search ----------------
    Searches this site only, and only what the person could open directly: pages their role and this site show,
