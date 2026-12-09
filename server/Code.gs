@@ -1,6 +1,6 @@
 /**
  * Human-Services Applied Training Simulator (HATS) on Applied Learning for Person-Centered Support (ALPS)
- * Server (Google Apps Script). Short name: HATS on ALPS. Previously SOTS (Site Operations Training Simulator).
+ * Server (Google Apps Script). Short name: HATS. Previously SOTS (Site Operations Training Simulator).
  * Drive files made under the old name are renamed once (renameToHats_). Attempt IDs and submission files
  * made under the old name (SOTS-..., sots-submission) are still accepted.
  * Copyright (c) 2026 Cameron Human Services Technologies. All rights reserved.
@@ -59,8 +59,8 @@ var REQ_DEVICE = null; // {id, label} the app sends with every request (see Devi
 
 function doGet() {
   var link = APP_URL ? '<p><a href="' + APP_URL + '" target="_top">Open HATS</a></p>' : '';
-  return HtmlService.createHtmlOutput('<div style="font-family:system-ui,sans-serif;padding:24px"><h2>HATS on ALPS</h2>' +
-    '<p>Human-Services Applied Training Simulator (HATS) on Applied Learning for Person-Centered Support (ALPS)</p><p>This is the HATS server. Staff use the installed app.</p>' + link + '</div>').setTitle('HATS on ALPS');
+  return HtmlService.createHtmlOutput('<div style="font-family:system-ui,sans-serif;padding:24px"><h2>HATS</h2>' +
+    '<p>Human-Services Applied Training Simulator (HATS) on Applied Learning for Person-Centered Support (ALPS)</p><p>This is the HATS server. Staff use the installed app.</p>' + link + '</div>').setTitle('HATS');
 }
 
 /** All app requests arrive here: {fn, args, token}. */
@@ -631,9 +631,9 @@ function emailSchedule(site, from, resendAll) {
       ? (changed ? 'Your shifts at ' + siteName + ' for ' + period + ' have changed. Here is your updated schedule:' : 'Here are your shifts at ' + siteName + ' for ' + period + ':')
       : 'You are no longer scheduled at ' + siteName + ' for ' + period + '.';
     var body = 'Hi ' + first + ',\n\n' + intro + '\n\n' + lines.map(function (l) { return '• ' + l; }).join('\n') + (lines.length ? '\n\n' : '') +
-      'Talk to your supervisor or manager about any changes. You can also see the schedule in HATS (Schedule in the menu).\n\nHATS on ALPS · ' + siteName;
+      'Talk to your supervisor or manager about any changes. You can also see the schedule in HATS (Schedule in the menu).\n\nHATS · ' + siteName;
     var html = '<p>Hi ' + esc_(first) + ',</p><p>' + esc_(intro) + '</p>' + (lines.length ? '<ul>' + lines.map(function (l) { return '<li>' + esc_(l) + '</li>'; }).join('') + '</ul>' : '') +
-      '<p>Talk to your supervisor or manager about any changes. You can also see the schedule in HATS (Schedule in the menu).</p><p style="color:#777">HATS on ALPS · ' + esc_(siteName) + '</p>';
+      '<p>Talk to your supervisor or manager about any changes. You can also see the schedule in HATS (Schedule in the menu).</p><p style="color:#777">HATS · ' + esc_(siteName) + '</p>';
     MailApp.sendEmail({ to: email, subject: subject, body: body, htmlBody: html, name: 'HATS – ' + siteName, replyTo: u.email });
     quota--;
     (lines.length ? (changed ? res.updated : res.sent) : res.cancelled).push(name);

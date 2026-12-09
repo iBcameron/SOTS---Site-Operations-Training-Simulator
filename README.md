@@ -1,6 +1,6 @@
 # Human-Services Applied Training Simulator (HATS) on Applied Learning for Person-Centered Support (ALPS)
 
-**HATS on ALPS** is the short form of the name above; the full name is used wherever something is official. It was previously called SOTS (Site Operations Training Simulator); the repository name and web address are unchanged, and backups, attempts and files saved under the old name still open.
+**HATS** is the short name used in class; the full names are used wherever something is official. The names are working names and are not registered trademarks. It was previously called SOTS (Site Operations Training Simulator); the repository name and web address are unchanged, and backups, attempts and files saved under the old name still open.
 
 **In one sentence:** HATS is a practice shift-documentation system for supportive and transitional housing, where students document a simulated shift the way front-line staff do.
 

@@ -10,7 +10,7 @@ const SERVER_API_NEEDED={{SERVER_API}};let SERVER_API_SEEN=null;
 const CLASS_COPY=!!(window.APP_CONFIG&&window.APP_CONFIG.apiUrl);
 const SANDBOX=(()=>{if(!CLASS_COPY)return false;try{return !!JSON.parse(localStorage.getItem('sots-class-exercise-run-v1')||'null')}catch(e){return false}})();
 /* =========================================================
-   HATS on ALPS (previously SOTS, Site Operations Training Simulator) — shared site documentation
+   HATS (previously SOTS, Site Operations Training Simulator) — shared site documentation
    Records live in this artifact's shared database (db capability).
    Without it (signed out / local preview) the page falls back to this browser only.
    ========================================================= */
