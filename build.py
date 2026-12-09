@@ -140,7 +140,7 @@ index = app_head + body + '\n</body>\n</html>\n'
 
 ICONS = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png']
 manifest = {
-    "name": "HATS on ALPS",
+    "name": "HATS",
     "short_name": "HATS",
     "description": "Human-Services Applied Training Simulator on Applied Learning for Person-Centered Support. Practise human services shifts with fictional scenarios.",
     "id": "./", "start_url": "./", "scope": "./",
