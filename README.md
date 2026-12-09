@@ -1,6 +1,8 @@
-# SOTS: Site Operations Training Simulator
+# HATS on ALPS
 
-**In one sentence:** SOTS is a practice shift-documentation system for supportive and transitional housing, where students document a simulated shift the way front-line staff do.
+**HATS** is the Human-Services Applied Training Simulator. **ALPS** stands for Applied Learning for Person-Centered Support. HATS on ALPS was previously called SOTS (Site Operations Training Simulator); the repository name, web address, file formats and saved work are unchanged, so existing links, backups and attempts keep working.
+
+**In one sentence:** HATS is a practice shift-documentation system for supportive and transitional housing, where students document a simulated shift the way front-line staff do.
 
 **In a paragraph:** Students record a shift from start to finish: shift notes with follow-ups, perimeter checks, participant sign-in and sign-out, room checks, incident reports, intakes and a handoff to the next shift. Instructors load a fictional site and its history as a scenario file, run events during class, and collect each student's work as one file. The published copy runs entirely in the browser. It needs no accounts, and nothing typed into it is sent anywhere.
 
@@ -48,7 +50,7 @@ No participant or staff data is stored in this repository.
 
 © 2026 Cameron Human Services Technologies. All rights reserved.
 
-SOTS is proprietary software. Anyone may use the published copy for personal learning and evaluation. Copying, modifying, hosting or using it in a course, program or workplace needs a written licence from the owner. See [LICENSE](LICENSE).
+HATS on ALPS (previously SOTS) is proprietary software. Anyone may use the published copy for personal learning and evaluation. Copying, modifying, hosting or using it in a course, program or workplace needs a written licence from the owner. See [LICENSE](LICENSE).
 
 ### Third-party material
 

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 177" width="400" height="177" role="img" aria-label="HATS on ALPS">
+<rect width="400" height="177" fill="#f8f4e9"/>
+<path d="M236 132 L282 76 L304 102 L332 62 L376 132" fill="none" stroke="#bfe0e8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="28" y="30" width="10" height="117" rx="5" fill="#ffc400"/>
+<text x="54" y="98" font-family="Segoe UI,Arial,Helvetica,sans-serif" font-size="76" font-weight="700" letter-spacing="4" fill="#00506b">HATS</text>
+<text x="57" y="138" font-family="Segoe UI,Arial,Helvetica,sans-serif" font-size="28" font-weight="600" letter-spacing="1" fill="#4d6470">on ALPS</text>
+</svg>

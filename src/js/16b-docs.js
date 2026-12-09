@@ -123,4 +123,4 @@ function docCopy(rec,t){if(docOutput(t)!=='internal_allowed')return toast('Copie
 ${draft?'<div class="d">DRAFT: not finalized</div>':''}
 <dl>${t.case_link==='forbidden'?'':`<dt>About</dt><dd>${esc(docPerson(rec.case_ref))||'No one selected'}</dd>`}${t.fields.map(f=>`<dt>${esc(f.label)}</dt><dd>${esc(docShow(f,(rec.payload||{})[f.id]))||'Not recorded'}</dd>`).join('')}</dl>
 <hr><div class="m">Created ${esc(docWhen(rec.created_at))} by ${esc(rec.created_by)} · last changed ${esc(docWhen(rec.updated_at))} by ${esc(rec.updated_by)}${(rec.amendments||[]).map(a=>`<br>Amended (revision ${esc(a.record_revision)}) ${esc(docWhen(a.at))} by ${esc(a.by)}: ${esc(a.reason)}`).join('')}</div></body></html>`;
-  download(`SOTS-${t.id}-${String(rec.record_id).slice(-8)}-${draft?'DRAFT':'final'}.html`,html)}
+  download(`HATS-${t.id}-${String(rec.record_id).slice(-8)}-${draft?'DRAFT':'final'}.html`,html)}

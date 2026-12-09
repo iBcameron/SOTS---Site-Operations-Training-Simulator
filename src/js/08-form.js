@@ -185,7 +185,7 @@ function copyRec(){const mod=M[draftMod];let rows='';
     else if(f.t==='yntable')v=f.o.map(optLabel).map(o=>`${o}: ${(v||{})[o]?.v||'—'}${(v||{})[o]?.n?' ('+v[o].n+')':''}`).join('\n');
     rows+=`<tr><td>${esc(f.l)}</td><td style="white-space:pre-wrap">${esc(v)}</td></tr>`}
   const html=`<!doctype html><meta charset="utf-8"><title>${esc(mod.title)} ${esc(draft.date||'')}</title><style>body{font:12pt Arial,sans-serif;margin:24px}table{width:100%;border-collapse:collapse}td{border:1px solid #999;padding:5px 7px;vertical-align:top}td:first-child{width:32%;font-weight:600;background:#f2f2f2}</style>
-<h2>Site Operations Training Simulator: ${esc(mod.title)}</h2><p>${esc(site().name)} · Exported ${esc(new Date().toLocaleString())} by ${esc(me())}</p><table>${rows}</table>
+<h2>HATS on ALPS: ${esc(mod.title)}</h2><p>${esc(site().name)} · Exported ${esc(new Date().toLocaleString())} by ${esc(me())}</p><table>${rows}</table>
 <p>Submitted ${esc(new Date(draft.createdAt).toLocaleString())} by ${esc(draft.createdBy)}</p><p style="margin-top:30px">Signature: ______________________ &nbsp; Reviewed by: ______________________</p>`;
-  download(`SOTS-${mod.sheet.replace(/\W+/g,'-')}-${draft.date||today()}.html`,html)}
+  download(`HATS-${mod.sheet.replace(/\W+/g,'-')}-${draft.date||today()}.html`,html)}
 

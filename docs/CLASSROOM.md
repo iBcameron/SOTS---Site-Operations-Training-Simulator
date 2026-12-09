@@ -1,5 +1,7 @@
 # Instructors and students (connected copy)
 
+The classroom instruction is **Open HATS in ALPS**: students open the class address, sign in, and choose **Exercises**. (HATS on ALPS was previously called SOTS; the address has not changed.)
+
 This applies to the connected copy at `/live/`, where people sign in with Google and records are saved to the server. The simulator at the main address has no accounts.
 
 ## Roles

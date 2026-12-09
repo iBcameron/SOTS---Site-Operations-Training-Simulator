@@ -109,7 +109,7 @@ function exSubmission(){const def=exDef();return {type:'sots-submission',v:1,exe
 /* Keeps an attempt. The newest twelve are kept in this browser; the submission file is the lasting copy. */
 function exArchive(abandoned){const sub=exSubmission();if(abandoned)sub.run.abandoned=true;if(!sub.run.endedAt)sub.run.endedAt=new Date().toISOString();
   let all=exAttempts();all.push(sub);while(all.length>12)all.shift();while(all.length&&!exSet(exAttKey(),all))all.shift();return sub}
-const exFile=sub=>`SOTS-submission-${sub.exercise.id}-attempt-${sub.run.attempt}-${String(sub.run.learner||'learner').replace(/[^A-Za-z0-9]+/g,'-').slice(0,40)}.json`;
+const exFile=sub=>`HATS-submission-${sub.exercise.id}-attempt-${sub.run.attempt}-${String(sub.run.learner||'learner').replace(/[^A-Za-z0-9]+/g,'-').slice(0,40)}.json`;
 async function exEnd(){if(!EX_RUN)return;const open=followQueue().filter(q=>q.m==='notes'&&!q.owner).length;
   if(!await ask({title:'End the shift and hand in?',body:`This stops the clock and ${SANDBOX?(EX_RUN.cls.assign?'hands your work in to your instructor':'keeps your attempt on this device'):'saves your submission file'}.${open?` <b>${open} follow-up${open>1?'s have':' has'} no owner yet.</b>`:''} You can still start another attempt afterwards; this one is kept.`,ok:SANDBOX&&!EX_RUN.cls.assign?'End the shift':'End and hand in'}))return;
   EX_RUN.endedAt=new Date().toISOString();const sub=exArchive(false);exSaveRun();if(SANDBOX){exTicker();render();window.scrollTo(0,0);if(EX_RUN.cls.assign)exClassSend();return}download(exFile(sub),JSON.stringify(sub,null,1));toast('Submission saved. Send that file to your instructor.');exTicker();render()}
@@ -182,7 +182,7 @@ function renderExercise(v){if(MODE!=='local'&&MODE!=='api'){v.innerHTML='<h1>Exe
   if(MODE==='api'&&EXC.view)return renderClassView(v);
   if(def&&!EX_RUN.endedAt){def.events.forEach(ev=>{if(EX_RUN.released[ev.id])(EX_RUN.seen=EX_RUN.seen||{})[ev.id]=1});exSaveRun();return renderExRun(v,def)}
   const fold=MODE==='api'&&!exClassInst().length&&!exServerOld();if(EX_PR_OPEN===null)EX_PR_OPEN=false;
-  v.innerHTML=`<div class="hero"><div><div class="eyebrow">${MODE==='api'?'Connected class':'Practice · Fictional'}</div><h1>Exercises</h1><p>A complete shift with a briefing, events that arrive as you work, and a submission your instructor can debrief. Everyone starts from the same fictional site.</p></div></div>
+  v.innerHTML=`<div class="hero"><div><div class="eyebrow">${MODE==='api'?'Connected class':'Practice · Fictional scenarios'}</div><h1>Exercises</h1><p>A complete shift with a briefing, events that arrive as you work, and a submission your instructor can debrief. Everyone starts from the same fictional site.</p></div></div>
    ${MODE==='api'?exClassTop():''}
    ${fold?`<details class="panel" id="exPr"${EX_PR_OPEN||EX_FILTER.c||EX_FILTER.l||EX_FILTER.k?' open':''}><summary><h2>Practise on your own</h2><span>Practice attempts stay on this device and are not sent to your instructor.</span></summary><div class="pad" style="padding-top:0">`:''}
    ${def&&EX_RUN.endedAt?`<div class="card" style="margin-bottom:14px;background:var(--okSoft)"><b>Attempt ${EX_RUN.attempt} is handed in.</b> The site is still open so you can read back what you wrote. Starting again keeps this attempt.</div>`:''}
@@ -208,7 +208,7 @@ function renderExercise(v){if(MODE!=='local'&&MODE!=='api'){v.innerHTML='<h1>Exe
   [['#exFc','c'],['#exFl','l'],['#exFk','k']].forEach(([q,k])=>{const el=$(q);if(el)el.onchange=()=>{EX_FILTER[k]=el.value;render();const again=$(q);if(again)again.focus()}});
   v.querySelectorAll('[data-exopen]').forEach(b=>b.onclick=()=>{DEBRIEF={sub:exAttempts()[+b.dataset.exopen],idx:+b.dataset.exopen};render()});
   v.querySelectorAll('[data-exdl]').forEach(b=>b.onclick=()=>{const s=exAttempts()[+b.dataset.exdl];download(exFile(s),JSON.stringify(s,null,1))});
-  $('#exFileIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const s=JSON.parse(rd.result);if(!s||s.type!=='sots-submission'||!s.run||!s.data)throw 0;DEBRIEF={sub:s,idx:-1};render()}catch(x){toast('That file is not a SOTS submission.','err')}};rd.readAsText(f)};
+  $('#exFileIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const s=JSON.parse(rd.result);if(!s||s.type!=='sots-submission'||!s.run||!s.data)throw 0;DEBRIEF={sub:s,idx:-1};render()}catch(x){toast('That file is not a HATS submission file. (Files saved when this was called SOTS also open here.)','err')}};rd.readAsText(f)};
   const rs=$('#exRestore');if(rs)rs.onclick=async()=>{if(await ask({title:'Bring back your earlier work?',body:'This replaces the exercise site with what was in this practice copy before you started. Your attempts stay on this page.',ok:'Bring it back'}))exRestore()}}
 /* ---------------- Role cards (for the partner) and the instructor guide (prebrief to debrief, and a review sheet) ---------------- */
 function exRoleHTML(r,open){return `<details class="card exgrp" style="margin-bottom:8px"${open?' open':''}><summary><b style="font-size:16px">${esc(r.role)}</b> <span class="meta" style="margin:0">${esc(r.when)}</span></summary>

@@ -96,7 +96,7 @@ function renderSchedule(v){
   const who=()=>me()||MY_UID||'';
   const save=async(mut,msg)=>{const d=clone(w);mut(d);d.updatedAt=new Date().toISOString();d.updatedBy=who();try{await putSub(k,'schedule',d);if(msg)toast(msg)}catch(e){writeErr(e);render()}};
   const savePeriod=async(mut,msg)=>{try{for(const src of pdocs){const d=clone(src);mut(d);d.updatedAt=new Date().toISOString();d.updatedBy=who();await putSub(k,'schedule',d)}if(msg)toast(msg);return true}catch(e){writeErr(e);render();return false}};
-  const mailStaff=async all=>{if(MODE!=='api'){toast('Schedule emails are sent from the installed SOTS app.');return}
+  const mailStaff=async all=>{if(MODE!=='api'){toast('Schedule emails are sent from the installed HATS app.');return}
     toast('Emailing staff…');let r;try{r=await API.run('emailSchedule',k,ps,!!all)}catch(e){toast('Published, but the emails could not be sent: '+(e.message||e),'err');return}
     const li=(l,a)=>a.length?`<li><b>${l}:</b> ${esc(a.join(', '))}</li>`:'';
     const any=r.sent.length+r.updated.length+r.cancelled.length;

@@ -62,10 +62,10 @@ async function deviceBlocked(e){const first=!DEVICE_BLOCK;DEVICE_BLOCK={message:
   if(first){try{localStorage.removeItem('sots-session')}catch(x){}if(API)await API.clearAll()} /* nothing stays on a device that isn't allowed */
   showDeviceBlock()}
 function showDeviceBlock(){const b=DEVICE_BLOCK;$('#view').innerHTML=`<div class="card" style="max-width:560px;margin:40px auto;text-align:center">
-  <img class="signlogo" src="${LOGO}" alt="Site Operations Training Simulator" width="400" height="177">
+  <img class="signlogo" src="${LOGO}" alt="HATS on ALPS" width="400" height="177">
   <h1 style="font-size:20px">This device needs to be approved</h1><p class="sub" style="margin:6px auto 12px">${esc(b.message)}</p>
   <p class="meta" style="margin:0">Device code</p><div style="font:700 30px/1.2 ui-monospace,Consolas,monospace;letter-spacing:3px;margin:4px 0 14px">${esc(b.code)}</div>
-  <p class="sub" style="margin:0 auto 16px;text-align:left">A supervisor or manager of this site approves it in SOTS under <b>This site → Devices</b>, after checking the code matches. Or they can sign in on this device with their own account and approve it there.</p>
+  <p class="sub" style="margin:0 auto 16px;text-align:left">A supervisor or manager of this site approves it in HATS under <b>This site → Devices</b>, after checking the code matches. Or they can sign in on this device with their own account and approve it there.</p>
   <div class="qa" style="justify-content:center"><button class="btn pri" type="button" id="devRetry">Check again</button><button class="btn" type="button" id="devSwitch">Use a different account</button></div></div>`;
   $('#devRetry').onclick=()=>location.reload();
   $('#devSwitch').onclick=()=>{try{if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect()}catch(e){}forgetToken();try{localStorage.removeItem('sots-session')}catch(e){}location.reload()}}
@@ -144,7 +144,7 @@ async function signOut(){const n=API?API.pending():0;
   try{if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect()}catch(e){}
   forgetToken();try{localStorage.removeItem(exAttKey());localStorage.removeItem('sots-session')}catch(e){}if(API)await API.clearAll();location.reload()}
 function showSignIn(msg){$('#view').innerHTML=`<div class="card" style="max-width:520px;margin:40px auto;text-align:center">
-  <img class="signlogo" src="${LOGO}" alt="Site Operations Training Simulator" width="400" height="177"><p class="meta" style="margin:0 0 4px">SOTS | Site Operations Training Simulator<br>Practice real-world shifts in human services.</p>
+  <img class="signlogo" src="${LOGO}" alt="HATS on ALPS" width="400" height="177"><p style="margin:0 0 4px"><b>Practise human services shifts with fictional scenarios.</b></p><p class="meta" style="margin:0 auto 10px;max-width:420px">Build skills in listening, respecting people’s choices, making decisions with them, and documenting what matters.</p>
   <h1 style="font-size:20px">Sign in</h1><p class="sub" style="margin:6px auto 16px">Use your ${esc(APP_CONFIG.domain||'organization')} Google account. After the first sign-in, this device keeps working even without internet.</p>
   ${msg?`<div class="infob warn" style="text-align:left;margin-bottom:14px">${esc(msg)}</div>`:''}<div id="gisMain" style="display:flex;justify-content:center;min-height:44px"></div></div>`;
   renderSignInButton($('#gisMain'))}
@@ -152,7 +152,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL_PRO
 
 async function bootApi(){
   MODE='api';
-  if(!APP_CONFIG.apiUrl||!APP_CONFIG.clientId){$('#view').innerHTML=`<div class="card empty">This copy of SOTS isn't connected yet. A manager needs to fill in <b>config.js</b> (see SETUP.md).</div>`;return}
+  if(!APP_CONFIG.apiUrl||!APP_CONFIG.clientId){$('#view').innerHTML=`<div class="card empty">This copy of HATS isn't connected yet. A manager needs to fill in <b>config.js</b> (see SETUP.md).</div>`;return}
   try{LAUNCH_SITE=new URLSearchParams(location.search).get('site')||''}catch(e){}
   API=makeApiDb();GAS=API;await API.load();
   let sess=null;try{sess=JSON.parse(localStorage.getItem('sots-session')||'null')}catch(e){}
@@ -162,7 +162,7 @@ async function bootApi(){
   let started=false;const startApp=()=>{if(started)return;started=true;API_STARTED=true;DBX=API.db;SHARED=true;CFG_READY=false;subscribeAll();API.start();render()};
   const refresh=async()=>{try{const u=await API.run('whoami');if(sess&&sess.email&&u.email!==sess.email){await API.clearAll()}sess=u;localStorage.setItem('sots-session',JSON.stringify(u));applySess(u);startApp();render()}
     catch(e){if(e.code==='device')return;if(e.code==='invalid_argument'){forgetToken();try{localStorage.removeItem('sots-session')}catch(x){}await API.clearAll();showSignIn(e.message)}
-      else if(e.code==='unauthenticated'&&!started){AFTER_SIGNIN=refresh;showSignIn()}else if(e.code==='server'&&!started){AFTER_SIGNIN=refresh;showSignIn('The SOTS server ran into a problem, so you cannot sign in right now. Tell a manager or administrator: '+e.message)}
+      else if(e.code==='unauthenticated'&&!started){AFTER_SIGNIN=refresh;showSignIn()}else if(e.code==='server'&&!started){AFTER_SIGNIN=refresh;showSignIn('The HATS server ran into a problem, so you cannot sign in right now. Tell a manager or administrator: '+e.message)}
       else if(!started){GAS_OFFLINE=true;showSignIn('No connection. Connect to the internet for the first sign-in on this device.')}}};
   if(sess){applySess(sess);startApp();refresh()}
   else{AFTER_SIGNIN=refresh;showSignIn();if(TOKEN)refresh()}
@@ -182,7 +182,7 @@ async function bootApi(){
     MODE='gas';const g=makeGasDb();
     try{const u=await g.run('whoami');MY_UID=u.email||null;applyRole(u.role);SHEET_URL=u.sheetUrl||'';ARCHIVE_URL=u.archiveUrl||'';WEBAPP_URL=u.webAppUrl||'';ALLOWED_RAW=Array.isArray(u.sites)&&u.sites.length?u.sites:null;
       LAUNCH_SITE=await new Promise(res=>{try{google.script.url.getLocation(loc=>res((loc&&loc.parameter&&loc.parameter.site)||''))}catch(e){res('')}})}
-    catch(e){$('#view').innerHTML=`<div class="card empty"><b>You don't have access to SOTS.</b><br>${esc(e.message||'')}<br>Ask a manager to add your email to the Access tab of the data sheet.</div>`;MODE='denied';return}
+    catch(e){$('#view').innerHTML=`<div class="card empty"><b>You don't have access to HATS.</b><br>${esc(e.message||'')}<br>Ask a manager to add your email to the Access tab of the data sheet.</div>`;MODE='denied';return}
     GAS=g;DBX=g.db;SHARED=true;CFG_READY=false;subscribeAll();g.start();render();return}
   if(window.claude&&typeof window.claude.use==='function'){MODE='claude';
     try{[DBX,USER,DL]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('downloads')])}catch(e){}}

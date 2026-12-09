@@ -10,7 +10,7 @@ async function editSiteDetails(k){const s=S().sites[k];if(!s||!CFG)return;
   const name=String(a[0]||'').trim();if(!name)return toast('A site needs a name.','err');
   await cfgSave(()=>{Object.assign(CFG.sites[k],{name,address:String(a[1]||'').trim()})},'Site details saved');render()}
 function renderSetup(v){const ad=CAN_ORG&&CAN_WRITE&&!!CFG;const dis=ad?'':'disabled';const keys=allowedSites();
-  v.innerHTML=`<h1>Sites &amp; Export</h1><p class="sub">${MODE==='api'?'Entries save on this device first, then sync to the SOTS Google Sheet. Formal reports are also kept as Google Docs in each site\'s Drive folder.':MODE==='gas'?'Entries save to the SOTS Google Sheet, and every device sees them within about 20 seconds.':SHARED?'Entries save to this page\'s shared log, and everyone it\'s shared with sees them live.':'Entries are saved in this browser only.'} ${CAN_ORG?'Administrators open and close sites here.':'Only administrators can open or close sites, change units or change organization settings.'}</p>
+  v.innerHTML=`<h1>Sites &amp; Export</h1><p class="sub">${MODE==='api'?'Entries save on this device first, then sync to the site\'s Google Sheet. Formal reports are also kept as Google Docs in each site\'s Drive folder.':MODE==='gas'?'Entries save to the site\'s Google Sheet, and every device sees them within about 20 seconds.':SHARED?'Entries save to this page\'s shared log, and everyone it\'s shared with sees them live.':'Entries are saved in this browser only.'} ${CAN_ORG?'Administrators open and close sites here.':'Only administrators can open or close sites, change units or change organization settings.'}</p>
   <div class="grid g2" style="align-items:start">
    <div class="card" style="grid-column:1/-1"><b style="font-size:16px">Sites</b><p class="meta" style="margin-top:2px">Each site keeps its own staff, participants, contacts, logs and inventory. Closing a site keeps every record, hides it from the site picker and stops new entries being expected.${SERVER()?' A site\'s <b>launch link</b> opens the app straight to that site: open it on that site\'s work laptop, desktop or phone, then install the app.':''}</p>
     <div class="tblwrap" style="margin-top:8px"><table><thead><tr><th>Site</th><th>Service setting</th><th>Status</th><th>Units</th><th>Participants</th><th>Staff</th>${SERVER()?'<th>Launch link</th>':''}<th></th></tr></thead><tbody>
@@ -87,9 +87,9 @@ function flatFor(c,d){
   return {}}
 const csvCell=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const toCsv=rows=>'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
-function exportCSV(m){download(`SOTS-${M[m].sheet.replace(/\W+/g,'-')}-${today()}.csv`,toCsv(flatRows(m)))}
+function exportCSV(m){download(`HATS-${M[m].sheet.replace(/\W+/g,'-')}-${today()}.csv`,toCsv(flatRows(m)))}
 const invRows=k=>[['Inventory ID','Inventory Type','Category','Item','Replacement Frequency','Office Qty','Bathroom Qty','Guest Unit Qty','Total Stock','Par Level','Stock Status','Qty to Order','Unit Price','Reorder Cost','Condition','Operational Status','Assigned Location','Asset Value','Item Name / Model','Storage Notes','Notes / Details'],...(INV[k]||[]).map(invCalc).map(i=>[i.id,i.type,i.cat,i.item,i.freq,i.office,i.bath,i.guest,i.total,i.par,i.type==='Persistent'?'':i.status,i.type==='Persistent'?'':i.order,i.price??'',i.cost||'',i.cond,i.type==='Persistent'?i.opStatus:'',i.assetLoc||'',i.assetValue??'',i.model||'',i.storage||'',i.details||''])];
-function exportInvCSV(){download(`SOTS-Inventory-${today()}.csv`,toCsv(invRows(curSite())))}
+function exportInvCSV(){download(`HATS-Inventory-${today()}.csv`,toCsv(invRows(curSite())))}
 function exportExcel(){
   if(!window.XLSX){toast('The Excel exporter did not load. Use the CSV buttons on each log instead.','err');return}
   const wb=XLSX.utils.book_new();const used=new Set();
@@ -101,12 +101,12 @@ function exportExcel(){
   add('Schedule',[['Site','Date','Shift','Staff 1','Staff 2','Published'],...Object.entries(S().sites).flatMap(([k,s])=>(SCHED[k]||[]).flatMap(w=>weekDays(w.week).filter(ds=>weekStart(ds)===w.week||!schedWeek(k,weekStart(ds))).flatMap(ds=>SHIFTS.map((sh,i)=>{const pd=pubDays(w);const a=((pd||w.days||{})[ds]||{})[i]||[];return [s.name,ds,sh,a[0]||'',a[1]||'',pd?'Yes':'No']}).filter(r=>r[3]||r[4]))))]);
   add('Staff Roster',[['Site','Name','Role','Phone','Email','Start','End','Status'],...Object.entries(S().sites).flatMap(([k,s])=>staffOf(k).map(x=>[s.name,x.name,x.role,x.phone,x.email,x.start||'',x.end||'',x.status]))]);
   add('Contacts',[['Site','Role','Contact name','Phone / email','Escalate for'],...Object.values(S().sites).flatMap(s=>[[s.name,'Police non-emergency','',s.nonEmergency,''],[s.name,'Site phone','',s.sitePhone,''],...(s.contacts||[]).map(c=>[s.name,c.role,c.name,c.reach,c.when])])]);
-  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});download(`SOTS-Site-Operations-${today()}.xlsx`,new Blob([buf]))}
+  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});download(`HATS-Site-Records-${today()}.xlsx`,new Blob([buf]))}
 /* In the practice copy the backup is also the hand-in file, so it carries the Documents page too: drafts, finalized
    documents and every amendment with its history. The connected copy keeps documents on the server and leaves them out. */
 function exportJSON(){const out={v:3,settings:clone(S()),rec:Object.fromEntries(MODS.map(m=>[m,recs(m)])),inv:INV,staff:STAFF,participants:PPL,schedule:SCHED};
   if(MODE==='local')out.docs=clone(LOCAL.docs||{});
-  download(`SOTS-backup-${today()}.json`,JSON.stringify(out,null,1))}
+  download(`HATS-backup-${today()}.json`,JSON.stringify(out,null,1))}
 /* Documents from a practice backup. A document already here is replaced only by a later revision of the same document. */
 function importDocs(d){if(MODE!=='local'||!d.docs||typeof d.docs!=='object')return 0;let n=0;LOCAL.docs=LOCAL.docs||{};
   for(const k in d.docs){if(!S().sites[k]||!Array.isArray(d.docs[k]))continue;const have=LOCAL.docs[k]||(LOCAL.docs[k]=[]);

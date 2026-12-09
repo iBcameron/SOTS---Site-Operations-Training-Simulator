@@ -14,7 +14,7 @@ const siteNameOf=k=>((S().sites||{})[k]||{}).name||k||'';
 async function loadDevs(){try{DEVS=await API.run('devices');DEVS.at=Date.now()}catch(e){if(e.code==='device')return;DEVS={error:e.message||'Could not load devices.'}}if(cur==='devices')render()}
 function renderDevices(v){
   let h=`<h1>Devices<span class="sopref">${esc(site().name)}</span></h1><p class="sub">Facilitators sign in only with the site's own account (marked <b>Site account</b> on the Access tab), on a device approved for this site. Supervisors, managers and administrators can use their own accounts on any device. A device waiting for approval shows a code on its screen: check it matches before you approve it.</p>`;
-  if(MODE!=='api'){v.innerHTML=h+'<div class="card empty">Device approval applies to the installed app, opened from the site\'s SOTS address.</div>';return}
+  if(MODE!=='api'){v.innerHTML=h+'<div class="card empty">Device approval applies to the installed app, opened from the site\'s HATS address.</div>';return}
   if(!DEVS||(!DEVS.error&&Date.now()-DEVS.at>60000)){v.innerHTML=h+'<div class="card empty">Loading devices…</div>';if(!DEVS||!DEVS.loading){DEVS=Object.assign(DEVS||{},{loading:true});loadDevs()}return}
   if(DEVS.error){v.innerHTML=h+`<div class="card empty">${esc(DEVS.error)} <button class="btn sm" type="button" id="devReload">Try again</button></div>`;$('#devReload').onclick=()=>{DEVS=null;render()};return}
   const k=curSite(),me=DEVS.me,mine=me&&me.status==='Active'&&me.site===k;
@@ -68,7 +68,7 @@ function renderArchive(v){
   if(ARCH.tab==='logs'){$('#arM').onchange=e=>{ARCH.m=e.target.value;ARCH.list=null;render()};$('#arFrom').onchange=e=>ARCH.from=e.target.value;$('#arTo').onchange=e=>ARCH.to=e.target.value;
     $('#arLoad').onclick=async()=>{ARCH.busy=true;render();try{ARCH.list=await loadArchive(ARCH.m,curSite(),ARCH.from,ARCH.to)}catch(e){toast('Could not load the archive: '+(e.message||'connection problem'),'err')}ARCH.busy=false;render()};
     const aq=$('#arQ');if(aq)aq.oninput=()=>{ARCH.q=aq.value;clearTimeout(window._aq);window._aq=setTimeout(()=>{render();const x=$('#arQ');if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}},250)};
-    const ac=$('#arCsv');if(ac)ac.onclick=()=>{const objs=ARCH.list.map(r=>recFlat(ARCH.m,r));const head=Object.keys(recFlat(ARCH.m,{}));download(`SOTS-Archive-${M[ARCH.m].sheet.replace(/\W+/g,'-')}-${today()}.csv`,toCsv([head,...objs.map(o=>head.map(x=>o[x]))]))};
+    const ac=$('#arCsv');if(ac)ac.onclick=()=>{const objs=ARCH.list.map(r=>recFlat(ARCH.m,r));const head=Object.keys(recFlat(ARCH.m,{}));download(`HATS-Archive-${M[ARCH.m].sheet.replace(/\W+/g,'-')}-${today()}.csv`,toCsv([head,...objs.map(o=>head.map(x=>o[x]))]))};
     v.querySelectorAll('[data-ar]').forEach(tr=>tr.onclick=async()=>{const q=ARCH.q.toLowerCase();const r=ARCH.list.filter(x=>!q||JSON.stringify(x).toLowerCase().includes(q))[+tr.dataset.ar];
       const canR=CAN_ADMIN&&CAN_WRITE;if(await ask({title:`${M[ARCH.m].title} · ${fmtDate(recDate(r))}`,body:archivedRecHTML(ARCH.m,r),ok:canR?'Restore to live log':'Close',cancel:canR?'Close':''})&&canR){
         try{await restoreArchived(ARCH.m,r);ARCH.list=ARCH.list.filter(x=>x.id!==r.id);toast('Restored to the live log');render()}catch(e){writeErr(e)}}})}

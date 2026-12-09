@@ -33,16 +33,18 @@ const PAGE_KIND={board:['housing'],pathway:['shelter'],tasks:['shelter']};
     if(q)f.req=typeof q==='function'?(r=>r.result!=='Exempt'&&q(r)):(r=>r.result!=='Exempt')}})();
 const kindOk=id=>{const w=(M[id]&&M[id].kinds)||PAGE_KIND[id];const pg=M[id]&&M[id].programs;return (!w||w.includes(siteKind()))&&(!pg||pg.includes(siteProgram()))&&!hiddenPages().includes(id)};
 const pageOk=id=>!(id==='people'&&MODE!=='api')&&!(id==='exercise'&&MODE!=='local'&&MODE!=='api')&&!(id==='devices'&&CLASSROOM)&&!(id==='mysites'&&!SHARED)&&kindOk(id)&&(!PAGE_MIN[id]||(RANK[ROLE]??0)>=RANK[PAGE_MIN[id]]);
-function renderNav(){let h=`<div class="logo"><img src="${LOGO}" alt="Site Operations Training Simulator" width="400" height="177"><small>Site Operations Training Simulator</small><span class="tag">Practice real-world shifts in human services.</span></div><div class="ngrp" style="margin-top:6px">Shift Desk</div>`;
+function renderNav(){let h=`<div class="logo"><img src="${LOGO}" alt="HATS on ALPS" width="400" height="177"><small>Human-Services Applied Training Simulator</small><span class="tag">Practise human services shifts with fictional scenarios.</span></div><div class="ngrp" style="margin-top:6px">Shift Desk</div>`;
   for(const [g,items0] of NAV){const items=items0.filter(([id])=>pageOk(id));if(!items.length)continue;if(g!=='Today')h+=`<div class="ngrp">${g==='Participants'&&isHousing()?'Community':g}</div>`;for(const [id,lab] of items){const b=badgeFor(id);
     h+=`<button class="nitem ${cur===id?'on':''}" type="button" data-go="${id}"><span>${esc((id==='site'&&isHousing()?'Residents & Homes':lab)||M[id].nav)}</span>${b?`<span class="cnt">${b}</span>`:''}</button>`}}
   const portal=CFG&&CFG.portalUrl;
   if(portal&&/^https:\/\//.test(portal))h+=`<div class="ngrp">The organization</div><a class="nitem" href="${esc(portal)}" target="_blank" rel="noopener" style="text-decoration:none"><span>Staff Portal ↗</span></a>`;
-  h+=`<div class="copyr" data-typed>© 2026 Cameron Human Services Technologies. All rights reserved. Fictional data only.</div>`;
+  h+=`<button class="nitem" type="button" id="aboutBtn" style="margin-top:14px"><span>About HATS on ALPS</span></button><div class="copyr" style="margin-top:6px" data-typed>© 2026 Cameron Human Services Technologies. All rights reserved. Fictional data only.</div>`;
   $('#side').innerHTML=h}
 /* After choosing a page from the menu, focus moves to its heading so keyboard and screen-reader users land on the new page. */
 function focusPage(){const h=$('#view h1')||$('#view');if(!h)return;h.tabIndex=-1;h.focus({preventScroll:true})}
-$('#side').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(b.dataset.go);focusPage()}});
+$('#side').addEventListener('click',e=>{if(e.target.closest('#aboutBtn'))return aboutBox();const b=e.target.closest('[data-go]');if(b){go(b.dataset.go);focusPage()}});
+/* About: the two names, what the simulator is for, and the name it had before. */
+function aboutBox(){return ask({title:'About HATS on ALPS',ok:'Close',cancel:'',body:`<b>HATS</b> is the Human-Services Applied Training Simulator. <b>ALPS</b> stands for Applied Learning for Person-Centered Support.</p><p>Practise human services shifts with fictional scenarios. Build skills in listening, respecting people’s choices, making decisions with them, and documenting what matters.</p><p>Shift Desk is the workspace inside HATS. Everything here is for practice with fictional people. It is not workplace policy, clinical guidance or legal instruction.</p><p>HATS on ALPS was previously called SOTS (Site Operations Training Simulator). Work, backups and attempts saved under that name still open here.</p><p class="meta">© 2026 Cameron Human Services Technologies. All rights reserved.`})}
 $('#skipLink').onclick=e=>{e.preventDefault();focusPage()};
 /* Keeps Tab inside an open dialog or form drawer. */
 document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const all=document.querySelectorAll('.dlg'),box=all.length?all[all.length-1]:$('.drawer');if(!box)return;
@@ -68,7 +70,7 @@ function renderHeader(){
   $('#shiftPill').textContent=shiftFor();const rp=$('#rolePill');if(rp){rp.hidden=!ROLE||SANDBOX;rp.textContent=roleName(ROLE)}
   /* Site context: the setting under the site name, who is on, and whether this is practice or a connected class, in words. */
   {const set=SETTINGS[siteSetting()];$('#ctxLine').textContent=set?set.l:'';
-   const mp=$('#modePill');mp.textContent=typeof SANDBOX!=='undefined'&&SANDBOX?'Exercise · Fictional':!SHARED?'Practice · Fictional':CLASSROOM?'Connected class':'Connected';
+   const mp=$('#modePill');mp.textContent=typeof SANDBOX!=='undefined'&&SANDBOX?'Exercise · Fictional':!SHARED?'Practice · Fictional scenarios':CLASSROOM?'Connected class':'Connected';
    const cb=$('#crewBtn');cb.textContent=(pair().length?'On shift: '+pair().join(' & '):'Choose who is on shift')+(me()?' · logging as '+me():'')+' ▾'}
   updateSync()}
 $('#crewBtn').onclick=()=>{const h=$('header.top'),o=h.classList.toggle('crewopen');$('#crewBtn').setAttribute('aria-expanded',o?'true':'false');if(o)$('#on1').focus()};
@@ -92,16 +94,16 @@ $('#on1').onchange=e=>setPair(0,e.target.value);$('#on2').onchange=e=>setPair(1,
 $('#meSel').onchange=e=>{PREF.meBy=PREF.meBy||{};PREF.meBy[curSite()]=e.target.value;savePref();toast(e.target.value?`Signed in as ${e.target.value}`:'Signed out')};
 function renderBanner(){let h='';
   const moved=window.APP_CONFIG&&APP_CONFIG.movedTo;
-  if(moved&&/^https:\/\//.test(moved)&&!location.href.startsWith(moved)){$('#banner').innerHTML=`<div class="banner"><b>SOTS has a new address.</b> ${PENDING?`First let the ${PENDING} entr${PENDING===1?'y':'ies'} waiting on this device sync (stay online with this copy open). Then o`:'O'}pen <a href="${esc(moved)}">${esc(moved)}</a>, sign in, and install the app from there. After that, this copy can be removed.</div>`;return}
+  if(moved&&/^https:\/\//.test(moved)&&!location.href.startsWith(moved)){$('#banner').innerHTML=`<div class="banner"><b>HATS has a new address.</b> ${PENDING?`First let the ${PENDING} entr${PENDING===1?'y':'ies'} waiting on this device sync (stay online with this copy open). Then o`:'O'}pen <a href="${esc(moved)}">${esc(moved)}</a>, sign in, and install the app from there. After that, this copy can be removed.</div>`;return}
   if(SANDBOX)h=`<div class="banner"><b>You are in an exercise.</b> This practice site is kept on this device, and nothing you write here reaches your class sites. Use fictional people only.${cur==='exercise'?'':' <button class="btn sm" type="button" id="exBackBtn">Back to my exercise steps</button>'}</div>`;
   else if(!SHARED)h=`<div class="banner">Practice copy: everything stays in <b>this browser on this computer</b>. Use fictional people only. Back up or hand in under Reference → Sites &amp; Export.${localHasWork()?'':' <button class="btn sm" type="button" id="demoLoad">Load the demo scenario</button>'}</div>`;
   else if(MODE==='api'&&SIGNIN_NEEDED)h=`<div class="banner">Your Google sign-in has expired. Entries are being kept on this device${PENDING?` (${PENDING} waiting)`:''} and will sync after you sign in again. <span id="gisBanner" style="display:inline-block;vertical-align:middle"></span></div>`;
   else if(MODE==='api'&&GAS_OFFLINE)h=`<div class="banner">No connection right now. You can keep working: entries are saved on this device${PENDING?` (${PENDING} waiting)`:''} and sync automatically when the connection is back. Archive searches need a connection.</div>`;
   else if(MODE==='gas'&&GAS_OFFLINE)h=`<div class="banner">Can't reach the shared log right now. New entries won't save until the connection is back. Note anything urgent on paper and enter it later.</div>`;
-  else if(MODE==='api'&&SERVER_API_SEEN!==null&&SERVER_API_SEEN<SERVER_API_NEEDED)h=`<div class="banner"><b>The SOTS server needs updating.</b> ${CAN_ADMIN?'The app was updated, but the server code was not. Some features will not work until an administrator pastes the latest <b>server/Code.gs</b> into Apps Script and chooses Deploy → Manage deployments → Edit → New version (see docs/SETUP.md).':'Some features may not work until a manager updates it. Your entries are still saved.'}</div>`;
+  else if(MODE==='api'&&SERVER_API_SEEN!==null&&SERVER_API_SEEN<SERVER_API_NEEDED)h=`<div class="banner"><b>The HATS server needs updating.</b> ${CAN_ADMIN?'The app was updated, but the server code was not. Some features will not work until an administrator pastes the latest <b>server/Code.gs</b> into Apps Script and chooses Deploy → Manage deployments → Edit → New version (see docs/SETUP.md).':'Some features may not work until a manager updates it. Your entries are still saved.'}</div>`;
   else if(SHARED_REVOKED)h=`<div class="banner">Your access to this page changed. Reload the page to continue.</div>`;
   else if(!CAN_WRITE)h=`<div class="banner">You have <b>view-only</b> access, so you can read the logs but not add entries. ${SERVER()?'Ask a manager to change your role on the Access tab of the data sheet.':'Ask the page owner to share it with you as a <b>Contributor</b>.'}</div>`;
-  else if(CFG_READY&&!CFG)h=`<div class="banner">SOTS hasn't been set up yet. ${CAN_ORG?`<button class="btn sm" type="button" id="initCfg">Set up the first site</button>`:'Ask a manager to finish setup.'}</div>`;
+  else if(CFG_READY&&!CFG)h=`<div class="banner">HATS hasn't been set up yet. ${CAN_ORG?`<button class="btn sm" type="button" id="initCfg">Set up the first site</button>`:'Ask a manager to finish setup.'}</div>`;
   else if(CFG&&ALLOWED_RAW&&!allowedSites().length)h=`<div class="banner">This account is set to a site that doesn't exist (${esc(ALLOWED_RAW.join(', '))}). Ask a manager to check the Sites column on the Access tab.</div>`;
   else if(site().status==='Archived')h=`<div class="banner">${esc(site().name)} is <b>closed</b>${site().closed?` (since ${esc(fmtDate(site().closed))})`:''}. Its records are kept for reference. ${CAN_ORG?'Reopen it under Sites &amp; Export.':''}</div>`;
   $('#banner').innerHTML=h;{const eb=$('#exBackBtn');if(eb)eb.onclick=()=>go('exercise')}const dl=$('#demoLoad');if(dl)dl.onclick=loadDemo;const gb=$('#gisBanner');if(gb)renderSignInButton(gb);const b=$('#initCfg');if(b)b.onclick=async()=>{const a=await ask({title:'Set up the first site',ok:'Create site',fields:[{l:'Site name',req:1,v:''},{l:'Number of units',t:'number',v:0}]});if(!a)return;
@@ -113,7 +115,7 @@ function render(){if(DEVICE_BLOCK)return showDeviceBlock();if(MODE==='api'&&!API
   if(!pageOk(cur)){cur='dash';try{location.hash='dash'}catch(e){}}
   renderHeader();renderNav();renderBanner();phoneBar();const v=$('#view');
   {const ep=document.getElementById('exPill');if(ep)ep.hidden=cur==='exercise'&&!DEBRIEF}
-  {const it=NAV.flatMap(g=>g[1]).find(x=>x[0]===cur);const lab=it&&(it[1]||(M[cur]&&M[cur].nav));document.title=(lab?lab+' · ':'')+'SOTS'}
+  {const it=NAV.flatMap(g=>g[1]).find(x=>x[0]===cur);const lab=it&&(it[1]||(M[cur]&&M[cur].nav));document.title=(lab?lab+' · ':'')+'HATS on ALPS'}
   if(cur==='dash')return renderDash(v);if(cur==='inventory')return renderInventory(v);if(cur==='site')return renderParticipants(v);if(cur==='staff')return renderStaff(v);
   if(cur==='info')return renderInfo(v);if(cur==='schedule')return renderSchedule(v);if(cur==='archive')return renderArchive(v);
   if(cur==='sop')return renderSOP(v);if(cur==='board')return renderBoard(v);if(cur==='pathway')return renderPathway(v);if(cur==='tasks')return renderTasks(v);if(cur==='queue')return renderQueue(v);if(cur==='find')return renderFind(v);if(cur==='exercise')return renderExercise(v);if(cur==='setup')return renderSetup(v);if(cur==='devices')return renderDevices(v);if(cur==='docs')return renderDocs(v);if(cur==='people')return renderPeople(v);if(cur==='mysites')return renderMySites(v);if(M[cur])return renderList(v,cur);cur='dash';renderDash(v)}

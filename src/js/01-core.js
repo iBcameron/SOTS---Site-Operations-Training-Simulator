@@ -1,5 +1,5 @@
 'use strict';
-/* Site Operations Training Simulator wordmark (assets/sots-wordmark.svg), embedded so every copy of the app works offline */
+/* HATS on ALPS wordmark (assets/hats-wordmark.svg), embedded so every copy of the app works offline */
 const LOGO='{{LOGO_DATA_URI}}';
 /* The server version this app needs (SERVER_API in server/Code.gs, filled in by build.py). When the pasted server is older,
    managers see a banner telling them to paste the latest server/Code.gs and deploy a new version. */
@@ -10,7 +10,7 @@ const SERVER_API_NEEDED={{SERVER_API}};let SERVER_API_SEEN=null;
 const CLASS_COPY=!!(window.APP_CONFIG&&window.APP_CONFIG.apiUrl);
 const SANDBOX=(()=>{if(!CLASS_COPY)return false;try{return !!JSON.parse(localStorage.getItem('sots-class-exercise-run-v1')||'null')}catch(e){return false}})();
 /* =========================================================
-   Site Operations Training Simulator — shared site documentation
+   HATS on ALPS (previously SOTS, Site Operations Training Simulator) — shared site documentation
    Records live in this artifact's shared database (db capability).
    Without it (signed out / local preview) the page falls back to this browser only.
    ========================================================= */

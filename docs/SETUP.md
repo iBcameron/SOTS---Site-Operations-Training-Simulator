@@ -1,6 +1,8 @@
-# SOTS: setup guide
+# HATS on ALPS: setup guide
 
-SOTS is an installable app for the program sites. It runs on work laptops, desktops and phones, keeps working without internet, and saves everything to Google Drive:
+HATS on ALPS was previously called SOTS. The Google Drive folders and sheets, the Google Cloud project and the repository keep their **SOTS** names: the server finds its files by those names, so do not rename them.
+
+HATS is an installable app for the program sites. It runs on work laptops, desktops and phones, keeps working without internet, and saves everything to Google Drive:
 
 - **A central Google Sheet** (the Housing Director's): who can use the app (Access tab), the sites and settings, and a **Files** tab listing every file the app uses.
 - **One spreadsheet per site** with that site's live records, one tab per log (named like the Site Operations template). Each site's managers get view access to their site's folder.
@@ -161,7 +163,7 @@ Open the app's address on the device (or a site's **launch link** from **Sites &
 | **Android** | Chrome menu ⋮ → **Install app** (or **Add to Home screen**) |
 | **iPhone** | Safari Share button → **Add to Home Screen** |
 
-The app gets its own **SOTS** icon and window. It remembers its site, so the icon opens straight to that site's dashboard. For a site's work laptop, desktop or phone, sign it in with the site's own account (Site account **Yes** on the Access tab), then have a supervisor or manager approve the device (see above).
+The app gets its own **HATS** icon and window. It remembers its site, so the icon opens straight to that site's dashboard. For a site's work laptop, desktop or phone, sign it in with the site's own account (Site account **Yes** on the Access tab), then have a supervisor or manager approve the device (see above).
 
 ## Working offline
 

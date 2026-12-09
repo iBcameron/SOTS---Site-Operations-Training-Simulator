@@ -34,7 +34,7 @@ function exDashHTML(){if(exServerOld())return'';exClassLoad();if(!EXC.data)retur
 function exMineHTML(r,k){const m=r.mark,back=m&&m.returned;
   return `<small style="display:block;margin-top:4px">Attempt ${r.attempt||1} · started ${esc(exWhen(r.startedAt))}${r.sub?` · handed in ${esc(exWhen(r.sub.at))}`:' · not handed in'}${back?` · <b>mark ${exTotal(m)} of ${exOutOf(r.ex)}</b>`:''}${r.sub?` · <button class="btn sm" type="button" data-exmine="${esc(k)}|${esc(r.id)}">${back?'See my mark and feedback':'Read what I handed in'}<span class="sr"> for attempt ${r.attempt||1}</span></button>`:''}</small>`}
 function exClassTop(){
-  if(exServerOld())return `<div class="infob warn" style="margin:0 0 14px"><b>Class exercises are not switched on yet.</b> The SOTS server needs its latest update first. You can still practise below; a practice attempt stays on this device.</div>`;
+  if(exServerOld())return `<div class="infob warn" style="margin:0 0 14px"><b>Class exercises are not switched on yet.</b> The HATS server needs its latest update first. You can still practise below; a practice attempt stays on this device.</div>`;
   exClassLoad();
   if(!EXC.data)return `<section class="panel" style="margin-bottom:16px" role="status"><p class="pnote">${EXC.err?`<b>Class work could not be loaded.</b> ${esc(EXC.err)} <button class="btn sm" type="button" id="exReload">Try again</button>`:'Loading class work…'}</p></section>`;
   const sites=exClassSites(),inst=sites.filter(([,s])=>s.inst),stu=sites.filter(([,s])=>!s.inst);let h='';
@@ -154,7 +154,7 @@ async function exClassReturnAll(site,runs){if(!await ask({title:`Return ${exN(ru
 function exClassCsv(a,runs,rub){const q=x=>'"'+String(x==null?'':x).replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"';
   const rows=[['Learner','Email','Attempt','Attempt ID','Started','Handed in',...rub.rows.map(r=>r[1]),'Total','Out of','Returned','Feedback']];
   runs.forEach(r=>{const m=r.mark;rows.push([r.learner,r.by,r.attempt||1,r.id,r.startedAt,r.sub?r.sub.at:'',...rub.rows.map(([k])=>m&&m.scores[k]!=null?m.scores[k]:''),m?exTotal(m):'',rub.rows.length*3,m&&m.returned?'Yes':'No',m?m.overall:''])});
-  download(`SOTS-marks-${a.ex}-${new Date().toISOString().slice(0,10)}.csv`,'﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'))}
+  download(`HATS-marks-${a.ex}-${new Date().toISOString().slice(0,10)}.csv`,'﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'))}
 const exAgo=x=>{const m=Math.round((Date.now()-new Date(x))/6e4);return isNaN(m)?'':m<1?'just now':m<60?m+' min ago':exWhen(x)};
 function renderClassView(v){const s=EXC.data&&EXC.data.sites[EXC.view.site],a=s&&s.assigns.find(x=>x.id===EXC.view.assign);
   if(!a){EXC.view=null;return renderExercise(v)}
