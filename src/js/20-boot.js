@@ -62,7 +62,7 @@ async function deviceBlocked(e){const first=!DEVICE_BLOCK;DEVICE_BLOCK={message:
   if(first){try{localStorage.removeItem('sots-session')}catch(x){}if(API)await API.clearAll()} /* nothing stays on a device that isn't allowed */
   showDeviceBlock()}
 function showDeviceBlock(){const b=DEVICE_BLOCK;$('#view').innerHTML=`<div class="card" style="max-width:560px;margin:40px auto;text-align:center">
-  <img class="signlogo" src="${LOGO}" alt="HATS, the Human-Services Applied Training Simulator, and ALPS, Applied Learning for Person-Centered Support" width="400" height="120">
+  <img class="signlogo" src="${LOGO}" alt="Human-Services Applied Training Simulator. Applied Learning for Person-Centered Support." width="400" height="216">
   <h1 style="font-size:20px">This device needs to be approved</h1><p class="sub" style="margin:6px auto 12px">${esc(b.message)}</p>
   <p class="meta" style="margin:0">Device code</p><div style="font:700 30px/1.2 ui-monospace,Consolas,monospace;letter-spacing:3px;margin:4px 0 14px">${esc(b.code)}</div>
   <p class="sub" style="margin:0 auto 16px;text-align:left">A supervisor or manager of this site approves it in HATS under <b>This site → Devices</b>, after checking the code matches. Or they can sign in on this device with their own account and approve it there.</p>
@@ -144,7 +144,7 @@ async function signOut(){const n=API?API.pending():0;
   try{if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect()}catch(e){}
   forgetToken();try{localStorage.removeItem(exAttKey());localStorage.removeItem('sots-session')}catch(e){}if(API)await API.clearAll();location.reload()}
 function showSignIn(msg){$('#view').innerHTML=`<div class="card" style="max-width:520px;margin:40px auto;text-align:center">
-  <img class="signlogo" src="${LOGO}" alt="HATS, the Human-Services Applied Training Simulator, and ALPS, Applied Learning for Person-Centered Support" width="400" height="120"><p style="margin:0 0 4px"><b>Practise human services shifts with fictional scenarios.</b></p><p class="meta" style="margin:0 auto 10px;max-width:420px">Build skills in listening, respecting people’s choices, making decisions with them, and documenting what matters.</p><p class="meta" style="margin:0 auto 10px;max-width:420px;font-size:12px"><b>HATS</b> Human-Services Applied Training Simulator<br><b>ALPS</b> Applied Learning for Person-Centered Support</p>
+  <img class="signlogo" src="${LOGO}" alt="Human-Services Applied Training Simulator. Applied Learning for Person-Centered Support." width="400" height="216"><p style="margin:0 0 4px"><b>Practise human services shifts with fictional scenarios.</b></p><p class="meta" style="margin:0 auto 10px;max-width:420px">Build skills in listening, respecting people’s choices, making decisions with them, and documenting what matters.</p>
   <h1 style="font-size:20px">Sign in</h1><p class="sub" style="margin:6px auto 16px">Use your ${esc(APP_CONFIG.domain||'organization')} Google account. After the first sign-in, this device keeps working even without internet.</p>
   ${msg?`<div class="infob warn" style="text-align:left;margin-bottom:14px">${esc(msg)}</div>`:''}<div id="gisMain" style="display:flex;justify-content:center;min-height:44px"></div></div>`;
   renderSignInButton($('#gisMain'))}
