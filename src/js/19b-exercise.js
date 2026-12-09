@@ -53,6 +53,18 @@ function exPackBuild(e,setting){
   return {cfg:{portalUrl:'',sites:{[k]:site}},rec,inv:{[k]:[]},checks:{},audits:{},staff:{[k]:staff},participants:{[k]:people},schedule:{[k]:[]},arch:{},docs:{}}}
 const EX_GROUPS=EX_PACK?EX_PACK.groups.map(g=>{g.exercises.forEach(e=>{if(!EXERCISES[e.id])EXERCISES[e.id]={title:e.title,minutes:e.minutes,setting:g.setting,theme:e.theme,briefing:e.briefing,objectives:e.objectives,events:e.events,docs:e.docs,look:e.look,comp:e.comp,level:e.level,pack:true,build:()=>exPackBuild(e,g.setting)}});return [g.setting,g.exercises.map(e=>e.id)]}):[];
 const EX_TEACH=EX_PACK?EX_PACK.teach:null,EX_LABS=EX_PACK?EX_PACK.labs:{};
+/* Published standards and textbooks behind the instructor guide. Each is used only as far as its licence allows:
+   government standards are summarized and cited, the CC BY textbook is adapted with credit, and the
+   non-commercial textbook is listed as reading only. See src/exercises/sources.json. */
+const EX_SRC=EX_PACK?EX_PACK.src:null;
+function exSrcHTML(e,id){if(!EX_SRC||!e.pack)return '';const S=EX_SRC.sources,nt=EX_SRC.notes[id],ad=EX_SRC.adapted[e.setting],rd=EX_SRC.reading[e.setting]||[];if(!nt&&!ad&&!rd.length)return '';
+  const used=[];const use=k=>{if(!used.includes(k))used.push(k)};let h='';
+  if(nt){nt.n.forEach(x=>use(x.s));h+=`<b style="display:block;margin:12px 0 4px">What published standards say</b><ul style="margin:0 0 0 18px;padding:0">${nt.n.map(x=>`<li>${esc(x.say)} <span class="meta" style="margin:0">${esc(S[x.s].title)}, ${esc(x.ref)} · ${esc(S[x.s].where)}</span></li>`).join('')}</ul>`;
+    if(nt.ask.length)h+=`<b style="display:block;margin:12px 0 4px">Check before you use this exercise</b><ul style="margin:0 0 0 18px;padding:0">${nt.ask.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}
+  if(ad){use(ad.src);h+=`<b style="display:block;margin:12px 0 4px">${esc(ad.title)}</b><ul style="margin:0 0 0 18px;padding:0">${ad.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="meta" style="margin:4px 0 0">Adapted from ${esc(S[ad.src].title)} by ${esc(S[ad.src].by)}.</p>`}
+  if(rd.length){rd.forEach(r=>use(r[0]));h+=`<b style="display:block;margin:12px 0 4px">Further reading for this setting</b><ul style="margin:0 0 0 18px;padding:0">${rd.map(r=>`<li>${esc(S[r[0]].title)}, ${esc(r[1])}. <span class="meta" style="margin:0">${esc(r[2])}</span></li>`).join('')}</ul>`}
+  h+=`<b style="display:block;margin:12px 0 4px">Sources and credits</b><p class="meta" style="margin:0 0 4px">Links checked ${esc(EX_SRC.checked)}.</p><ul style="margin:0 0 0 18px;padding:0">${used.map(k=>`<li><b>${esc(S[k].title)}.</b> ${esc(S[k].by)}. ${esc(S[k].ed)}. ${esc(S[k].kind)} ${esc(S[k].rights)} <a href="${esc(S[k].url)}" target="_blank" rel="noopener noreferrer">Open the source<span class="sr"> (${esc(S[k].title)}, new tab)</span></a></li>`).join('')}</ul>`;
+  return `<div class="card" style="margin-bottom:14px"><b style="font-size:16px">Standards and reading</b><div class="infob" style="margin:8px 0 0"><b>Reference only.</b> ${esc(EX_SRC.draftNote)}</div>${h}</div>`}
 const exCompName=id=>((EX_TEACH.competencies.find(c=>c[0]===id)||[])[1])||id;
 const exTags=e=>e.comp?`${esc(EX_TEACH.levels[e.level])} · ${e.comp.map(c=>esc(exCompName(c))).join(', ')}`:'';
 const exNewId=()=>{const a=new Uint8Array(5);crypto.getRandomValues(a);return 'SOTS-'+[...a].map(b=>b.toString(36).padStart(2,'0')).join('').slice(0,8).toUpperCase()};
@@ -174,6 +186,7 @@ function renderExGuide(v){const id=EX_VIEW.id,e=EXERCISES[id],lab=EX_LABS[id],ro
    <div class="card" style="margin-bottom:14px"><b style="font-size:16px">Scoring examples</b><p class="meta" style="margin:2px 0 8px">What each level can look like in this exercise, so two instructors score the same submission alike. 0 means absent or contradicted by the record.</p>
     <div style="overflow-x:auto"><table class="tbl"><thead><tr><th scope="col">Criterion</th><th scope="col">1 · Developing</th><th scope="col">2 · Meets</th><th scope="col">3 · Strong</th></tr></thead><tbody>${EX_PACK.criteria.map(([k,l])=>`<tr><th scope="row">${esc(l)}</th>${lab.anchors[k].map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`
    :`<div class="card" style="margin-bottom:14px"><b style="font-size:16px">Lab kit</b><p style="margin:6px 0 0">This exercise does not have a prebrief, role cards, sample work or scoring examples yet. It can still be run and marked with the briefing, the timeline and the rubric. Three exercises have a full kit: ${Object.keys(EX_LABS).map(k=>esc(EXERCISES[k].title)).join('; ')}.</p></div>`}
+   ${exSrcHTML(e,id)}
    <div class="card"><b style="font-size:16px">Scenario review sheet</b><p class="meta" style="margin:2px 0 8px">For faculty, frontline practitioners and people with lived experience to complete before this exercise is used for marks. Print this page and tick what holds.</p>
     <ul style="list-style:none;margin:0;padding:0">${EX_TEACH.review.map(x=>`<li style="margin:0 0 6px">☐ ${esc(x)}</li>`).join('')}</ul>
     <p style="margin:12px 0 0">Changes needed: ______________________________________________</p><p style="margin:10px 0 0">Reviewed by: ____________________ Role: ____________________ Date: ____________</p></div></div>`;

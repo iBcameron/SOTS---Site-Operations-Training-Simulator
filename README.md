@@ -49,3 +49,11 @@ No participant or staff data is stored in this repository.
 © 2026 Cameron Human Services Technologies. All rights reserved.
 
 SOTS is proprietary software. Anyone may use the published copy for personal learning and evaluation. Copying, modifying, hosting or using it in a course, program or workplace needs a written licence from the owner. See [LICENSE](LICENSE).
+
+### Third-party material
+
+The instructor guides cite published standards and textbooks. They are listed, with how each may be used, in `src/exercises/sources.json`, and credited in the app wherever they appear.
+
+- Government standards and regulations are summarized in our own words and cited. No text is reproduced.
+- Practice notes for the group home setting are adapted from *Supporting Individuals with Intellectual Disabilities & Mental Illness* by Sherri Melrose, Debra Dusome, John Simpson, Cheryl Crocker and Elizabeth Athens, used under a CC BY 4.0 International licence. Download for free from the B.C. Open Collection: http://opentextbc.ca/caregivers/. That material stays under its own licence.
+- *Child Maltreatment: An Introductory Guide With Case Studies* (CC BY-NC-SA 4.0) is listed as recommended reading only. Its licence does not allow commercial use, so nothing from it is copied or adapted here. The build refuses adapted content from any source not marked as allowing it.

@@ -91,7 +91,25 @@ def exercise_pack():
     for lid in teach['overrides']:
         if lid not in seen:
             sys.exit(f'Exercise teaching file: tags for unknown exercise {lid}')
-    extra = {'teach': {k: teach[k] for k in ('draft', 'draftNote', 'competencies', 'levels', 'evidence', 'review')}, 'labs': teach['labs']}
+    srcs = json.loads(read(SRC / 'exercises' / 'sources.json'))
+    settings = {g['setting'] for g in groups}
+    for sid, s in srcs['sources'].items():
+        if s['use'] not in ('cite', 'adapt', 'read', 'link') or not s['url'].startswith('https://'):
+            sys.exit(f'Exercise sources file: bad use for {sid}')
+    for eid, n in srcs['notes'].items():
+        if eid not in seen:
+            sys.exit(f'Exercise sources file: notes for unknown exercise {eid}')
+        # A note may only summarize a source that was read; a link-only source can be listed but never summarized.
+        if any(srcs['sources'].get(x['s'], {}).get('use') in (None, 'link') for x in n['n']):
+            sys.exit(f'Exercise sources file: unknown source in notes for {eid}')
+    for st, rows in srcs['reading'].items():
+        if st not in settings or any(r[0] not in srcs['sources'] for r in rows):
+            sys.exit(f'Exercise sources file: bad reading list for {st}')
+    for st, a in srcs['adapted'].items():
+        # Only a source whose licence allows adaptation may have its content reworded into the app.
+        if st not in settings or srcs['sources'][a['src']]['use'] != 'adapt':
+            sys.exit(f'Exercise sources file: {st} adapts a source that does not allow it')
+    extra = {'teach': {k: teach[k] for k in ('draft', 'draftNote', 'competencies', 'levels', 'evidence', 'review')}, 'labs': teach['labs'], 'src': {k: srcs[k] for k in ('draftNote', 'checked', 'sources', 'reading', 'adapted', 'notes')}}
     pack = {'scale': src['rubric']['scale'], 'criteria': [[c['id'], c['title'], c['descriptor']] for c in src['rubric']['criteria']], 'groups': groups}
     pack.update(extra)
     return json.dumps(pack, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')

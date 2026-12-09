@@ -1,0 +1,691 @@
+{
+ "schema": "sots-exercise-sources/1",
+ "draft": true,
+ "draftNote": "These notes are the developer's reading of published documents, in the developer's own words. They are not legal advice, clinical guidance or workplace policy, and nobody from the publishing bodies has reviewed them. Each standard applies only in its own province or city and may have changed since the edition named. Check the original and your own program's policy before teaching from a note.",
+ "sources": {
+  "tss": {
+   "title": "Toronto Shelter Standards",
+   "by": "City of Toronto, Toronto Shelter and Support Services",
+   "ed": "2026 edition, with directives to October 2026",
+   "where": "City of Toronto, Ontario",
+   "kind": "Municipal standard for city-funded emergency and transitional shelters",
+   "rights": "Copyright City of Toronto. Summarized and cited here; no text is reproduced.",
+   "use": "cite",
+   "url": "https://www.toronto.ca/wp-content/uploads/2026/10/9626-Toronto-Shelter-Standards-UpdateOctober-2026.pdf"
+  },
+  "nbarf": {
+   "title": "Standards and Procedures for Adult Residential Facilities",
+   "by": "New Brunswick Department of Social Development",
+   "ed": "Revised 2013, with updates to May 2022",
+   "where": "New Brunswick",
+   "kind": "Provincial standards for operators of adult residential facilities",
+   "rights": "Copyright Province of New Brunswick. Summarized and cited here; no text is reproduced.",
+   "use": "cite",
+   "url": "https://www.gnb.ca/content/dam/GNB3/org/sd-ds/doc/AdultResidential-e.pdf"
+  },
+  "qsf": {
+   "title": "Ontario's Quality Standards Framework: A Resource Guide to Improve the Quality of Care for Children and Young Persons in Licensed Residential Settings",
+   "by": "Ontario Ministry of Children, Community and Social Services",
+   "ed": "July 2020",
+   "where": "Ontario",
+   "kind": "Guidance. The document says it is a resource and does not have the force of law.",
+   "rights": "Copyright King's Printer for Ontario. Summarized and cited here; no text is reproduced.",
+   "use": "cite",
+   "url": "https://files.ontario.ca/pdf/mccss-quality-standards-framework-en-2022-04-01.pdf"
+  },
+  "nbreg": {
+   "title": "New Brunswick Regulation 2024-6 under the Child and Youth Well-Being Act",
+   "by": "Province of New Brunswick",
+   "ed": "Filed January 26, 2024, as later amended",
+   "where": "New Brunswick",
+   "kind": "Regulation. This is the regulation, not the Act; the Act itself was not reviewed.",
+   "rights": "Copyright Province of New Brunswick. Summarized and cited here; no text is reproduced. This is not an official version.",
+   "use": "cite",
+   "url": "https://laws.gnb.ca/en/document/cr/2024-6"
+  },
+  "idmi": {
+   "title": "Supporting Individuals with Intellectual Disabilities & Mental Illness: What Caregivers Need to Know",
+   "by": "Sherri Melrose, Debra Dusome, John Simpson, Cheryl Crocker and Elizabeth Athens",
+   "ed": "BCcampus, 2015",
+   "where": "Open textbook (British Columbia)",
+   "kind": "Open textbook for support workers",
+   "rights": "Used under a CC BY 4.0 International licence. Download for free from the B.C. Open Collection: http://opentextbc.ca/caregivers/. Where this app adapts the book, the wording has been shortened and changed.",
+   "use": "adapt",
+   "url": "https://opentextbc.ca/caregivers/"
+  },
+  "cm": {
+   "title": "Child Maltreatment: An Introductory Guide With Case Studies",
+   "by": "Susan Loosley and Jen Johnson",
+   "ed": "First edition, Fanshawe College Pressbooks",
+   "where": "Open textbook (Ontario)",
+   "kind": "Open college textbook with case studies",
+   "rights": "Licensed CC BY-NC-SA 4.0. That licence does not allow use in a commercial product, so nothing from this book is copied or adapted in this app. It is listed as recommended reading only.",
+   "use": "read",
+   "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/1720"
+  },
+  "tssmx": {
+   "title": "Toronto Shelter Standards: Training Topics and Professional Competencies Matrix",
+   "by": "City of Toronto",
+   "ed": "Link checked December 2026",
+   "where": "City of Toronto, Ontario",
+   "kind": "Training matrix.",
+   "rights": "Listed as a link only. The developer has not read this document and nothing from it is used in this app.",
+   "use": "link",
+   "url": "https://www.toronto.ca/wp-content/uploads/2026/10/9611-CS-26-306TSSTrainingTopicsMatrix.pdf"
+  },
+  "nbccr": {
+   "title": "Coordinated Community Response Framework for High-Risk/High-Danger Domestic and Intimate Partner Violence",
+   "by": "Province of New Brunswick",
+   "ed": "Link checked December 2026",
+   "where": "New Brunswick",
+   "kind": "Coordination framework, not a transition-house operations manual.",
+   "rights": "Listed as a link only. The developer has not read this document and nothing from it is used in this app.",
+   "use": "link",
+   "url": "https://www.gnb.ca/content/dam/GNB3/org/sd-ds/doc/coordinated-community-response-framework.pdf"
+  },
+  "bcwth": {
+   "title": "Women's Transition Housing and Supports Program Framework",
+   "by": "BC Housing",
+   "ed": "Link checked December 2026",
+   "where": "British Columbia",
+   "kind": "Program framework.",
+   "rights": "Listed as a link only. The developer has not read this document and nothing from it is used in this app.",
+   "use": "link",
+   "url": "https://www.bchousing.org/sites/default/files/media/documents/Womens-Transition-Housing-Supports-Program-Framework-2019.pdf"
+  },
+  "bcsh": {
+   "title": "Supportive Housing Program Framework",
+   "by": "BC Housing",
+   "ed": "Link checked December 2026",
+   "where": "British Columbia",
+   "kind": "Program framework.",
+   "rights": "Listed as a link only. The developer has not read this document and nothing from it is used in this app.",
+   "use": "link",
+   "url": "https://www.bchousing.org/sites/default/files/media/documents/Supportive-Housing-Program-Framework-2024.pdf"
+  },
+  "nbshs": {
+   "title": "Supportive Housing Spectrum",
+   "by": "Province of New Brunswick",
+   "ed": "Link checked December 2026",
+   "where": "New Brunswick",
+   "kind": "Overview of housing types, not a front-line procedure.",
+   "rights": "Listed as a link only. The developer has not read this document and nothing from it is used in this app.",
+   "use": "link",
+   "url": "https://www.gnb.ca/en/topic/family-home-community/housing-property/task-force/supportive-housing.html"
+  },
+  "ytht": {
+   "title": "Youth Transitional Housing Toolkit",
+   "by": "Canadian Observatory on Homelessness",
+   "ed": "Link checked December 2026",
+   "where": "Canada",
+   "kind": "Toolkit from a youth program, not an adult shelter policy.",
+   "rights": "Listed as a link only. The developer has not read this document and nothing from it is used in this app.",
+   "use": "link",
+   "url": "https://homelesshub.ca/wp-content/uploads/2015/02/Youth_Transitional_Housing_Toolkit.pdf"
+  },
+  "csc714": {
+   "title": "Commissioner's Directive 714: Community Correctional Centre Standards",
+   "by": "Correctional Service Canada",
+   "ed": "Link checked December 2026",
+   "where": "Canada (federal)",
+   "kind": "Directive for federally operated centres, not a rule for every contracted residence.",
+   "rights": "Listed as a link only. The developer has not read this document and nothing from it is used in this app.",
+   "use": "link",
+   "url": "https://www.canada.ca/en/correctional-service/corporate/acts-regulations-policy/commissioners-directives/714.html"
+  },
+  "csccbrf": {
+   "title": "Community-Based Residential Facilities",
+   "by": "Correctional Service Canada",
+   "ed": "Link checked December 2026",
+   "where": "Canada (federal)",
+   "kind": "Overview page.",
+   "rights": "Listed as a link only. The developer has not read this document and nothing from it is used in this app.",
+   "use": "link",
+   "url": "https://www.canada.ca/en/correctional-service/corporate/facilities-security/community-facilities.html"
+  },
+  "abrat": {
+   "title": "Residential addiction treatment provider licensing and standards",
+   "by": "Government of Alberta",
+   "ed": "Link checked December 2026",
+   "where": "Alberta",
+   "kind": "Licensing page that links the standards and forms.",
+   "rights": "Listed as a link only. The developer has not read this document and nothing from it is used in this app.",
+   "use": "link",
+   "url": "https://www.alberta.ca/residential-addiction-treatment-provider-licensing"
+  },
+  "nbccrc": {
+   "title": "Child Care Residential Centre standards: changes to current standards",
+   "by": "New Brunswick Department of Social Development",
+   "ed": "Link checked December 2026",
+   "where": "New Brunswick",
+   "kind": "A summary of changes, not the complete standards.",
+   "rights": "Listed as a link only. The developer has not read this document and nothing from it is used in this app.",
+   "use": "link",
+   "url": "https://www2.gnb.ca/content/dam/gnb/Departments/sd-ds/pdf/Standards/ChildCareResidential-e.pdf"
+  }
+ },
+ "reading": {
+  "shelter": [
+   [
+    "tss",
+    "Sections 8.1 to 8.6",
+    "Intake, referrals, admission, bed and occupancy management, discharge and service restrictions"
+   ],
+   [
+    "tss",
+    "Section 7",
+    "Compliments, complaints and appeals"
+   ],
+   [
+    "tss",
+    "Sections 9.3 and 12.6",
+    "Belongings, personal space, and the privacy of client information"
+   ],
+   [
+    "tss",
+    "Section 12.5.2",
+    "Incident and serious occurrence reporting"
+   ],
+   [
+    "tssmx",
+    "Whole document",
+    "How one city maps training topics to staff competencies"
+   ]
+  ],
+  "transitional": [
+   [
+    "tss",
+    "Sections 8.4, 8.6 and 10.1",
+    "Orientation, discharge planning and case management; the standard also covers transitional shelters, with some exemptions"
+   ],
+   [
+    "ytht",
+    "Whole document",
+    "Intake, staffing roles, move-on and follow-up in a youth program"
+   ]
+  ],
+  "transition": [
+   [
+    "nbccr",
+    "Whole document",
+    "Role boundaries, confidentiality and coordination between services"
+   ],
+   [
+    "bcwth",
+    "Whole document",
+    "How transition houses, safe homes and second-stage housing are designed"
+   ],
+   [
+    "cm",
+    "Chapters 4.10 and 4.11",
+    "Children's exposure to intimate partner violence, for programs where residents have children with them"
+   ]
+  ],
+  "group": [
+   [
+    "idmi",
+    "Chapters 1 and 2",
+    "Guiding principles, expected competencies, and respectful language"
+   ],
+   [
+    "idmi",
+    "Chapters 5 and 6",
+    "Recognizing pain, and understanding behaviour that hurts"
+   ],
+   [
+    "nbarf",
+    "Sections 5.3, 5.4 and 6.2",
+    "Individual service plans, programming built on choice, and resident rights"
+   ]
+  ],
+  "care": [
+   [
+    "nbarf",
+    "Sections 2.11 to 2.13",
+    "Reporting an incident, a death or a missing resident"
+   ],
+   [
+    "nbarf",
+    "Sections 5.11 to 5.13 and 5.18",
+    "Medical consent, hospital transfers, medication and resident records"
+   ],
+   [
+    "nbarf",
+    "Sections 2.21 and 6.2",
+    "Residents' concerns and resident rights"
+   ]
+  ],
+  "youth": [
+   [
+    "qsf",
+    "Quality Standards 3, 4, 11 and 12",
+    "Rights and complaints, the young person's voice, electronic communication, and supported transitions"
+   ],
+   [
+    "nbreg",
+    "Sections 35, 41 and 49",
+    "What an operator must tell the Minister, the record of care, and the return of personal property"
+   ],
+   [
+    "cm",
+    "Chapter 6",
+    "The duty to report in Ontario, how to respond to a disclosure, and how to make the report"
+   ],
+   [
+    "nbccrc",
+    "Whole document",
+    "Use it to find the full standard, then check the current text"
+   ]
+  ],
+  "supportive": [
+   [
+    "bcsh",
+    "Whole document",
+    "Housing stability, resident support, and operator and partner roles"
+   ],
+   [
+    "nbshs",
+    "Whole page",
+    "How emergency shelter, temporary housing and supportive housing differ in New Brunswick"
+   ]
+  ],
+  "halfway": [
+   [
+    "csccbrf",
+    "Whole page",
+    "What community-based residential facilities are and who runs them"
+   ],
+   [
+    "csc714",
+    "Whole directive",
+    "Orientation, reintegration and role boundaries. Teach learners to verify and refer conditions, never to invent or change them"
+   ]
+  ],
+  "treatment": [
+   [
+    "abrat",
+    "Whole page",
+    "Consent, complaints, documentation and continuity as training topics; do not carry Alberta reporting or clinical procedures into another province"
+   ]
+  ]
+ },
+ "adapted": {
+  "group": {
+   "src": "idmi",
+   "title": "Practice notes for support work",
+   "items": [
+    "People with disabilities hold rights in four areas: freedom from discrimination, control through being involved in decisions about their own lives, the equal benefit and protection of the law, and barrier-free environments.",
+    "A direct support worker is expected to assess strengths and needs, plan and provide services, link people to resources, advocate, record information and write reports, act professionally and ethically, and tailor support to the person.",
+    "Use language that is respectful and shows the person is valued, that fits their age and culture, and that the person themselves prefers.",
+    "Use the person's name, and talk with and about them as you would anyone else.",
+    "Treat each person as a person first. A diagnostic label is needed only rarely, and only for a specific purpose."
+   ]
+  }
+ },
+ "notes": {
+  "es-last-bed": {
+   "n": [
+    {
+     "s": "tss",
+     "ref": "8.3 (b)",
+     "say": "An emergency shelter admits a person at any time it is open when a bed is available, the person belongs to the group the shelter serves, and no service restriction is active for them there."
+    },
+    {
+     "s": "tss",
+     "ref": "8.1 (g)",
+     "say": "A shelter takes all reasonable measures to accommodate a disability. If it cannot, it refers the person to an accessible shelter and offers help with transportation."
+    },
+    {
+     "s": "tss",
+     "ref": "8.2 (c)",
+     "say": "Before sending someone to another shelter, staff confirm by phone with the receiving shelter that a bed is available."
+    }
+   ],
+   "ask": [
+    "In Toronto, walk-in and phone requests for a bed go to a Central Intake line (8.1 (b)), so a front-desk worker does not choose between two people at the door. Say whether your version of this exercise has a central intake."
+   ]
+  },
+  "es-overnight-rounds": {
+   "n": [
+    {
+     "s": "tss",
+     "ref": "8.5.3 (c) and (d)",
+     "say": "Staff do at least two rounds per shift to monitor occupancy. The final count of occupied beds is marked at 4:00 a.m. on a printed bed log, which authorized staff sign and store."
+    },
+    {
+     "s": "tss",
+     "ref": "11.2 (g)",
+     "say": "Staff do regular, frequent rounds during all hours of operation. Rounds include bed checks, bathroom checks and checks that entries and exits are secure and clear."
+    }
+   ],
+   "ask": [
+    "Section 8.5.3 (c)(ii) says occupancy rounds are not done during overnight hours, while 11.2 (g) asks for rounds at all hours. The exercise has a blank round at 02:00. Tell learners whether it was a safety round or an occupancy count."
+   ]
+  },
+  "es-turnover-blocked": {
+   "n": [
+    {
+     "s": "tss",
+     "ref": "8.2 (c)",
+     "say": "A referring shelter confirms by phone that the bed is available before the person travels, and completes the referral record in real time."
+    },
+    {
+     "s": "tss",
+     "ref": "8.5.1 (c) to (g)",
+     "say": "A bed is held for an incoming person for at most two hours unless an extension is approved and recorded. The person is told the hold time, and the bed is released when it expires."
+    }
+   ],
+   "ask": []
+  },
+  "es-distressed-guest": {
+   "n": [
+    {
+     "s": "tss",
+     "ref": "9.3 (g)",
+     "say": "Shelters with communal space consider setting aside a quiet space for people who need time to de-escalate."
+    },
+    {
+     "s": "tss",
+     "ref": "12.5.2",
+     "say": "Incidents are documented as soon as possible and within 24 hours. Serious occurrences are reported to the city immediately and documented within 12 hours."
+    },
+    {
+     "s": "tss",
+     "ref": "8.6.2 (d) and (e)",
+     "say": "A service restriction is a last resort and must be approved by the executive director or a designate before it is issued."
+    }
+   ],
+   "ask": []
+  },
+  "es-unmet-need": {
+   "n": [
+    {
+     "s": "tss",
+     "ref": "8.1 (b)",
+     "say": "Staff give the person the Central Intake contact, help them reach it, or transfer the call."
+    },
+    {
+     "s": "tss",
+     "ref": "8.2 (b) to (d)",
+     "say": "A person referred elsewhere gets clear directions. If the referral is not to a bed, the outcome is recorded and the person is given what they need to contact the service."
+    }
+   ],
+   "ask": [
+    "The exercise keeps its own waiting list and callback. Toronto routes unmet requests through Central Intake. Decide which model your class is practising."
+   ]
+  },
+  "es-belongings": {
+   "n": [
+    {
+     "s": "tss",
+     "ref": "9.3 (b) and (c)",
+     "say": "Shelters provide lockers or other secure storage. Belongings stored centrally are bagged, labelled and documented both when received and when collected."
+    },
+    {
+     "s": "tss",
+     "ref": "9.3 (c)(i) and (d)",
+     "say": "Identification held for a client is treated as personal information and stored securely. Unclaimed identification and wallets are held at least 30 days, and other items at least 7 days."
+    },
+    {
+     "s": "tss",
+     "ref": "7 (a)(vi)",
+     "say": "A person who makes a complaint is told its status during the review, no later than two weeks after reporting it."
+    }
+   ],
+   "ask": []
+  },
+  "gh-routine-choice": {
+   "n": [
+    {
+     "s": "nbarf",
+     "ref": "5.4",
+     "say": "Programs promote individual decision-making, choice, inclusion and participation in the community, and recognize that each person is unique."
+    },
+    {
+     "s": "nbarf",
+     "ref": "5.3",
+     "say": "Each resident has an individual service plan that is reviewed at least once a year. A case manager develops it with the person, the operator and others; the operator carries it out."
+    }
+   ],
+   "ask": []
+  },
+  "gh-outing-return": {
+   "n": [
+    {
+     "s": "nbarf",
+     "ref": "2.13",
+     "say": "An absence without notification is reported at once to police, the case manager or coordinator, and the next of kin or contact person if the resident's safety is in jeopardy, and within six hours if it is not."
+    },
+    {
+     "s": "nbarf",
+     "ref": "5.18",
+     "say": "People who ask for information about a resident are referred to the case manager, who is responsible for answering."
+    }
+   ],
+   "ask": [
+    "The exercise tells learners not to invent a grace period. This standard sets one. If you teach in New Brunswick, give learners the real time limit; elsewhere, give them yours."
+   ]
+  },
+  "gh-handoff-observation": {
+   "n": [
+    {
+     "s": "idmi",
+     "ref": "Chapter 1",
+     "say": "Recording information and writing reports is one of the seven competencies expected of a direct support worker."
+    },
+    {
+     "s": "idmi",
+     "ref": "Chapter 2",
+     "say": "Diagnostic labels are needed only rarely and for a specific purpose; describe the person, not a label."
+    },
+    {
+     "s": "nbarf",
+     "ref": "2.11",
+     "say": "An injury or illness that needs medical attention calls for an incident report to the case manager within 24 hours."
+    }
+   ],
+   "ask": []
+  },
+  "gh-supported-complaint": {
+   "n": [
+    {
+     "s": "nbarf",
+     "ref": "2.21",
+     "say": "The complaint procedure must be accessible and explained simply. Residents are told they can raise concerns without fear of retribution. Follow-up is carried out and documented within 30 days."
+    }
+   ],
+   "ask": [
+    "Section 2.21 says the process must involve the resident's next of kin or legal representative. The exercise treats sending the whole complaint to family without asking as a mistake. Discuss how a worker respects both the resident's wishes and a rule like this one."
+   ]
+  },
+  "ah-change-from-baseline": {
+   "n": [
+    {
+     "s": "nbarf",
+     "ref": "2.11",
+     "say": "An injury or illness that needs medical attention, a fall, or an admission to hospital calls for an incident report to the case manager, copied to the coordinator, within 24 hours."
+    },
+    {
+     "s": "nbarf",
+     "ref": "6.2",
+     "say": "Residents are told who is responsible for their direct care, are informed about their condition and treatment, and may give or refuse consent to treatment."
+    },
+    {
+     "s": "nbarf",
+     "ref": "5.11",
+     "say": "An operator has no authority to consent to medical treatment on a resident's behalf."
+    }
+   ],
+   "ask": []
+  },
+  "ah-assistance-preference": {
+   "n": [
+    {
+     "s": "nbarf",
+     "ref": "6.2",
+     "say": "Residents are treated with courtesy and respect for their dignity and individuality, and are given privacy in treatment and personal care."
+    },
+    {
+     "s": "nbarf",
+     "ref": "5.4",
+     "say": "Programs promote the resident's own decision-making and choice."
+    }
+   ],
+   "ask": []
+  },
+  "ah-care-contact": {
+   "n": [
+    {
+     "s": "nbarf",
+     "ref": "5.18",
+     "say": "Requests for information about a resident go to the case manager. Access to resident files is limited to authorized staff, the resident, the coordinator, the case manager and people the case manager authorizes in writing."
+    },
+    {
+     "s": "nbarf",
+     "ref": "6.2",
+     "say": "A resident may name a person to be told about a transfer or emergency hospital stay, and has medical records kept confidential."
+    }
+   ],
+   "ask": [
+    "Section 2.11 also requires operators to report incidents to the next of kin or legal representative. Help learners separate a required incident notice from a request for copies of care notes."
+   ]
+  },
+  "ah-after-incident": {
+   "n": [
+    {
+     "s": "nbarf",
+     "ref": "2.11",
+     "say": "Incident reports go to the case manager, copied to the coordinator, within 24 hours. A copy goes in the resident's file, and the resident gets a copy on request."
+    },
+    {
+     "s": "nbarf",
+     "ref": "2.11",
+     "say": "Suspected abuse or neglect, a missing resident, a suicide attempt and a suspicious death are reported immediately, with the written report following within 24 hours."
+    }
+   ],
+   "ask": [
+    "The standard has the operator report incidents to the next of kin or legal representative. The exercise's follow-up does not mention family. Decide whether to add that step for your class."
+   ]
+  },
+  "ah-return-from-appointment": {
+   "n": [
+    {
+     "s": "nbarf",
+     "ref": "5.13",
+     "say": "A copy of the physician's current order or of each prescription is kept in the resident's file, and only trained staff authorized by the operator give medication."
+    },
+    {
+     "s": "nbarf",
+     "ref": "5.11",
+     "say": "An operator cannot consent to a medical intervention for a resident."
+    }
+   ],
+   "ask": []
+  },
+  "yr-approved-pickup": {
+   "n": [
+    {
+     "s": "nbreg",
+     "ref": "Part 3, operator duties",
+     "say": "An operator gives the young person privacy and a phone or computer to reach the people who matter to them, in line with the plan for the child or youth."
+    },
+    {
+     "s": "qsf",
+     "ref": "Quality Standard 4",
+     "say": "Young people are engaged continuously and have an active voice in decisions that affect them."
+    }
+   ],
+   "ask": []
+  },
+  "yr-missed-checkin": {
+   "n": [
+    {
+     "s": "nbreg",
+     "ref": "35 (1)(k)",
+     "say": "An operator notifies the Minister, as soon as circumstances permit, when a young person is absent without permission and the operator considers it a serious matter."
+    },
+    {
+     "s": "nbreg",
+     "ref": "41",
+     "say": "The operator keeps a record of care for each child or youth."
+    }
+   ],
+   "ask": [
+    "The regulation leaves 'serious' to the operator's judgment. Tell learners what your program's plan says turns a late return into a report."
+   ]
+  },
+  "yr-private-disclosure": {
+   "n": [
+    {
+     "s": "nbreg",
+     "ref": "35 (1)(h)",
+     "say": "An operator notifies the Minister, as soon as circumstances permit, of an allegation that a young person was harmed through mistreatment or negligence."
+    },
+    {
+     "s": "cm",
+     "ref": "Chapter 6 (reading only)",
+     "say": "In Ontario, a person with reasonable grounds to suspect a child needs protection must report it immediately to a children's aid society. The worker's role is to report, not to investigate."
+    },
+    {
+     "s": "qsf",
+     "ref": "Quality Standard 3",
+     "say": "Young people are supported to understand and use their rights, including raising concerns and having them answered in good time."
+    }
+   ],
+   "ask": [
+    "Who a worker reports to, and whether they must do it personally, differs by province. The New Brunswick Act itself was not among the documents reviewed. Give learners the reporting step for your province before this exercise."
+   ]
+  },
+  "yr-school-and-privacy": {
+   "n": [
+    {
+     "s": "qsf",
+     "ref": "Quality Standards 4 and 10",
+     "say": "Young people take part in decisions about their lives, and their education is actively supported."
+    }
+   ],
+   "ask": []
+  },
+  "yr-device-concern": {
+   "n": [
+    {
+     "s": "qsf",
+     "ref": "Quality Standard 11",
+     "say": "Where it is judged safe, young people have access to electronic communication that suits their development, their needs and the setting."
+    },
+    {
+     "s": "qsf",
+     "ref": "Quality Standard 3",
+     "say": "Young people can raise concerns about their care and have them answered in good time."
+    },
+    {
+     "s": "nbreg",
+     "ref": "Part 3, operator duties",
+     "say": "An operator gives the young person privacy and a phone or computer to reach their social worker, the youth-in-care network and the Child, Youth and Senior Advocate."
+    }
+   ],
+   "ask": []
+  },
+  "yr-planned-placement-change": {
+   "n": [
+    {
+     "s": "qsf",
+     "ref": "Quality Standard 12",
+     "say": "Young people are prepared for and supported through transitions, including placement changes. Unplanned moves are avoided as far as possible."
+    },
+    {
+     "s": "nbreg",
+     "ref": "49",
+     "say": "When a young person stops receiving services from an operator, the operator returns their personal property."
+    },
+    {
+     "s": "nbreg",
+     "ref": "41",
+     "say": "The operator keeps a record of care for each child or youth."
+    }
+   ],
+   "ask": []
+  }
+ },
+ "checked": "December 2026"
+}
