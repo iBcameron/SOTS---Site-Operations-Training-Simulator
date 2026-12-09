@@ -283,4 +283,4 @@ header.top{align-items:center;gap:10px 14px}
 .dbdesk{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr)}
 .dbrub{position:sticky;top:96px;max-height:calc(100vh - 112px);overflow:auto}
 @media (max-width:1030px){.dbdesk{grid-template-columns:minmax(0,1fr)}.dbrub{position:static;max-height:none}}
-.logo .tag{display:block;color:var(--navInk);font-size:12px;margin-top:4px;padding-left:4px;line-height:1.35}
+.logo .tag{display:block;color:var(--navInk);font-size:12px;margin-top:8px;padding:0 4px;line-height:1.35;text-align:center;text-wrap:balance}
