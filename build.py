@@ -142,7 +142,7 @@ ICONS = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-i
 manifest = {
     "name": "SOTS",
     "short_name": "SOTS",
-    "description": "A practice shift-documentation system for supportive and transitional housing.",
+    "description": "Site Operations Training Simulator. Practice real-world shifts in human services.",
     "id": "./", "start_url": "./", "scope": "./",
     "display": "standalone", "orientation": "any",
     "background_color": "#f8f4e9", "theme_color": "#1e3a4c",

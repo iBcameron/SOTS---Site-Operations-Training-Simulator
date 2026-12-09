@@ -176,6 +176,26 @@ td.clip{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowra
 /* Exercises and debrief */
 .expill{position:fixed;right:14px;bottom:14px;z-index:40;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card,var(--bg));color:var(--ink);font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25);min-height:44px}
 .expill.new{background:var(--warnSoft);border-color:var(--warn)}.expill.over{background:var(--badSoft);border-color:var(--bad)}
+/* Exercise screens: where things stand, then the steps */
+.exh{font-size:16px;margin:0}
+.exnow{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px;padding:12px 16px;border-radius:var(--r);border:1px solid var(--line);border-left:5px solid var(--accent);background:var(--panel2)}
+.exnow>div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 260px}.exnow .exbig{font-size:20px;line-height:1.2}.exnow span{font-size:14px;color:var(--ink2)}.exnow.over{border-left-color:var(--bad)}
+.exnow .exbig span{font-size:inherit;color:inherit;font-variant-numeric:tabular-nums}
+.exsteps{list-style:none;margin:8px 0 0;padding:0}
+.exsteps>li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line2)}
+.exsteps>li:first-child{border-top:0}
+.exmk{flex:0 0 28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--ink2)}
+.exsteps>li.done .exmk{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.exsteps>li.now .exmk{border-color:var(--accent);color:var(--accent)}
+.exsteps .st{flex:1;min-width:0}.exsteps .st p{margin:3px 0 8px;font-size:14px;color:var(--ink2);line-height:1.4}
+.exsteps>li.done .st p{display:none}
+.exlatest{border-color:var(--accent);background:var(--accentSoft)}
+.exbrief{margin-top:12px;border-top:1px solid var(--line2);padding-top:10px}.exbrief>summary{cursor:pointer;font-weight:700}
+.extiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:0 0 14px}
+.extile{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}.extile b{display:block;font-size:22px;line-height:1.1}.extile span{font-size:12px;color:var(--ink2)}
+.extile.act{border-color:var(--warn);background:var(--warnSoft)}
+.exrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.exhow{margin:8px 0 0 0;padding:0 0 0 20px;font-size:14px;line-height:1.5}
 .dbf{font-size:14px;margin-top:4px;line-height:1.35}.dbf span{display:inline-block;min-width:120px;margin-right:8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
 @media print{nav.side,.topbar,.expill,#dbBack,.qia{display:none!important}}
 
@@ -258,3 +278,9 @@ header.top{align-items:center;gap:10px 14px}
   .hero{margin-bottom:14px}.hero .btn{min-height:44px}
 }
 @media (max-width:700px){.frow{grid-template-columns:minmax(0,1fr)}.frow .acts{justify-content:flex-start}.hero.tight{flex-wrap:nowrap;align-items:center}.hero.tight p{display:none}.banner{font-size:12px;padding-block:6px}.syncpill{font-size:12px}}
+
+/* Debrief: the rubric stays beside the evidence on a wide screen and follows it on a phone */
+.dbdesk{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr)}
+.dbrub{position:sticky;top:96px;max-height:calc(100vh - 112px);overflow:auto}
+@media (max-width:1030px){.dbdesk{grid-template-columns:minmax(0,1fr)}.dbrub{position:static;max-height:none}}
+.logo .tag{display:block;color:var(--navInk);font-size:12px;margin-top:4px;padding-left:4px;line-height:1.35}

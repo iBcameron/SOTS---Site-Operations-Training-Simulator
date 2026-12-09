@@ -38,7 +38,7 @@ The class copy has the same 55 exercises as the practice copy. Here an instructo
 
 ### Assign (instructor)
 
-1. Open **Exercises**. Find the exercise and select **Assign to a class**.
+1. Open **Exercises**. Select **Assign an exercise** on your class and pick the exercise from the list. (Each exercise in the pack also has its own **Assign to a class** button.)
 2. Choose the site (the class), how events arrive, and optionally a due date and a note.
 
 | How events arrive | What it means |
@@ -51,12 +51,12 @@ Students on that site see it under **Assigned to you** on their Exercises page.
 
 ### Follow the class (instructor)
 
-Select **Open the class view** on the assignment. It lists each student who has started, how far they are (events, decisions, conversations, entries), and whether they have handed in. It refreshes by itself every 15 seconds. **Close the assignment** stops new attempts; anyone already working can still hand in.
+Open the assignment from your class on the Exercises page. The button reads **Run the class** when you release the events, **Mark hand-ins** when work is waiting, and **Open the class view** otherwise. Attempts are grouped by where they stand: in progress, handed in, marked, and returned. It refreshes by itself every 15 seconds. **Close the assignment** stops new attempts; anyone already working can still hand in.
 
 ### Mark and return (instructor)
 
 1. In the class view, select **Mark** beside a handed-in attempt. You see the timeline, what the student wrote, what to look for, and the rubric.
-2. **Save the mark** keeps it private. **Save and return to the learner** lets the student see the score, your comments and your feedback.
+2. **Save, do not return yet** keeps the mark private. **Return to the learner** lets the student see the score, your comments and your feedback, and **Return, then mark the next** moves straight to the next hand-in. Marks you saved without returning can be returned together from the class view.
 3. **Download marks (CSV)** gives one row per attempt for your gradebook.
 
 A student can replace a hand-in until you return the mark. After that the attempt is locked.
@@ -66,7 +66,7 @@ A student can replace a hand-in until you return the mark. After that the attemp
 - Their own assignments and attempts only. Never another student's work.
 - A mark only after you return it.
 - No instructor guide, no "what to look for" notes and no scoring examples. (These are hidden in the class copy's screens. They are not secret: the same notes are in the public practice copy.)
-- **Practise** on any exercise makes an attempt that stays on their device and is not sent to you.
+- **Start practice** on any exercise, under **Practise on your own**, makes an attempt that stays on their device and is not sent to you.
 
 If a hand-in fails because there is no connection or the sign-in expired, the student's work stays on their device with a **Send again** button, and they can save the submission file as a fallback.
 
