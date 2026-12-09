@@ -114,7 +114,7 @@ function importDocs(d){if(MODE!=='local'||!d.docs||typeof d.docs!=='object')retu
       const i=have.findIndex(y=>y.record_id===r.record_id);
       if(i<0){have.push(clone(r));n++}else if((+r.record_revision||0)>(+have[i].record_revision||0)||String(r.updated_at||'')>String(have[i].updated_at||'')){have[i]=clone(r);n++}}}
   if(n){persistLocal();DOCS=null}return n}
-/* Site details file ({type:'sots-site-details'}): a site's address and phones, contacts, staff roster and who is in each unit,
+/* Site details file ({type:'hats-site-details'}, or 'sots-site-details' from before the rename): a site's address and phones, contacts, staff roster and who is in each unit,
    gathered from a site's old operations workbook. Goes into the site that is open now. Only fills what is missing:
    filled-in fields, staff already on the roster and occupied units are left alone. Never holds passwords. */
 async function importSiteDetails(d){
@@ -150,7 +150,7 @@ async function importSiteDetails(d){
     await cfgSave(()=>{const c=CFG.sites[k];for(const [f] of fill)c[f]=String(info[f]).trim();c.contacts=[...(c.contacts||[]),...newC.map(x=>({role:x.role||'',name:x.name||'',reach:x.reach,when:x.when||''}))];
       for(const [no,id] of linked){const u=c.units.find(x=>String(x.no)===String(no));if(u)Object.assign(u,{status:'Occupied',participantId:id})}},'Site details imported');
   }catch(e){writeErr(e)}}
-/* Old logs file ({type:'sots-log-import'}): a site's earlier records, per log, split into live (recent, still in use) and
+/* Old logs file ({type:'hats-log-import'}, or 'sots-log-import' from before the rename): a site's earlier records, per log, split into live (recent, still in use) and
    archive (older). Goes into the site open now. Sent in batches straight to the server; IDs come from the old workbook,
    so running it again skips what is already there. */
 async function importLogs(d){
@@ -177,7 +177,7 @@ async function importLogs(d){
   }catch(e){if(api)API.poll();return ask({title:'Import stopped',cancel:'',ok:'OK',body:`Stopped after ${done} of ${total}: ${esc(e.message||String(e))}. Run the import again with the same file to carry on; entries already imported are skipped.`})}
   if(api)API.poll();
   await ask({title:'Old records imported',cancel:'',ok:'OK',body:`${added} added to ${esc(site().name)}${skipped?`, ${skipped} skipped (already here)`:''}.${api?' Archived entries are on the Archive page.':''}`})}
-function importJSON(file){if(!file)return;const rd=new FileReader();rd.onload=async()=>{let d;try{d=JSON.parse(rd.result);if(d&&d.type==='sots-site-details')return importSiteDetails(d);if(d&&d.type==='sots-log-import')return importLogs(d);if(d&&d.type==='sots-submission'&&d.run&&d.data){if(MODE!=='local')return toast('Open submission files in the practice copy.','err');DEBRIEF={sub:d,idx:-1};return go('exercise')}if(!d||!d.rec)throw 0}catch(e){toast('That file is not a valid backup.','err');return}
+function importJSON(file){if(!file)return;const rd=new FileReader();rd.onload=async()=>{let d;try{d=JSON.parse(rd.result);if(d&&(d.type==='hats-site-details'||d.type==='sots-site-details'))return importSiteDetails(d);if(d&&(d.type==='hats-log-import'||d.type==='sots-log-import'))return importLogs(d);if(exIsSub(d)&&d.run&&d.data){if(MODE!=='local')return toast('Open submission files in the practice copy.','err');DEBRIEF={sub:d,idx:-1};return go('exercise')}if(!d||!d.rec)throw 0}catch(e){toast('That file is not a valid backup.','err');return}
   // Site setup (sites, staff and participant rosters, contacts): managers only, and only when asked.
   if(d.settings&&d.settings.sites&&CAN_ORG){const names=Object.values(d.settings.sites).map(s=>s.name).join(', ');
     if(await ask({title:'Also copy the site setup?',body:`The backup includes setup for: ${names}.\nThis replaces the sites, staff rosters, participant rosters and contacts here.`,ok:'Replace setup',cancel:'Keep current setup'})){

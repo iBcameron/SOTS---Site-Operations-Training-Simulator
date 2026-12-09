@@ -12,8 +12,8 @@ Sources
 
 Outputs (dist/, not committed; the GitHub workflow builds and publishes it)
   dist/app/                       the simulator published to GitHub Pages; dist/app/live/ is the connected copy
-  dist/SOTS-Offline.html  a single-device copy with no server, for emergencies
-  dist/SOTS-Shared.html   the whole app as one page body (what the claude.ai copy publishes)
+  dist/HATS-Offline.html  a single-device copy with no server, for emergencies
+  dist/HATS-Shared.html   the whole app as one page body (what the claude.ai copy publishes)
 
 Run:  python build.py          (add --check to only confirm it builds, writing nothing)
 """
@@ -142,7 +142,7 @@ ICONS = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-i
 manifest = {
     "name": "HATS on ALPS",
     "short_name": "HATS",
-    "description": "Human-Services Applied Training Simulator. Practise human services shifts with fictional scenarios.",
+    "description": "Human-Services Applied Training Simulator on Applied Learning for Person-Centered Support. Practise human services shifts with fictional scenarios.",
     "id": "./", "start_url": "./", "scope": "./",
     "display": "standalone", "orientation": "any",
     "background_color": "#f8f4e9", "theme_color": "#00506b",
@@ -216,6 +216,6 @@ if (here / 'config' / 'live.js').exists():
     if index.count(ex_pack) != 1:
         sys.exit('The exercise pack was not found exactly once in the built page')
     write_app(app / 'live', here / 'config' / 'live.js', index)  # the connected copy: signs in and saves to its server
-(DIST / 'SOTS-Offline.html').write_text(offline, encoding='utf-8')
-(DIST / 'SOTS-Shared.html').write_text(body + '\n', encoding='utf-8')
-print('Built dist/app (version', version + ', server API', server_api + '), dist/SOTS-Offline.html, dist/SOTS-Shared.html')
+(DIST / 'HATS-Offline.html').write_text(offline, encoding='utf-8')
+(DIST / 'HATS-Shared.html').write_text(body + '\n', encoding='utf-8')
+print('Built dist/app (version', version + ', server API', server_api + '), dist/HATS-Offline.html, dist/HATS-Shared.html')

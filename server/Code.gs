@@ -1,8 +1,8 @@
 /**
- * HATS on ALPS — server (Google Apps Script)
- * Human-Services Applied Training Simulator, previously SOTS (Site Operations Training Simulator).
- * Drive file and folder names, attempt IDs and file types keep the SOTS name on purpose:
- * the server finds its files by those names, and saved work depends on the rest.
+ * Human-Services Applied Training Simulator (HATS) on Applied Learning for Person-Centered Support (ALPS)
+ * Server (Google Apps Script). Short name: HATS on ALPS. Previously SOTS (Site Operations Training Simulator).
+ * Drive files made under the old name are renamed once (renameToHats_). Attempt IDs and submission files
+ * made under the old name (SOTS-..., sots-submission) are still accepted.
  * Copyright (c) 2026 Cameron Human Services Technologies. All rights reserved.
  * Proprietary software: see the LICENSE file.
  *
@@ -51,7 +51,7 @@ var FORMAL = { incidents: 'Incident Reports', wellness: 'Room Wellness Checks', 
   escalations: 'Resident Escalations' };
 var COLLECTION_RE = /^((log|arch)-[a-z]+|inv-[A-Za-z0-9_-]+|config|checks|sites\/[A-Za-z0-9_-]+\/(staff|participants|schedule))$/;
 var ID_RE = /^[A-Za-z0-9_\-.~:@+]{1,200}$/;
-var SERVER_API = 5; // raise by one whenever the app needs something new from this server (build.py builds it into the app)
+var SERVER_API = 6; // raise by one whenever the app needs something new from this server (build.py builds it into the app)
 var REQ_EMAIL = null; // set per request from the verified Google sign-in
 var REQ_DEVICE = null; // {id, label} the app sends with every request (see Devices below)
 
@@ -60,7 +60,7 @@ var REQ_DEVICE = null; // {id, label} the app sends with every request (see Devi
 function doGet() {
   var link = APP_URL ? '<p><a href="' + APP_URL + '" target="_top">Open HATS</a></p>' : '';
   return HtmlService.createHtmlOutput('<div style="font-family:system-ui,sans-serif;padding:24px"><h2>HATS on ALPS</h2>' +
-    '<p>This is the HATS server. Staff use the installed app.</p>' + link + '</div>').setTitle('HATS on ALPS');
+    '<p>Human-Services Applied Training Simulator (HATS) on Applied Learning for Person-Centered Support (ALPS)</p><p>This is the HATS server. Staff use the installed app.</p>' + link + '</div>').setTitle('HATS on ALPS');
 }
 
 /** All app requests arrive here: {fn, args, token}. */
@@ -126,6 +126,7 @@ function setup() {
   var blank = ss.getSheetByName('Sheet1');
   if (blank && blank.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(blank);
   importLegacyRegistry_();
+  renameToHats_();
   var root = rootFolder_();
   // Site files: create one for each site, move existing records into it, and warn people who edit by hand.
   var cfg = readConfig_();
@@ -1033,7 +1034,7 @@ function writeDoc_(m, head, r, deleted, cfg) {
   }
   body.clear();
   body.appendParagraph(title).setHeading(DocumentApp.ParagraphHeading.HEADING1);
-  body.appendParagraph('HATS on ALPS · Human-Services Applied Training Simulator').setItalic(true);
+  body.appendParagraph('Human-Services Applied Training Simulator (HATS) on Applied Learning for Person-Centered Support (ALPS)').setItalic(true);
   var rows = [];
   head.forEach(function (h, i) {
     if (i < FIXED.length || DOC_COLS.indexOf(h) >= 0) return;
@@ -1062,7 +1063,7 @@ function writeDocCells_(sh, c, id, url, ts, iDoc, iUpd) {
    WHERE THINGS ARE KEPT
    • This (central) spreadsheet: Access, Setup (sites and settings), Files, Removed, and the backups' and
      archives' parent folder. It belongs to the Housing Director (or a shared drive).
-   • One spreadsheet per site ("SOTS – <site>") in that site's folder, holding the site's live
+   • One spreadsheet per site ("HATS – <site>") in that site's folder, holding the site's live
      records. Each site's managers are given view access to their site's folder.
    • One archive spreadsheet per year for every site, in <Records>/Archive.
    The Files tab lists every file and folder by ID, so the setup survives an ownership transfer, a copy of
@@ -1108,12 +1109,12 @@ function regSet_(kind, key, id, name, url) {
 function importLegacyRegistry_() {
   var props = PropertiesService.getScriptProperties();
   var root = props.getProperty('rootFolderId');
-  if (root && !regGet_('folder', 'root')) regSet_('folder', 'root', root, 'SOTS – Records');
+  if (root && !regGet_('folder', 'root')) regSet_('folder', 'root', root, 'HATS – Records');
   var folders = JSON.parse(props.getProperty('siteFolders') || '{}');
   Object.keys(folders).forEach(function (k) { if (!regGet_('folder', k)) regSet_('folder', k, folders[k], siteName_(k)); });
   var books = JSON.parse(props.getProperty('archiveBooks') || '{}');
   Object.keys(books).forEach(function (s) { Object.keys(books[s]).forEach(function (y) {
-    if (!regGet_('site-archive', s + '|' + y)) regSet_('site-archive', s + '|' + y, books[s][y], 'SOTS Archive – ' + siteName_(s) + ' – ' + y);
+    if (!regGet_('site-archive', s + '|' + y)) regSet_('site-archive', s + '|' + y, books[s][y], 'HATS Archive – ' + siteName_(s) + ' – ' + y);
   }); });
 }
 
@@ -1124,15 +1125,45 @@ function bookById_(id) {
   try { if (DriveApp.getFileById(id).isTrashed()) return null; BOOK_[id] = SpreadsheetApp.openById(id); return BOOK_[id]; } catch (e) { return null; }
 }
 function bookIn_(folder, name) {
-  var it = folder.getFilesByName(name);
-  while (it.hasNext()) { var f = it.next(); if (!f.isTrashed() && f.getMimeType() === MimeType.GOOGLE_SHEETS) return bookById_(f.getId()); }
+  var names = [name, oldName_(name)];
+  for (var i = 0; i < names.length; i++) {
+    var it = folder.getFilesByName(names[i]);
+    while (it.hasNext()) { var f = it.next(); if (!f.isTrashed() && f.getMimeType() === MimeType.GOOGLE_SHEETS) { var b = bookById_(f.getId()); if (b && i) b.rename(name); return b; } }
+  }
   return null;
+}
+/** The name a file had before the simulator was renamed from SOTS to HATS. */
+function oldName_(name) { return String(name).replace(/^HATS/, 'SOTS'); }
+/** One time: gives files and folders made under the old name their HATS name. Files are found by ID, so nothing moves
+    and links keep working. Only names that begin with SOTS are touched; anything renamed by hand is left alone. */
+function renameToHats_() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('brand') === 'HATS') return 0;
+  var n = 0, r = reg_(), neu = function (s) { return String(s).replace(/^SOTS/, 'HATS'); };
+  Object.keys(r).forEach(function (k) {
+    var kind = k.split('|')[0], key = k.slice(kind.length + 1), e = r[k];
+    if (!e.id || !/^SOTS/.test(e.name) && kind !== 'folder') return;
+    try {
+      if (kind === 'folder') { var f = folderById_(e.id); if (f && /^SOTS/.test(f.getName())) { f.setName(neu(f.getName())); regSet_(kind, key, e.id, f.getName(), f.getUrl()); n++; } }
+      else if (kind === 'book' || kind === 'archive' || kind === 'site-archive') { var b = bookById_(e.id); if (b && /^SOTS/.test(b.getName())) { b.rename(neu(b.getName())); regSet_(kind, key, e.id, b.getName(), b.getUrl()); n++; } }
+    } catch (x) { console.error('Rename of ' + e.name + ': ' + x); }
+  });
+  try {
+    var c = central_();
+    if (c.getName() === 'SOTS – Data') { c.rename('HATS – Data'); n++; }
+    var ps = DriveApp.getFileById(c.getId()).getParents(), p = ps.hasNext() ? ps.next() : null;
+    if (p && p.getName() === 'SOTS') { p.setName('HATS'); n++; }
+  } catch (x) { console.error('Rename of the data sheet: ' + x); }
+  props.setProperty('brand', 'HATS');
+  return n;
 }
 function rootFolder_() {
   var f = folderById_(regGet_('folder', 'root')) || folderById_(PropertiesService.getScriptProperties().getProperty('rootFolderId'));
   if (!f) {
     var parents = DriveApp.getFileById(central_().getId()).getParents();
-    f = child_(parents.hasNext() ? parents.next() : DriveApp.getRootFolder(), 'SOTS – Records');
+    var top = parents.hasNext() ? parents.next() : DriveApp.getRootFolder(), olds = top.getFoldersByName('SOTS – Records');
+    while (!f && olds.hasNext()) { var o = olds.next(); if (!o.isTrashed()) { o.setName('HATS – Records'); f = o; } }
+    if (!f) f = child_(top, 'HATS – Records');
   }
   if (regGet_('folder', 'root') !== f.getId()) regSet_('folder', 'root', f.getId(), f.getName(), f.getUrl());
   return f;
@@ -1146,7 +1177,7 @@ function siteFolder_(siteId) {
 }
 /** The spreadsheet holding one site's live records. create=false never makes anything new. */
 function siteBook_(siteId, create) {
-  var name = 'SOTS – ' + siteName_(siteId), b = bookById_(regGet_('book', siteId));
+  var name = 'HATS – ' + siteName_(siteId), b = bookById_(regGet_('book', siteId));
   if (!b && !create) return null;
   if (!b) {
     var folder = siteFolder_(siteId);
@@ -1166,7 +1197,7 @@ function siteBook_(siteId, create) {
 }
 function archiveFolder_() { return child_(rootFolder_(), 'Archive'); }
 function archiveBook_(year, create) {
-  var name = 'SOTS Archive – ' + year, b = bookById_(regGet_('archive', year));
+  var name = 'HATS Archive – ' + year, b = bookById_(regGet_('archive', year));
   if (b || !create) return b;
   b = bookIn_(archiveFolder_(), name);
   if (!b) {
@@ -1342,7 +1373,7 @@ function backupNow() {
   var root = rootFolder_(), parent = child_(root, 'Backups'), tz = Session.getScriptTimeZone(), stamp = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
   var dest = child_(parent, stamp), last = regGet_('backup', 'last'), cfg = readConfig_();
   var files = [[central_().getId(), central_().getName()]];
-  Object.keys((cfg && cfg.sites) || {}).forEach(function (k) { var id = regGet_('book', k); if (id) files.push([id, 'SOTS – ' + siteName_(k, cfg)]); });
+  Object.keys((cfg && cfg.sites) || {}).forEach(function (k) { var id = regGet_('book', k); if (id) files.push([id, 'HATS – ' + siteName_(k, cfg)]); });
   if (!last || String(last).slice(0, 7) !== stamp.slice(0, 7)) regList_('archive').forEach(function (e) { files.push([e.id, e.name]); });
   files.forEach(function (f) { try { DriveApp.getFileById(f[0]).makeCopy(f[1] + ' (backup ' + stamp + ')', dest); } catch (e) { console.error('Backup of ' + f[1] + ': ' + e); } });
   var all = [], it = parent.getFolders();
@@ -1378,12 +1409,13 @@ function shareSiteFolders() {
 }
 /** Runs once a day: keeps sharing current and makes the weekly backup. */
 function dailyMaintenance() {
+  try { renameToHats_(); } catch (e) { console.error('Rename: ' + e); }
   try { shareSiteFolders(); } catch (e) { console.error('Sharing: ' + e); }
   var last = regGet_('backup', 'last');
   var due = !last || (Date.now() - new Date(last + 'T12:00:00').getTime()) >= 6.5 * 864e5;
   if (due) backupNow();
 }
-/** Hands every HATS file and folder (they keep their SOTS names) to a new owner (same Google Workspace), for example the Housing Director.
+/** Hands every HATS file and folder to a new owner (same Google Workspace), for example the Housing Director.
     Run it from the current owner's account. It stops before the time limit; run again until it says Done.
     Files in a shared drive belong to the organization and are skipped. */
 function transferOwnershipTo(email) {
@@ -1488,7 +1520,8 @@ function child_(parent, name) {
    Exercise work never travels through changes(), put() or remove(). */
 var EX_C = 'log-exwork', EX_TAB = 'Exercise Work', EX_PART = 45000, EX_MAX_BODY = 900000;
 var EX_PACES = ['timed', 'untimed', 'led'];
-var EX_RUN_RE = /^SOTS-[A-Z0-9]{6,12}$/, EX_AS_RE = /^as_[A-Za-z0-9]{6,24}$/;
+var EX_RUN_RE = /^(HATS|SOTS)-[A-Z0-9]{6,12}$/, /* SOTS-: attempts started before the rename */
+    EX_SUB_TYPES = { 'hats-submission': 1, 'sots-submission': 1 }, EX_AS_RE = /^as_[A-Za-z0-9]{6,24}$/;
 function exSite_(u, site) {
   site = String(site || '');
   var cfg = readConfig_(), s = cfg && cfg.sites && cfg.sites[site];
@@ -1629,7 +1662,7 @@ function exSubmit(site, assign, id, json, body) {
   if (body.length > EX_MAX_BODY) throw new Error('DENIED: This submission is too large to hand in. Save the file and give it to your instructor.');
   var sub, p;
   try { sub = JSON.parse(body); p = JSON.parse(json) || {}; } catch (e) { throw new Error('DENIED: The submission could not be read.'); }
-  if (!sub || sub.type !== 'sots-submission' || !sub.run || sub.run.id !== String(id)) throw new Error('DENIED: The submission could not be read.');
+  if (!sub || !EX_SUB_TYPES[sub.type] || !sub.run || sub.run.id !== String(id)) throw new Error('DENIED: The submission could not be read.');
   return withLock_(function () {
     var x = exOwnRun_(u, site, assign, id), now = new Date().toISOString();
     if (x.old && x.old.mark && x.old.mark.returned) throw new Error('DENIED: This attempt has already been marked and returned.');

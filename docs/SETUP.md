@@ -1,6 +1,6 @@
 # HATS on ALPS: setup guide
 
-HATS on ALPS was previously called SOTS. The Google Drive folders and sheets, the Google Cloud project and the repository keep their **SOTS** names: the server finds its files by those names, so do not rename them. Emails, sign-in messages and the notes the server writes into documents say HATS once the updated `server/Code.gs` is deployed (see “Updating the app later”, step 3).
+Human-Services Applied Training Simulator (HATS) on Applied Learning for Person-Centered Support (ALPS), HATS on ALPS for short, was previously called SOTS (Site Operations Training Simulator). Where this guide says HATS, an installation made before the rename may still show SOTS for a short while: the server renames its own Drive files (the data sheet, its folder, the Records folder, each site's sheet and the archives) the first time its daily upkeep runs after the updated `server/Code.gs` is deployed, or straight away if you run **setup** again. Files are found by ID, so links and sharing are unaffected. The Google Cloud project and the name on the Google sign-in screen are yours to rename: Google Cloud → APIs & Services → OAuth consent screen → App name. The repository and web address keep the old name.
 
 HATS is an installable app for the program sites. It runs on work laptops, desktops and phones, keeps working without internet, and saves everything to Google Drive:
 
@@ -11,17 +11,17 @@ HATS is an installable app for the program sites. It runs on work laptops, deskt
 - **Weekly backups** of all of the above.
 
 ```
-SOTS/                       (the Housing Director's folder, or a shared drive)
-  SOTS – Data               central sheet: Access, Setup, Files, Removed
-  SOTS – Records/
+HATS/                       (the Housing Director's folder, or a shared drive)
+  HATS – Data               central sheet: Access, Setup, Files, Removed
+  HATS – Records/
     Site A/                         shared (view) with Site A's managers
-      SOTS – Site A         Site A's live records
+      HATS – Site A         Site A's live records
       2026/
         Incident Reports/           one Google Doc per report
         Room Wellness Checks/ …
     Site B/ …
     Archive/
-      SOTS Archive – 2025   every site's archived entries for 2025
+      HATS Archive – 2025   every site's archived entries for 2025
     Backups/
       2026-11-30/                   copies of the central sheet and each site's sheet (newest 8 kept)
 ```
@@ -40,12 +40,12 @@ Setup takes about 45 minutes, once for the whole organization. **Use your organi
 
 ## Step 1: Data sheet and server
 
-1. In Google Drive, create a folder for SOTS (restricted to managers), and in it a Google Sheet named **SOTS – Data**.
+1. In Google Drive, create a folder for HATS (restricted to managers), and in it a Google Sheet named **HATS – Data**.
 2. In the sheet, open **Extensions → Apps Script**. Replace everything in `Code.gs` with the contents of **server/Code.gs** from this repository. Click **Save**.
 3. Choose **setup** in the function menu, then click **Run**. Authorize when asked (if you see "Google hasn't verified this app", choose **Advanced → Go to …**; it's your own script).
 4. Setup creates:
    - the Access, Setup, Files and Removed tabs in the sheet
-   - the **SOTS – Records** folder next to it, and a spreadsheet for each site in its own folder
+   - the **HATS – Records** folder next to it, and a spreadsheet for each site in its own folder
    - a timer that writes the Google Docs every 5 minutes, and a daily one that keeps managers' folder access current and makes the weekly backup
 
    Setup is safe to run again at any time. When upgrading from the single-sheet version, it moves each site's records into the site's own spreadsheet. It skips anything already moved; if it says "Run again to continue", run it again.
@@ -54,12 +54,12 @@ Staff never need access to the sheet or the folder. The server writes to them on
 
 ## Step 2: Google sign-in (Google Cloud, free)
 
-1. Go to **console.cloud.google.com** and create a project named **SOTS**.
+1. Go to **console.cloud.google.com** and create a project named **HATS**.
 2. Open **APIs & Services → OAuth consent screen** (Google Auth Platform → Branding).
-   - Set the app name to SOTS, and use your email for support.
+   - Set the app name to HATS, and use your email for support.
    - Set **Audience / User type: Internal**. This limits sign-in to organization accounts, and Google doesn't need to review the app.
 3. Open **Credentials → Create credentials → OAuth client ID**.
-   - Application type: **Web application**. Name: SOTS.
+   - Application type: **Web application**. Name: HATS.
    - **Authorized JavaScript origins:** add `https://your-account.github.io` (the app's address from Step 4, origin only, no path).
 4. Copy the **Client ID**. It ends in `.apps.googleusercontent.com`.
 
@@ -216,7 +216,7 @@ See the table in [README.md](../README.md).
 
 - **Device security:** the installed app keeps a copy of its sites' records on the device so it can work offline. Use a passcode or screen lock on every approved laptop, desktop and phone. Supervisors and managers who sign in on a personal device should sign out when they finish.
 - **Limits:** about 30 requests can run at the same moment. The server caches the Access and Devices tabs for a minute, so open devices checking for changes stay light; a hand edit to either tab applies within a minute. Docs are written in batches of up to 40 every 5 minutes. Each site has its own spreadsheet, so one busy site doesn't slow the others, and yearly archiving keeps each one small. (A Google Sheet holds up to 10 million cells; a site file with yearly archiving stays far below that.)
-- **Privacy:** the site sheets, the Docs, the archive spreadsheets and the backups hold participant names, intake details and incident reports. Keep the SOTS folder restricted to the Housing Director; managers see only their own site's folder.
+- **Privacy:** the site sheets, the Docs, the archive spreadsheets and the backups hold participant names, intake details and incident reports. Keep the HATS folder restricted to the Housing Director; managers see only their own site's folder.
 - **Don't edit the data tabs by hand.** The app reads only its own hidden copy of each entry, so edits in the sheet don't reach the app, and deleted rows can confuse it. Each data tab shows a warning if someone tries. Make changes in the app.
 
 ## Site files and managers' folders
@@ -237,12 +237,12 @@ See the table in [README.md](../README.md).
 The short version with a checklist is in [HANDOVER.md](HANDOVER.md).
 
 
-The safest home is a **shared drive** owned by the organization: files there belong to the organization, so nothing is lost when someone leaves. If you use one, move the SOTS folder into it and skip step 1.
+The safest home is a **shared drive** owned by the organization: files there belong to the organization, so nothing is lost when someone leaves. If you use one, move the HATS folder into it and skip step 1.
 
 1. As the current owner, open Apps Script, set `var NEW_OWNER = 'new.owner@example.org';` at the top of the script, save, and run **transferOwnership**. It hands over the central sheet, the Records folder and everything in it. If it says "Run again to continue", run it again until it says Done.
 2. The new owner opens the central sheet → **Extensions → Apps Script** and runs **setup**. This puts the timers under their account (timers always run as the person who made them).
 3. The new owner chooses **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. Edit the existing deployment rather than making a new one, so the `/exec` address stays the same and installed apps keep working. If the address does change, put the new one in `config/config.js` (`apiUrl`) and push.
-4. In **Google Cloud** (console.cloud.google.com → the SOTS project → IAM), add the new owner as **Owner** of the project. The sign-in client lives there; if its only owner's account is closed, sign-in stops working.
+4. In **Google Cloud** (console.cloud.google.com → the HATS project → IAM), add the new owner as **Owner** of the project. The sign-in client lives there; if its only owner's account is closed, sign-in stops working.
 5. On the central sheet's Access tab, check the new owner is listed as Administrator.
 
 Nothing in the app depends on who owns the files. Every file is listed by ID in the **Files** tab of the central sheet (not inside the script), so the setup survives a transfer, pasting a new version of `Code.gs`, or a copy of the script. If a file's ID ever stops working, the app looks for it by name in its folder before making a new one.

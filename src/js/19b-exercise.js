@@ -68,7 +68,10 @@ function exSrcHTML(e,id){if(!EX_SRC||!e.pack)return '';const S=EX_SRC.sources,nt
   return `<div class="card" style="margin-bottom:14px"><b style="font-size:16px">Standards and reading</b><div class="infob" style="margin:8px 0 0"><b>Reference only.</b> ${esc(EX_SRC.draftNote)}</div>${h}</div>`}
 const exCompName=id=>((EX_TEACH.competencies.find(c=>c[0]===id)||[])[1])||id;
 const exTags=e=>e.comp?`${esc(EX_TEACH.levels[e.level])} · ${e.comp.map(c=>esc(exCompName(c))).join(', ')}`:'';
-const exNewId=()=>{const a=new Uint8Array(5);crypto.getRandomValues(a);return 'SOTS-'+[...a].map(b=>b.toString(36).padStart(2,'0')).join('').slice(0,8).toUpperCase()};
+/* Attempt IDs and submission files carried the old name (SOTS-..., sots-submission) before the rename. Old ones still open;
+   new ones are written as HATS, except against a class server too old to accept them (old=true). A file's type follows its ID. */
+const exIsSub=s=>!!s&&(s.type==='hats-submission'||s.type==='sots-submission'),exSubType=id=>/^HATS-/.test(String(id))?'hats-submission':'sots-submission';
+const exNewId=old=>{const a=new Uint8Array(5);crypto.getRandomValues(a);return (old?'SOTS-':'HATS-')+[...a].map(b=>b.toString(36).padStart(2,'0')).join('').slice(0,8).toUpperCase()};
 const EX_MODES={led:'your instructor releases each event for the whole class',timed:'events arrive on a timer',manual:'your instructor tells you when to press Next event',untimed:'no time limit; press Next event when you are ready'};
 let EX_FILTER={c:'',l:''},EX_VIEW=null,EX_PR_OPEN=null;
 const exPrimary=x=>((x&&x.docs||[]).find(d=>d[1]==='primary')||[])[0]||'';
@@ -105,7 +108,7 @@ async function exStart(id,cls){const def=EXERCISES[id];if(!def)return;if(MODE===
   EX_RUN={id:exNewId(),ex:id,attempt:n,learner:String(a[0]).trim().slice(0,120),mode:/timer/.test(a[1])?'timed':/No time/.test(a[1])?'untimed':'manual',startedAt:new Date().toISOString(),released:{},seen:{},decisions:[],talks:[],endedAt:''};
   EX_RUN.released[def.events[0].id]=EX_RUN.startedAt;exSaveRun();
   LOCAL=def.build();PREF={meBy:{},site:''};savePref();persistLocal();location.hash='exercise';location.reload()}
-function exSubmission(){const def=exDef();return {type:'sots-submission',v:1,exercise:Object.assign({id:EX_RUN.ex,title:def.title,minutes:def.minutes,events:def.events,objectives:def.objectives},def.docs?{theme:def.theme,docs:def.docs}:{}),run:clone(EX_RUN),data:clone(LOCAL)}}
+function exSubmission(){const def=exDef();return {type:exSubType(EX_RUN.id),v:1,exercise:Object.assign({id:EX_RUN.ex,title:def.title,minutes:def.minutes,events:def.events,objectives:def.objectives},def.docs?{theme:def.theme,docs:def.docs}:{}),run:clone(EX_RUN),data:clone(LOCAL)}}
 /* Keeps an attempt. The newest twelve are kept in this browser; the submission file is the lasting copy. */
 function exArchive(abandoned){const sub=exSubmission();if(abandoned)sub.run.abandoned=true;if(!sub.run.endedAt)sub.run.endedAt=new Date().toISOString();
   let all=exAttempts();all.push(sub);while(all.length>12)all.shift();while(all.length&&!exSet(exAttKey(),all))all.shift();return sub}
@@ -208,7 +211,7 @@ function renderExercise(v){if(MODE!=='local'&&MODE!=='api'){v.innerHTML='<h1>Exe
   [['#exFc','c'],['#exFl','l'],['#exFk','k']].forEach(([q,k])=>{const el=$(q);if(el)el.onchange=()=>{EX_FILTER[k]=el.value;render();const again=$(q);if(again)again.focus()}});
   v.querySelectorAll('[data-exopen]').forEach(b=>b.onclick=()=>{DEBRIEF={sub:exAttempts()[+b.dataset.exopen],idx:+b.dataset.exopen};render()});
   v.querySelectorAll('[data-exdl]').forEach(b=>b.onclick=()=>{const s=exAttempts()[+b.dataset.exdl];download(exFile(s),JSON.stringify(s,null,1))});
-  $('#exFileIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const s=JSON.parse(rd.result);if(!s||s.type!=='sots-submission'||!s.run||!s.data)throw 0;DEBRIEF={sub:s,idx:-1};render()}catch(x){toast('That file is not a HATS submission file. (Files saved when this was called SOTS also open here.)','err')}};rd.readAsText(f)};
+  $('#exFileIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const s=JSON.parse(rd.result);if(!exIsSub(s)||!s.run||!s.data)throw 0;DEBRIEF={sub:s,idx:-1};render()}catch(x){toast('That file is not a HATS submission file. (Files saved when this was called SOTS also open here.)','err')}};rd.readAsText(f)};
   const rs=$('#exRestore');if(rs)rs.onclick=async()=>{if(await ask({title:'Bring back your earlier work?',body:'This replaces the exercise site with what was in this practice copy before you started. Your attempts stay on this page.',ok:'Bring it back'}))exRestore()}}
 /* ---------------- Role cards (for the partner) and the instructor guide (prebrief to debrief, and a review sheet) ---------------- */
 function exRoleHTML(r,open){return `<details class="card exgrp" style="margin-bottom:8px"${open?' open':''}><summary><b style="font-size:16px">${esc(r.role)}</b> <span class="meta" style="margin:0">${esc(r.when)}</span></summary>

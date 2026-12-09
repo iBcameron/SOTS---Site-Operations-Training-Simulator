@@ -1,6 +1,6 @@
-# HATS on ALPS
+# Human-Services Applied Training Simulator (HATS) on Applied Learning for Person-Centered Support (ALPS)
 
-**HATS** is the Human-Services Applied Training Simulator. **ALPS** stands for Applied Learning for Person-Centered Support. HATS on ALPS was previously called SOTS (Site Operations Training Simulator); the repository name, web address, file formats and saved work are unchanged, so existing links, backups and attempts keep working.
+**HATS on ALPS** is the short form of the name above; the full name is used wherever something is official. It was previously called SOTS (Site Operations Training Simulator); the repository name and web address are unchanged, and backups, attempts and files saved under the old name still open.
 
 **In one sentence:** HATS is a practice shift-documentation system for supportive and transitional housing, where students document a simulated shift the way front-line staff do.
 
@@ -34,13 +34,13 @@ The same code can also run as a shared, multi-device system with its own server 
 | `tests/server/` | Server tests run against a mock of Google's services: `node tests/server/gastest.js server/Code.gs` |
 | `tests/app/check.js` | Checks a built app parses and has every file it needs |
 | `build.py` | Builds `dist/` from the above: `python build.py` |
-| `dist/` | Build output, not committed: `dist/app/` (the published app), `SOTS-Offline.html` (an emergency single-device copy) and `SOTS-Shared.html` |
+| `dist/` | Build output, not committed: `dist/app/` (the published app), `HATS-Offline.html` (an emergency single-device copy) and `HATS-Shared.html` |
 | `.github/workflows/pages.yml` | On every push to `main`: tests, builds and publishes `dist/app/` to GitHub Pages |
 
 ## Making a change
 
 1. Edit `src/` (and `server/Code.gs` if the server changes).
-2. `python build.py` and `node tests/server/gastest.js server/Code.gs`, then open `dist/SOTS-Offline.html` to try it.
+2. `python build.py` and `node tests/server/gastest.js server/Code.gs`, then open `dist/HATS-Offline.html` to try it.
 3. Push to `main`. The workflow publishes the app if the tests pass.
 4. If `server/Code.gs` changed: paste it into Apps Script and deploy a new version. If the app needs the new server, raise `SERVER_API` in `server/Code.gs` first, so managers see a reminder until it's deployed.
 
@@ -50,7 +50,7 @@ No participant or staff data is stored in this repository.
 
 © 2026 Cameron Human Services Technologies. All rights reserved.
 
-HATS on ALPS (previously SOTS) is proprietary software. Anyone may use the published copy for personal learning and evaluation. Copying, modifying, hosting or using it in a course, program or workplace needs a written licence from the owner. See [LICENSE](LICENSE).
+Human-Services Applied Training Simulator (HATS) on Applied Learning for Person-Centered Support (ALPS), previously SOTS (Site Operations Training Simulator), is proprietary software. Anyone may use the published copy for personal learning and evaluation. Copying, modifying, hosting or using it in a course, program or workplace needs a written licence from the owner. See [LICENSE](LICENSE).
 
 ### Third-party material
 

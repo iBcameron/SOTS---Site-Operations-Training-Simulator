@@ -67,7 +67,7 @@ async function exClassStart(id,cls){const def=EXERCISES[id];if(!def)return;const
     fields:[{l:'Your name, or both names if you are working as a pair',req:1}].concat(asg?[]:[{l:'How events arrive',o:['On a timer','No time limit (I press Next event)'],v:'On a timer'}])});if(!a)return;
   if(API&&API.pending&&API.pending()){try{await API.poll()}catch(e){}}
   const n=asg?cls.n||1:exAttempts().filter(x=>x.run.ex===id).length+1;
-  exSet(EX_RUN_KEY,{id:exNewId(),ex:id,attempt:n,learner:String(a[0]).trim().slice(0,120),mode:asg?cls.pace:/timer/.test(a[1])?'timed':'untimed',startedAt:new Date().toISOString(),released:{},seen:{},decisions:[],talks:[],endedAt:'',build:true,
+  exSet(EX_RUN_KEY,{id:exNewId(SERVER_API_SEEN!==null&&SERVER_API_SEEN<6),ex:id,attempt:n,learner:String(a[0]).trim().slice(0,120),mode:asg?cls.pace:/timer/.test(a[1])?'timed':'untimed',startedAt:new Date().toISOString(),released:{},seen:{},decisions:[],talks:[],endedAt:'',build:true,
     cls:{email:MY_UID||'',site:cls.site||'',siteName:cls.siteName||'',assign:cls.assign||'',title:cls.title||''}});
   location.hash='exercise';location.reload()}
 /* Runs at boot when an exercise is open in the class copy. Returns true when the page is about to reload. */
@@ -98,7 +98,7 @@ async function exClassTick(){const def=exDef();if(!SANDBOX||!def||!EX_RUN.cls||!
 
 /* ---------------- Handing in ---------------- */
 /* What is sent: the run, the exercise outline, and the records and documents written. Not the whole practice site. */
-function exSlim(sub){return {type:'sots-submission',v:1,exercise:sub.exercise,run:Object.assign({},sub.run,{send:undefined}),data:{rec:sub.data.rec||{},docs:sub.data.docs||{}}}}
+function exSlim(sub){return {type:exSubType(sub.run.id),v:1,exercise:sub.exercise,run:Object.assign({},sub.run,{send:undefined}),data:{rec:sub.data.rec||{},docs:sub.data.docs||{}}}}
 async function exClassSend(){const c=EX_RUN&&EX_RUN.cls;if(!c||!c.assign||!EX_RUN.endedAt||(EX_RUN.send&&EX_RUN.send.state==='sending'&&EXC.sending))return;
   const sub=exAttempts().filter(a=>a.run.id===EX_RUN.id).pop();if(!sub)return;EXC.sending=true;EX_RUN.send={state:'sending'};exSaveRun();if(cur==='exercise'&&!DEBRIEF)render();
   try{const body=JSON.stringify(exSlim(sub));if(body.length>900000)throw {code:'invalid_argument',message:'This submission is too large to hand in. Save the file and give it to your instructor.'};
@@ -136,7 +136,7 @@ async function exClassAssign(id,siteKey){const sites=exClassInst();if(!sites.len
     toast('Assigned to '+a[1]);await exClassLoad(true);window.scrollTo(0,0)}catch(e){toast('Could not assign: '+(e.message||''),'err')}}
 function exClassWatch(){clearInterval(EXC.timer);EXC.timer=setInterval(()=>{if(MODE==='api'&&cur==='exercise'&&EXC.view&&!DEBRIEF&&!document.hidden)exClassLoad(true);else if(!EXC.view)clearInterval(EXC.timer)},15000)}
 async function exClassSave(a,change,done){try{const r=await API.run('exAssign',a.site,a.id,JSON.stringify(Object.assign({},a,change)));Object.assign(a,r);if(done)toast(done);render()}catch(e){toast('That did not save: '+(e.message||''),'err')}}
-async function exClassOpen(site,run,own){try{const r=await API.run('exOpen',site,run.id);const sub=JSON.parse(r.body);if(!sub||sub.type!=='sots-submission'||!sub.run||!sub.data)throw {message:'The submission could not be read.'};
+async function exClassOpen(site,run,own){try{const r=await API.run('exOpen',site,run.id);const sub=JSON.parse(r.body);if(!exIsSub(sub)||!sub.run||!sub.data)throw {message:'The submission could not be read.'};
     const m=r.run.mark;sub.feedback=m?{scores:Object.assign({},m.scores),comments:Object.assign({},m.comments),overall:m.overall||'',by:m.by||'',at:m.at||''}:{scores:{},comments:{},overall:'',by:''};
     DEBRIEF=own?{sub,idx:-1,own:true}:{sub,idx:-1,cls:{site,id:run.id,run:r.run}};render();window.scrollTo(0,0)}
   catch(e){toast('Could not open it: '+(e.message||''),'err')}}

@@ -43,7 +43,14 @@ t('setup moves records into site files and merges old archives', () => {
   reset();
   const b1 = run('siteBook_("s1", false)'), b2 = run('siteBook_("s2", false)');
   assert(b1 && b2, 'site books exist');
-  assert.strictEqual(b1.getName(), 'SOTS – Site 1');
+  assert.strictEqual(b1.getName(), 'HATS – Site 1');
+  assert.strictEqual(central.getName(), 'HATS – Data', 'the data sheet made under the old name is renamed');
+  assert.strictEqual(dataFolder.name, 'HATS', 'and so is its folder');
+  // a file still carrying the old name is renamed once, found by ID; a second run changes nothing
+  b1.rename('SOTS – Site 1'); run(`regSet_('book','s1','${b1.id}','SOTS – Site 1','')`); env.props.brand = '';
+  assert.strictEqual(run('renameToHats_()'), 1); assert.strictEqual(b1.getName(), 'HATS – Site 1');
+  reset(); assert.strictEqual(run('siteBook_("s1", false)').id, b1.id, 'same file, found by ID');
+  assert.strictEqual(run('renameToHats_()'), 0);
   assert.deepStrictEqual(b1.getSheetByName('Notes Data').rows.slice(1).map(r => r[1]), ['n1', 'n4']);
   assert.strictEqual(b1.getSheetByName('Notes Data').rows[1][6], 'readable', 'readable columns copied by header');
   assert.deepStrictEqual(b2.getSheetByName('Notes Data').rows.slice(1).map(r => r[1]), ['n2']);
@@ -55,7 +62,7 @@ t('setup moves records into site files and merges old archives', () => {
   assert.strictEqual(oldArch.getSheetByName('Notes Data').getLastRow(), 1);
   assert(b1.getSheetByName('Notes Data').prot, 'site tabs carry the edit warning');
   assert.strictEqual(env.triggers.length, 2);
-  assert(env.FILES[b1.id].parent.name === 'Site 1' && env.FILES[b1.id].parent.parent.name === 'SOTS – Records', 'book sits in its site folder');
+  assert(env.FILES[b1.id].parent.name === 'Site 1' && env.FILES[b1.id].parent.parent.name === 'HATS – Records', 'book sits in its site folder');
   assert.deepStrictEqual(run('siteFolder_("s1")').viewers, ['m1@x.org']);
   assert.deepStrictEqual(run('siteFolder_("s2")').viewers, ['m2@x.org']);
 });
@@ -558,8 +565,8 @@ run(`setPerson('teach@school.test','Instructor',['s1'],'Instructor')`);
 run(`setPerson('teach2@school.test','Instructor',['s2'],'Instructor')`);
 as('teach@school.test', 'x');
 run(`setPerson('stu1@school.test','Student',['s1'])`); run(`setPerson('stu2@school.test','Student',['s1'])`); run(`setPerson('view@school.test','Viewer',['s1'])`);
-const AS = 'as_abc12345', R1 = 'SOTS-AAAA1111', R2 = 'SOTS-BBBB2222';
-const body = (id, pad) => JSON.stringify({ type: 'sots-submission', v: 1, exercise: { id: 'ps-wellness-choice' }, run: { id, learner: 'Stu' }, data: { rec: { notes: [{ id: 'n', text: '=SUM(1) -5 +3 @x ' + 'y'.repeat(pad || 0) }] } } });
+const AS = 'as_abc12345', R1 = 'SOTS-AAAA1111', R2 = 'HATS-BBBB2222'; // R1 is an attempt started before the rename; both forms are accepted
+const body = (id, pad) => JSON.stringify({ type: /^HATS/.test(id) ? 'hats-submission' : 'sots-submission', v: 1, exercise: { id: 'ps-wellness-choice' }, run: { id, learner: 'Stu' }, data: { rec: { notes: [{ id: 'n', text: '=SUM(1) -5 +3 @x ' + 'y'.repeat(pad || 0) }] } } });
 
 t('exercises: only an instructor of the site can assign; students see open assignments', () => {
   as('stu1@school.test', 'x');
