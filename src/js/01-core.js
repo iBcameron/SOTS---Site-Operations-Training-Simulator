@@ -38,7 +38,7 @@ const DIRECTORY=[
  /* Template roles only: each site fills in its own names and numbers under Participants & Contacts. */
  ["Site Supervisor","","","Shift emergencies, a participant in crisis, appliance approvals, supervisor handoff"],
  ["Site Manager","","","Escalations, on-call decisions, unit transfers and move-outs"],
- ["Safety & Operations Lead","","","Equipment hazards, untrained task concerns, safety audit findings"],
+ ["Safety Lead","","","Equipment hazards, untrained task concerns, safety audit findings"],
  ["HR — Office & Personnel Files","","","VSC results, non-urgent HR concerns, office admin"],
  ["HR — Payroll, Benefits & Attendance","","","Payroll, time punches, benefits"],
  ["HR — Governance & Safe Spaces","","","Confidential boundary concerns, whistleblower matters"],

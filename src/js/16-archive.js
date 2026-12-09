@@ -7,13 +7,13 @@ function archivedRecHTML(m,r){const mod=M[m];let rows='';
     if(f.t==='unit')v=r[f.k+'Label']||v;else if(f.t==='multi')v=(v||[]).join(', ');else if(f.t==='yntable')v=f.o.map(optLabel).map(o=>`${o}: ${(v||{})[o]?.v||'—'}`).join('; ');
     if(v===''||v==null)continue;rows+=`<tr><td style="font-weight:600;width:38%;vertical-align:top">${esc(f.l)}</td><td style="white-space:pre-wrap">${esc(v)}</td></tr>`}
   return `<div style="max-height:52vh;overflow:auto"><table>${rows}</table><p class="meta">Created ${esc(new Date(r.createdAt).toLocaleString())} by ${esc(r.createdBy||'?')}</p></div>`}
-/* ---------- Devices: approve the work laptops, desktops and phones Facilitators use with the site account ---------- */
+/* ---------- Devices: approve the work laptops, desktops and phones staff use with the site account ---------- */
 const DEVICE_RULE='Approve only an organization work laptop, desktop or phone used at this site, never a personal device or a tablet.';
 const looksTablet=label=>/iPad|tablet/i.test(String(label||''));
 const siteNameOf=k=>((S().sites||{})[k]||{}).name||k||'';
 async function loadDevs(){try{DEVS=await API.run('devices');DEVS.at=Date.now()}catch(e){if(e.code==='device')return;DEVS={error:e.message||'Could not load devices.'}}if(cur==='devices')render()}
 function renderDevices(v){
-  let h=`<h1>Devices<span class="sopref">${esc(site().name)}</span></h1><p class="sub">Facilitators sign in only with the site's own account (marked <b>Site account</b> on the Access tab), on a device approved for this site. Supervisors, managers and administrators can use their own accounts on any device. A device waiting for approval shows a code on its screen: check it matches before you approve it.</p>`;
+  let h=`<h1>Devices<span class="sopref">${esc(site().name)}</span></h1><p class="sub">Staff sign in only with the site's own account (marked <b>Site account</b> on the Access tab), on a device approved for this site. Supervisors, managers and administrators can use their own accounts on any device. A device waiting for approval shows a code on its screen: check it matches before you approve it.</p>`;
   if(MODE!=='api'){v.innerHTML=h+'<div class="card empty">Device approval applies to the installed app, opened from the site\'s HATS address.</div>';return}
   if(!DEVS||(!DEVS.error&&Date.now()-DEVS.at>60000)){v.innerHTML=h+'<div class="card empty">Loading devices…</div>';if(!DEVS||!DEVS.loading){DEVS=Object.assign(DEVS||{},{loading:true});loadDevs()}return}
   if(DEVS.error){v.innerHTML=h+`<div class="card empty">${esc(DEVS.error)} <button class="btn sm" type="button" id="devReload">Try again</button></div>`;$('#devReload').onclick=()=>{DEVS=null;render()};return}

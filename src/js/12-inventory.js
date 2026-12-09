@@ -10,7 +10,7 @@ let invGuide=false;try{invGuide=localStorage.getItem('nh_invGuide')==='1'}catch(
 let invFilter='all';
 function renderInventory(v){
   const k=curSite();const items=INV[k]||[];const calc=items.map(invCalc);
-  let h=`<h1>Inventory &amp; Par Levels<span class="sopref">Inventory SOP · SOP 3.3.4 · 3.3.8</span></h1>
+  let h=`<h1>Inventory &amp; Par Levels</h1>
   <p class="sub">Weekly audit: walk room by room (office → staff bathroom → guest unit), update the counts, and record where surplus is stored. Take supplies out of the count for the room you took them from, and add deliveries once they're put away. Par 0 means on demand: never reordered automatically. Asset write-offs need Operations Manager sign-off.</p>`;
   if(!invReady[k]){v.innerHTML=h+`<div class="card empty">Loading inventory…</div>`;return}
   if(!items.length){v.innerHTML=h+`<div class="card empty">No inventory items for ${esc(site().name)} yet.<br><br>${CAN_WRITE?`<button class="btn pri" type="button" id="loadStd">Load the standard 44-item list</button>`:''}</div>`;

@@ -4,7 +4,7 @@
    Students & Access: instructors add people to their sites and take them off again.
    The server decides what each account may do; this page only shows what it allows.
    ===================================================================== */
-const roleName=r=>CLASSROOM?({Facilitator:'Student',Manager:'Instructor',Administrator:'Instructor'}[r]||r):r;
+const roleName=r=>CLASSROOM?({Facilitator:'Student',Manager:'Instructor',Administrator:'Instructor'}[r]||r):({Facilitator:'Staff'}[r]||r);
 const isTop=()=>CLASSROOM?ROLE==='Developer':(RANK[ROLE]??0)>=RANK.Administrator;
 function renderMySites(v){const list=allowedSites().filter(k=>S().sites[k]);
   v.innerHTML=`<h1>My Sites</h1><p class="sub">${list.length?'Choose the site to work in. You only see the sites you have been given access to.':'You have not been given access to a site yet. Ask your instructor to add you.'}</p>

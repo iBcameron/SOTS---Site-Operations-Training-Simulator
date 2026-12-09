@@ -12,16 +12,16 @@ const SUBJECTIVE_RE=/\b(drunk|intoxicated|wasted|stoned|high as|hostile|aggressi
 const PERSON_FIRST=[[/addicts?|junkies?|druggies?|crackheads?/i,'person who uses substances'],[/alcoholics?/i,'person who uses alcohol'],[/homeless|the homeless/i,'person experiencing homelessness'],
   [/non-?compliant|uncooperative/i,'“declined …” or “chose not to …”'],[/dirty|filthy|disgusting|gross|hoarder/i,'describe the room, e.g. “floor not visible; 3 bags of garbage”'],
   [/aggressive|hostile|violent person|acting out/i,'describe the behaviour, e.g. “raised voice, pacing, clenched fists”'],[/crazy|nuts|insane|psycho|manic|paranoid|delusional|schizo|bipolar|depressed/i,'describe what was said or done; leave out diagnoses']];
-const INCIDENT_TYPES=["Near Miss","Behavioural Escalation","Participant Injury","Staff Injury","Medical Emergency or Overdose","Harassment","Violence","Property Damage","Breach of Community Agreements / Code of Conduct","Police or EMS Involvement","Missing Participant","Needle Stick / Sharps Injury","Alarm Activation (Homestar Gate)","Other / General Incident"];
-const LOCATIONS=["Courtyard","Admin Building","Kitchen / Common area","Shared bathrooms / showers","Laundry","Guest space / Guest unit","Gate / Perimeter","Micro-home exterior","Inside a unit","Off-site activity","Other"];
-const PLACES=["Admin Building","Shared bathrooms / showers","Laundry","Courtyard / pathways","Homestar Gate","Perimeter fence","Exterior lighting","Guest unit","Other"];
-const ESC_STEPS=["—","1. Incident Report","2. Room Status Update","3. Written Warning","4. Community Accountability Review (CAR)","5. Urgent Warning (Final Written Notice)","6. Eviction Request Form","7. Program Review Committee decision","8. Debrief & Lessons Learned"];
+const INCIDENT_TYPES=["Near Miss","Behavioural Escalation","Participant Injury","Staff Injury","Medical Emergency or Overdose","Harassment","Violence","Property Damage","Breach of Community Agreements / Code of Conduct","Police or EMS Involvement","Missing Participant","Needle Stick / Sharps Injury","Alarm Activation (Main gate)","Other / General Incident"];
+const LOCATIONS=["Courtyard","Office","Kitchen / Common area","Shared bathrooms / showers","Laundry","Guest space / Guest unit","Gate / Perimeter","Unit exterior","Inside a unit","Off-site activity","Other"];
+const PLACES=["Office","Shared bathrooms / showers","Laundry","Courtyard / pathways","Main gate","Perimeter fence","Exterior lighting","Guest unit","Other"];
+const ESC_STEPS=["—","1. Incident Report","2. Room Status Update","3. Written Warning","4. Accountability Meeting","5. Urgent Warning (Final Written Notice)","6. Eviction Request Form","7. Review panel decision","8. Debrief & Lessons Learned"];
 const PILL={HIGH:'bad',High:'bad',MEDIUM:'warn',Medium:'warn',LOW:'info',Low:'info',Yes:'warn',No:'',
  'All-Clear':'ok',Noteworthy:'warn','Disruptive Visitor':'bad','Visitor disruption':'bad','Security Hazard':'bad','Trespass Warning':'bad',
  Pass:'ok',Fail:'warn','Follow-up':'warn','Day Off':'purple',Exempt:'ok',Due:'pink',Clean:'ok','Needs Support':'warn','Follow-Up Required':'bad',
  Approved:'ok',Pending:'warn',Denied:'',
  'Not approved':'',Open:'warn',Resolved:'ok',Acknowledged:'ok',
- Submitted:'info','Under Review':'warn','Follow-up Required':'bad','CAR Recommended':'purple',Closed:'ok',
+ Submitted:'info','Under Review':'warn','Follow-up Required':'bad','Accountability Meeting Recommended':'purple','CAR Recommended':'purple',Closed:'ok',
  'Awaiting Review':'warn',Assigned:'info','In Progress':'acc',Completed:'ok',
  '1 — Critical':'bad','2 — Urgent':'warn','3 — Routine':'info','4 — Low':'',
  Stocked:'ok','In Stock':'ok','Low Stock':'warn','Out of Stock':'bad','Not Stocked':'',Surplus:'info',

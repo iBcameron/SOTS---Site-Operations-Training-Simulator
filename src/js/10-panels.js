@@ -51,7 +51,7 @@ const CUSTOM={
   el.innerHTML=`<div class="card" style="margin-bottom:14px"><div class="toolbar" style="margin-bottom:10px">
     <label for="ioDate"><b>Sheet for</b></label><input id="ioDate" type="date" value="${d}" style="border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--panel)">
     <select id="ioShift" class="chip" aria-label="Shift">${SHIFTS.map((x,i)=>`<option value="${i}" ${i===s?'selected':''}>${x}</option>`).join('')}</select>
-    <span class="meta" style="margin:0">Facilitators: <b>${esc(pair().join(' & ')||'set “On shift” at the top')}</b></span></div>
+    <span class="meta" style="margin:0">On shift: <b>${esc(pair().join(' & ')||'set “On shift” at the top')}</b></span></div>
    ${list.length?`<div class="tblwrap"><table><thead><tr><th>Unit</th><th>Participant</th><th>Now</th><th>This shift</th><th></th></tr></thead><tbody>${list.map(u=>{
      const r=siteRecs('inout').find(x=>x.id===ioId(k,d,s,u.no));const l=latest[String(u.no)];const hrs=l?(Date.now()-l.at)/36e5:0;
      const now=!l?'<span class="meta" style="margin:0">—</span>':l.t==='Out'?pill(`Out since ${l.date===today()?'':fmtDate(l.date)+' '}${l.time}`,hrs>24?'bad':'warn'):pill('In');
@@ -71,7 +71,7 @@ const CUSTOM={
  foodGrid(el){const d=fbCycle();const ppl=pplOf(curSite()).filter(p=>p.status==='Active').sort((a,b)=>String(a.unit).localeCompare(String(b.unit),undefined,{numeric:true}));
   if(!d){el.innerHTML=`<div class="card" style="margin-bottom:14px">No foodbank order dates are set for this site. ${siteEditable()?'Add them under <a href="#info">Site Info &amp; Contacts</a>.':'A manager can add them under Site Info & Contacts.'}</div>`;return}
   const st=ppl.map(p=>({p,r:fbOf(p,d)}));const sub=st.filter(x=>x.r&&x.r.status!=='Form filled out').length,filled=st.filter(x=>x.r).length;
-  el.innerHTML=`<div class="card" style="margin-bottom:14px"><b>Order date: ${esc(fmtDate(d))}${d===today()?' (today)':''}, online 8–11 AM</b> · pickup Friday ${esc(fmtDate(fbPickup(d)))}
+  el.innerHTML=`<div class="card" style="margin-bottom:14px"><b>Order date: ${esc(fmtDate(d))}${d===today()?' (today)':''}</b> · pickup Friday ${esc(fmtDate(fbPickup(d)))}
    <div class="meta" style="margin:2px 0 8px">${filled} form${filled===1?'':'s'} filled out · ${sub} submitted online. Only participants registered with the foodbank need an order.</div>
    <div style="display:flex;flex-wrap:wrap;gap:6px">${st.map(({p,r})=>`<button type="button" class="chip ${r&&r.status!=='Form filled out'?'on':''}" data-fb="${esc(p.unit)}" ${r?`data-fbid="${esc(r.id)}"`:''} title="${esc(r?r.status:'No order this month')}">${esc(unitLabel(p.unit))}${r?(r.status==='Form filled out'?' · filled':' · ✓'):''}</button>`).join('')||'<span class="meta">No current participants.</span>'}</div></div>`;
   el.querySelectorAll('[data-fb]').forEach(b=>b.onclick=()=>b.dataset.fbid?openForm('foodbank',b.dataset.fbid):openForm('foodbank',null,{unit:b.dataset.fb}))},
@@ -93,7 +93,7 @@ async function ioRemove(id,i){const ex=recs('inout').find(x=>x.id===id);const e=
   const r=clone(ex);r.events=r.events.filter((_,j)=>j!==i);r.times=ioTimes(r.events);r.updatedAt=new Date().toISOString();r.updatedBy=me()||'';
   r.removed=[...(r.removed||[]),{...e,removedBy:me()||'',removedAt:r.updatedAt}];
   try{if(!r.events.length&&CAN_WRITE){await removeRec('inout',id)}else await putRec('inout',r);toast(`Removed ${e.t} ${e.time}`)}catch(err){writeErr(err)}}
-const WB_PRESET={category:'Daily Whiteboard',activity:'Daily Whiteboard',boardType:'Quote',focus:'Reflection & Morale',location:'Admin Building'};
+const WB_PRESET={category:'Daily Whiteboard',activity:'Daily Whiteboard',boardType:'Quote',focus:'Reflection & Morale',location:'Office'};
 async function bulkExempt(){
   const has=new Set(siteRecs('wellness').filter(r=>r.date===gridDate).map(r=>String(r.unit)));const rest=units().filter(u=>u.status==='Occupied'&&!has.has(String(u.no)));
   if(!rest.length)return toast('Every unit already has an entry for this date.');if(!me())return toast('Choose your name in “Staff on shift” first.','err');

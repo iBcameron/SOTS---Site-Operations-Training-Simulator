@@ -24,13 +24,13 @@ function renderStaff(v){
     <td style="min-width:180px"><span class="meta" style="margin:0;white-space:normal">${esc(prefSummary(s.name,k)||'Not set')}</span>${CAN_WRITE&&site().status!=='Archived'?` <button class="btn sm ghost" type="button" data-pref="${esc(s.id)}" aria-label="Edit schedule preferences for ${esc(s.name)}">✎</button>`:''}</td>
     <td><select ${ro} data-s="${esc(s.id)}" data-f="status" aria-label="Status, ${esc(s.name)}">${STAFF_STATUSES.map(o=>`<option value="${o}" ${o===s.status?'selected':''}>${STAFF_LABEL[o]}</option>`).join('')}</select></td></tr>`).join('')||`<tr><td colspan="${(CAN_SCHEDULE?10:9)-(showEnd?0:1)}" class="empty">No staff on this site's roster yet.</td></tr>`}
   </tbody></table></div>
-  <datalist id="roleList">${['Community Facilitator','Site Supervisor','Program Manager','Safety & Operations Lead','Program Director','Support Staff','Intake Coordinator','Overnight Staff','Cleaner','Volunteer'].map(r=>`<option value="${r}">`).join('')}</datalist>`;
+  <datalist id="roleList">${['Support Worker','Site Supervisor','Program Manager','Safety Lead','Program Director','Support Staff','Intake Coordinator','Overnight Staff','Cleaner','Volunteer'].map(r=>`<option value="${r}">`).join('')}</datalist>`;
   $('#showArch').onchange=e=>{showArchivedStaff=e.target.checked;render()};
   v.querySelectorAll('[data-pref]').forEach(b=>b.onclick=()=>openPref((all.find(x=>x.id===b.dataset.pref)||{}).name));
   v.querySelectorAll('[data-s]').forEach(el=>el.onchange=async()=>{const s=clone(all.find(x=>x.id===el.dataset.s));const f=el.dataset.f;s[f]=el.value.trim();
     if(f==='status'&&s.status==='Archived'&&!s.end)s.end=today();if(f==='status'&&s.status==='Active')s.end='';
     try{await putSub(k,'staff',s);toast(f==='status'?`${s.name}: ${STAFF_LABEL[s.status]||s.status}`:'Roster saved')}catch(e){writeErr(e);render()}});
-  const a=$('#addStaff');if(a)a.onclick=async()=>{const r=await ask({title:`Add staff to ${site().name}`,ok:'Add',fields:[{l:'Name',req:1},{l:'Role',v:'Community Facilitator'},{l:'Phone',t:'tel'},{l:'Email',t:'email'},{l:'Start date',t:'date',v:today()},{l:'Employment',o:['Not set',...EMPLOYMENT],v:'Not set'}]});if(!r)return;
+  const a=$('#addStaff');if(a)a.onclick=async()=>{const r=await ask({title:`Add staff to ${site().name}`,ok:'Add',fields:[{l:'Name',req:1},{l:'Role',v:'Support Worker'},{l:'Phone',t:'tel'},{l:'Email',t:'email'},{l:'Start date',t:'date',v:today()},{l:'Employment',o:['Not set',...EMPLOYMENT],v:'Not set'}]});if(!r)return;
     if(all.some(s=>s.name.toLowerCase()===r[0].trim().toLowerCase()&&s.status!=='Archived'))return toast(`${r[0].trim()} is already on this roster.`,'err');
     try{await putSub(k,'staff',{id:uid(),name:r[0].trim(),role:r[1].trim(),phone:r[2].trim(),email:r[3].trim(),start:r[4]||'',end:'',status:'Active',employment:EMPLOYMENT.includes(r[5])?r[5]:''});toast('Added to roster')}catch(e){writeErr(e)}};
   const c=$('#copyStaff');if(c)c.onclick=async()=>{const others=allowedSites().filter(x=>x!==k);if(!others.length)return toast('There is only one site.');

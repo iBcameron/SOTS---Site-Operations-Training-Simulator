@@ -6,7 +6,7 @@ const AUDIT_KEYS=['sz','admin','laundry','baths','units','kitchen','utility','li
 const auditNo=r=>AUDIT_KEYS.map(k=>(r||{})[k]).filter(Boolean).flatMap(o=>Object.entries(o).filter(([,x])=>x&&x.v==='No').map(([k])=>k));
 const faLow=r=>Object.keys(r||{}).filter(k=>/^fa\d$/.test(k)).flatMap(k=>Object.entries(r[k]||{}).filter(([,x])=>x&&(x.v==='Low'||x.v==='Missing')).map(([i,x])=>({item:i,v:x.v})));
 
-/* ---------- Site types. Permanent housing follows the Community (Yellow) and Housing SOP manuals. ---------- */
+/* ---------- Site types. Permanent housing has its own notice, inspection and rent pages. ---------- */
 const KINDS={shelter:'Transitional / Bridge Housing',housing:'Full-Time Housing'};
 /* Programs: Transitional and Bridge Housing use the program pages; Full-Time Housing uses the Community / Housing pages. */
 const PROGRAMS={transitional:{l:'Transitional Housing',kind:'shelter'},bridge:{l:'Bridge Housing',kind:'shelter'},fulltime:{l:'Full-Time Housing',kind:'housing'}};
@@ -47,14 +47,16 @@ const housingResidents=()=>pplOf(curSite()).filter(p=>p.status==='Active');
 const parkingNext=r=>r.status!=='Open'?'':!r.first?'Give the first notice':!r.second?(addDays(r.first,7)<=today()?'7 days passed: give the second notice':`Second notice from ${fmtDate(addDays(r.first,7))}`):!r.review?(addDays(r.second,3)<=today()?'72 hours passed: management review':`Review from ${fmtDate(addDays(r.second,3))}`):r.review==='Removal approved'&&!r.removed?'Arrange licensed towing':'';
 
 /* ---------- Behaviour Escalation Framework: the Resident Escalation forms ---------- */
-const ESC_FORMS=['Room Status Update','Written Warning','Community Accountability Review (CAR)','Urgent Warning (Final Written Notice)','10-Day Final Improvement Notice','Eviction Request','Debrief & lessons learned'];
-const ESC_MIN={'Room Status Update':'Supervisor','Community Accountability Review (CAR)':'Supervisor','10-Day Final Improvement Notice':'Supervisor','Debrief & lessons learned':'Supervisor','Urgent Warning (Final Written Notice)':'Manager','Eviction Request':'Manager'};
-const ESC_WHO={'Room Status Update':'Safety & Operations Lead or a supervisor','Written Warning':'any staff member','Community Accountability Review (CAR)':'the Safety & Operations Lead with the Site Manager','Urgent Warning (Final Written Notice)':'a Site Manager','10-Day Final Improvement Notice':'a supervisor or manager','Eviction Request':'a Site Manager, for the Participant Program Review','Debrief & lessons learned':'the Operations Review'};
+/* An escalation record saved before the step was renamed keeps its old step name; ESC_OLD_MEETING lets it still count as a meeting. */
+const ESC_OLD_MEETING='Community Accountability Review (CAR)';
+const ESC_FORMS=['Room Status Update','Written Warning','Accountability Meeting','Urgent Warning (Final Written Notice)','10-Day Final Improvement Notice','Eviction Request','Debrief & lessons learned'];
+const ESC_MIN={'Room Status Update':'Supervisor','Accountability Meeting':'Supervisor',[ESC_OLD_MEETING]:'Supervisor','10-Day Final Improvement Notice':'Supervisor','Debrief & lessons learned':'Supervisor','Urgent Warning (Final Written Notice)':'Manager','Eviction Request':'Manager'};
+const ESC_WHO={'Room Status Update':'a supervisor','Written Warning':'any staff member','Accountability Meeting':'a supervisor with the site manager',[ESC_OLD_MEETING]:'a supervisor with the site manager','Urgent Warning (Final Written Notice)':'a site manager','10-Day Final Improvement Notice':'a supervisor or manager','Eviction Request':'a site manager, for the review panel','Debrief & lessons learned':'the management review'};
 const isStep=(...s)=>r=>s.includes(r.step);
-const isRoomForm=isStep('Room Status Update','10-Day Final Improvement Notice'),isWW=isStep('Written Warning'),isUW=isStep('Urgent Warning (Final Written Notice)'),isCAR=isStep('Community Accountability Review (CAR)'),isEV=isStep('Eviction Request'),isDebrief=isStep('Debrief & lessons learned');
+const isRoomForm=isStep('Room Status Update','10-Day Final Improvement Notice'),isWW=isStep('Written Warning'),isUW=isStep('Urgent Warning (Final Written Notice)'),isCAR=isStep('Accountability Meeting',ESC_OLD_MEETING),isEV=isStep('Eviction Request'),isDebrief=isStep('Debrief & lessons learned');
 const escOpenDate=r=>r.status==='Closed'?'':r.step==='10-Day Final Improvement Notice'?r.deadline:r.step==='Room Status Update'?r.nextCheck:isCAR(r)?r.carFollow:'';
 const escDetail=r=>isWW(r)?r.level:isUW(r)?r.urgentType:isCAR(r)?`${r.carForm||''}${r.outcome?' · '+r.outcome:''}`:isRoomForm(r)?r.tier:isEV(r)?`${(r.evType||'').split(' (')[0]} · ${r.decision||'Pending'}`:'';
-/* Foodbank: order dates are set per site; orders go in online 8–11 AM, pickup the Friday of that week. */
+/* Foodbank: order dates are set per site; orders go in on the order date, pickup the Friday of that week. */
 const fbDates=()=>String(site().foodbankDates||'').split(/[,\s]+/).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort();
 const fbCycle=()=>{const t0=today(),ds=fbDates();return ds.find(d=>d>=addDays(t0,-4))||''};
 const fbPickup=d=>{const n=(5-dow(d)+7)%7;return addDays(d,n)};
@@ -70,7 +72,7 @@ const unitFreqText=()=>{const f=unitFreq();return f==='Every second Thursday'?'e
 const contactGuideHTML=()=>{const ch=site().nonUrgent;return `<table>
   <tr><td><b>Emergency</b></td><td>Immediate safety risk to a participant, staff member or the public; fire, break-in, medical emergency, police or EMS.</td><td><b>Call the Site Manager</b> (or on-call staff) immediately, after 911 if needed.</td></tr>
   <tr><td><b>Urgent, non-emergency</b></td><td>A time-sensitive decision only the Site Manager can make: a same-day scheduling gap, a serious but not life-threatening incident.</td><td>Call or text during working hours. After hours only within a scheduled on-call window; otherwise the next business day.</td></tr>
-  <tr><td><b>Routine / administrative</b></td><td>Schedule questions, policy or procedure lookups, how-do-I questions already answered in the SOPs.</td><td>Check the SOP Quick Reference or ask a peer first, then use ${ch?`<b>${esc(ch)}</b>`:'the site\'s non-urgent channel'}. Replies within 1–2 business days.</td></tr>
+  <tr><td><b>Routine / administrative</b></td><td>Schedule questions, policy or procedure lookups, how-do-I questions already answered in the procedures.</td><td>Check the Procedures Quick Reference or ask a peer first, then use ${ch?`<b>${esc(ch)}</b>`:'the site\'s non-urgent channel'}. Replies within 1–2 business days.</td></tr>
   <tr><td><b>Peer conflict / a coworker</b></td><td>Frustration with a coworker's conduct, comments or communication style.</td><td>Raise it with the coworker first, where safe. If it continues, bring it to your next 1:1 or team check-in, not a same-day call or text.</td></tr></table>`};
 /* Schedule preferences: each staff member keeps one Schedule Preferences entry (they or a manager edit it), with a
    Week 1 / Week 2 pattern that follows the two-week pay period. Older preferences on the staff record still count

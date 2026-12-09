@@ -49,7 +49,7 @@ const idb=(()=>{let dbp=null;
   const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv',mode);const req=fn(t.objectStore('kv'));t.oncomplete=()=>res(req&&req.result);t.onerror=()=>rej(t.error)}));
   return {get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k)),clear:()=>tx('readwrite',s=>s.clear())}})();
 
-/* ---------- This device: a random ID sent with every request. Facilitators work only from devices approved for their site. ---------- */
+/* ---------- This device: a random ID sent with every request. Staff work only from devices approved for their site. ---------- */
 const DEVICE_ID=(()=>{let d='';try{d=localStorage.getItem('sots-device')||''}catch(e){}
   if(!/^[A-Za-z0-9_-]{20,64}$/.test(d)){const b=new Uint8Array(18);crypto.getRandomValues(b);d=btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
     try{localStorage.setItem('sots-device',d)}catch(e){} /* without storage (private browsing) the ID lasts until the app is closed */}

@@ -13,7 +13,7 @@ const NAV=[['Today',[['dash','Today'],['queue','Follow-up Queue'],['find','Searc
  ['Facilities',[['workorders'],['requisitions'],['inventory','Inventory & Par Levels']]],
  ['Schedule',[['schedule','Schedule'],['schedreq'],['schedpref']]],
  ['This site',[['site','Participants & Units'],['staff','Staff Roster'],['info','Site Info & Contacts'],['people','Students & Access'],['devices','Devices']]],
- ['Reference',[['sop','SOP Quick Reference'],['archive','Archive'],['setup','Sites & Export']]]];
+ ['Reference',[['sop','Procedures Quick Reference'],['archive','Archive'],['setup','Sites & Export']]]];
 let cur=(location.hash||'').slice(1)||'dash';const chipState={},searchState={};
 function badgeFor(id){
   if(id==='queue')return followQueue().filter(q=>q.urgent||q.overdue).length;
@@ -32,7 +32,7 @@ const PAGE_KIND={board:['housing'],pathway:['shelter'],tasks:['shelter']};
   for(const f of M.wellness.fields){if(keep.has(f.k))continue;const s=f.show,q=f.req;f.show=r=>r.result!=='Exempt'&&(!s||s(r));
     if(q)f.req=typeof q==='function'?(r=>r.result!=='Exempt'&&q(r)):(r=>r.result!=='Exempt')}})();
 const kindOk=id=>{const w=(M[id]&&M[id].kinds)||PAGE_KIND[id];const pg=M[id]&&M[id].programs;return (!w||w.includes(siteKind()))&&(!pg||pg.includes(siteProgram()))&&!hiddenPages().includes(id)};
-const pageOk=id=>!(id==='people'&&MODE!=='api')&&!(id==='exercise'&&MODE!=='local'&&MODE!=='api')&&!(id==='devices'&&CLASSROOM)&&!(id==='mysites'&&!SHARED)&&kindOk(id)&&(!PAGE_MIN[id]||(RANK[ROLE]??0)>=RANK[PAGE_MIN[id]]);
+const pageOk=id=>!(id==='people'&&MODE!=='api')&&!(id==='exercise'&&MODE!=='local'&&MODE!=='api')&&!(id==='devices'&&(CLASSROOM||MODE!=='api'))&&!(id==='mysites'&&!SHARED)&&kindOk(id)&&(!PAGE_MIN[id]||(RANK[ROLE]??0)>=RANK[PAGE_MIN[id]]);
 function renderNav(){let h=`<div class="logo"><img src="${LOGO}" alt="Human-Services Applied Training Simulator. Applied Learning for Person-Centered Support." width="400" height="216"><span class="tag">Practise human services shifts with fictional scenarios.</span></div><div class="ngrp" style="margin-top:6px">Shift Desk</div>`;
   for(const [g,items0] of NAV){const items=items0.filter(([id])=>pageOk(id));if(!items.length)continue;if(g!=='Today')h+=`<div class="ngrp">${g==='Participants'&&isHousing()?'Community':g}</div>`;for(const [id,lab] of items){const b=badgeFor(id);
     h+=`<button class="nitem ${cur===id?'on':''}" type="button" data-go="${id}"><span>${esc((id==='site'&&isHousing()?'Residents & Homes':lab)||M[id].nav)}</span>${b?`<span class="cnt">${b}</span>`:''}</button>`}}

@@ -22,7 +22,7 @@ function setSiteSetting(s,v){if(!SETTINGS[v])return;s.setting=v;delete s.terms;c
 function siteTerms(){const s=site()||{},d=SETTINGS[siteSetting()],t=s.terms||{};const w=(v,f)=>String(v||'').trim().toLowerCase()||f;
   return {person:w(t.person,d.person[0]),people:w(t.people,d.person[1]),unit:w(t.unit,d.unit[0]),units:w(t.units,d.unit[1])}}
 /* Pages that run a workplace rather than teach a shift. Hidden at every site until someone who can edit the site turns them on. */
-const OPS_PAGES=['schedule','schedreq','schedpref','rent','parking','pets','requisitions','inventory','archive'];
+const OPS_PAGES=['schedule','schedreq','schedpref','rent','parking','pets','requisitions','inventory','archive','foodbank','guestunit'];
 const opsOn=()=>!!(site()||{}).ops;
 const hiddenPages=()=>{const h=(site()||{}).hidden||[];return opsOn()?h:h.concat(OPS_PAGES)};
 

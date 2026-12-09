@@ -146,7 +146,7 @@ async function saveForm(){
   saving=true;const sb=$('[data-save]');if(sb){sb.disabled=true;sb.textContent='Saving…'}
   try{await putRec(m,d)}catch(e){saving=false;if(sb){sb.disabled=false;sb.textContent='Save'}writeErr(e);return}
   saving=false;if(isNew)draftDrop(m);draftDirty=false;closeForm();toast(savedWord());
-  if(m==='incidents'&&isNew&&d.reportType==='Missing Participant')await ask({title:'Next step: phone the Site Manager',body:'SOP 3.1.16: call now with the participant\'s name, risk level, last confirmed contact and the wellness checks you tried.',ok:'Got it',cancel:''});
+  if(m==='incidents'&&isNew&&d.reportType==='Missing Participant')await ask({title:'Next step: phone the Site Manager',body:'Call now with the participant\'s name, risk level, last confirmed contact and the wellness checks you tried.',ok:'Got it',cancel:''});
   if(m==='incidents'&&isNew&&await ask({title:'Add a shift log reference?',body:'The guideline asks for a brief note in the shift log that points to this Incident Report, plus any instructions the incoming team needs.',ok:'Add reference',cancel:'Not now'}))
     openForm('notes',null,{type:'Incident Report filed',irStatus:'Filed',location:d.location,priority:/Violence|Medical|Missing|Police/.test(d.reportType)?'HIGH':'MEDIUM',participant:'Site (general)',
       notes:`Incident Report filed: ${d.reportType} at ${d.location}${d.locationDetail?' ('+d.locationDetail+')':''}, ${fmtDate(d.date)} ${d.time}.`});
@@ -175,7 +175,7 @@ async function offerFaReq(d){const low=faLow(d);if(!low.length)return;const open
   const add=low.filter(x=>!open.has('First aid: '+x.item));if(!add.length)return;
   if(!await ask({title:`Request ${add.length} first aid item${add.length>1?'s':''}?`,body:add.map(x=>`${x.item} (${x.v==='Missing'?'missing':'low'})`).join(', '),ok:'Create requisitions',cancel:'Not now'}))return;
   const now=new Date().toISOString();try{for(const x of add)await putRec('requisitions',{id:uid(),site:curSite(),createdAt:now,createdBy:me(),date:today(),by:me(),item:'First aid: '+x.item,qty:'',reason:`First aid kit (${d.kit}): ${x.v==='Missing'?'missing':'low'}`,priority:/Naloxone|Gloves/.test(x.item)||x.v==='Missing'?'High':'Medium',status:'Requested'});toast('Requisitions created')}catch(e){writeErr(e)}}
-async function offerWO(rec,src){if(await ask({title:'Create a work order?',body:'Maintenance was flagged. SOP 3.3.10: every maintenance issue needs a work order.',ok:'Create work order',cancel:'Not now'}))
+async function offerWO(rec,src){if(await ask({title:'Create a work order?',body:'Maintenance was flagged. Every maintenance issue needs a work order.',ok:'Create work order',cancel:'Not now'}))
   openForm('workorders',null,{source:src,where:rec.unit?'Unit '+rec.unit:'',description:[rec.internal,rec.external,rec.notes,rec.action].filter(Boolean).join('\n')})}
 async function delRec(){const m=draftMod,id=draft.id;if(!await ask({title:'Delete this entry?',body:m==='inout'?`Removes every Out/In time for unit ${esc(draft.unit||'')} on this shift, for everyone. Use this for an entry made by mistake. (To remove just one time, use the × next to it on the sheet.)`:'It will be removed for everyone. This cannot be undone.',ok:'Delete',danger:true}))return;
   try{await removeRec(m,id);closeForm();toast('Entry deleted')}catch(e){writeErr(e)}}

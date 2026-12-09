@@ -45,7 +45,7 @@ let pastQ='';
 function renderParticipants(v){
   const k=curSite(),u=units(),ed=siteEditable();const occ=u.filter(x=>x.status==='Occupied').length,vac=u.filter(x=>x.status==='Vacant').length;
   const migratingNote=u.some(x=>x.name&&!x.participantId)?`<div class="infob warn" style="margin-bottom:12px">This site's roster is from an earlier version. It moves into participant records the next time a manager opens the app.</div>`:'';
-  v.innerHTML=`<h1>Participants &amp; Units<span class="sopref">SOP 3.2.1 · 3.3.9</span></h1>
+  v.innerHTML=`<h1>Participants &amp; Units</h1>
   <p class="sub">Who lives at <b>${esc(site().name)}</b> now, and who has lived here. The roster must match HIFIS census data. Move-ins, transfers and move-outs need Case Management and Shift Lead confirmation.${ed?'':' Only managers can change the roster.'}</p>${migratingNote}
   <div class="grid g4" style="margin-bottom:14px"><div class="card kpi"><div class="l">Units</div><div class="v">${u.length}</div></div>
    <div class="card kpi"><div class="l">Occupied</div><div class="v">${occ}</div></div><div class="card kpi"><div class="l">Vacant</div><div class="v">${vac}</div></div>

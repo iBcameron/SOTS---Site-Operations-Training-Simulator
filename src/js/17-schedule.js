@@ -58,7 +58,7 @@ function renderSchedule(v){
   const myReqs=recs('schedreq').filter(r=>r.site===k&&r.staff===me()).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
   const mine=me()?[0,1].flatMap(o=>weekDays(addDays(weekStart(t0),7*o))).filter(ds=>ds>=t0).flatMap(ds=>[0,1,2].filter(i=>schedFor(k,ds,i).includes(me())&&!(ds===t0&&i<si&&si!==2)).map(i=>`${dayName(ds)} ${fmtDate(ds)} · ${SHIFTS[i]}`)):[];
   const intro=!can?'This is the approved schedule. Talk to your supervisor about changes.'
-    :CAN_PUBLISH?'Build both weeks of the pay period, then approve and publish them together. Facilitators only see what you publish, and each scheduled staff member gets their shifts by email.'
+    :CAN_PUBLISH?'Build both weeks of the pay period, then approve and publish them together. Staff only see what you publish, and each scheduled staff member gets their shifts by email.'
     :'Build both weeks of the pay period as a draft, then submit them. A manager approves and publishes them before facilitators see them.';
   v.innerHTML=`<h1>Schedule<span class="sopref">${esc(site().name)}</span></h1>
   <p class="sub">Two staff on every shift. ${intro}</p>
@@ -114,9 +114,9 @@ function renderSchedule(v){
     savePeriod(d=>{d.submitted=true;d.submittedBy=who();d.submittedAt=new Date().toISOString()},'Both weeks sent to a manager for approval')};
   const ww=$('#wkWithdraw');if(ww)ww.onclick=()=>savePeriod(d=>{d.submitted=false},'Submission withdrawn');
   const wp=$('#wkPub');if(wp)wp.onclick=async()=>{const g=gaps();
-    if(!await ask({title:'Publish both weeks?',body:`Pay period ${esc(fmtDate(ps))} to ${esc(fmtDate(addDays(ps,13)))}.${g?` <b>${g} shift${g>1?'s have':' has'} fewer than 2 staff.</b>`:''} Facilitators will see the schedule${MODE==='api'?', and each scheduled staff member is emailed their shifts (if they were emailed before, only when their shifts changed)':''}.`,ok:g?'Publish anyway':'Publish'}))return;
+    if(!await ask({title:'Publish both weeks?',body:`Pay period ${esc(fmtDate(ps))} to ${esc(fmtDate(addDays(ps,13)))}.${g?` <b>${g} shift${g>1?'s have':' has'} fewer than 2 staff.</b>`:''} Staff will see the schedule${MODE==='api'?', and each scheduled staff member is emailed their shifts (if they were emailed before, only when their shifts changed)':''}.`,ok:g?'Publish anyway':'Publish'}))return;
     if(await savePeriod(d=>{d.publishedDays=clone(d.days||{});d.published=true;d.publishedAt=new Date().toISOString();d.publishedBy=who();d.submitted=false},'Both weeks approved and published'))await mailStaff(false)};
-  const wu=$('#wkUnpub');if(wu)wu.onclick=async()=>{if(!await ask({title:'Unpublish this pay period?',body:'Facilitators will no longer see either week until they are published again. The drafts are kept. No emails are sent.',ok:'Unpublish'}))return;
+  const wu=$('#wkUnpub');if(wu)wu.onclick=async()=>{if(!await ask({title:'Unpublish this pay period?',body:'Staff will no longer see either week until they are published again. The drafts are kept. No emails are sent.',ok:'Unpublish'}))return;
     savePeriod(d=>{d.publishedDays=null;d.published=false},'Schedule unpublished')};
   const wm=$('#wkMail');if(wm)wm.onclick=async()=>{if(await ask({title:'Email the schedule again?',body:`Everyone scheduled in the pay period ${esc(fmtDate(ps))} to ${esc(fmtDate(addDays(ps,13)))} is emailed their published shifts again, even if nothing changed.`,ok:'Send'}))mailStaff(true)};
   const nt=$('#wkNotes');if(nt)nt.onchange=()=>save(d=>{d.notes=nt.value});

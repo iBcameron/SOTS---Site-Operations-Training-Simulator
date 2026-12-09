@@ -51,7 +51,7 @@ var FORMAL = { incidents: 'Incident Reports', wellness: 'Room Wellness Checks', 
   escalations: 'Resident Escalations' };
 var COLLECTION_RE = /^((log|arch)-[a-z]+|inv-[A-Za-z0-9_-]+|config|checks|sites\/[A-Za-z0-9_-]+\/(staff|participants|schedule))$/;
 var ID_RE = /^[A-Za-z0-9_\-.~:@+]{1,200}$/;
-var SERVER_API = 6; // raise by one whenever the app needs something new from this server (build.py builds it into the app)
+var SERVER_API = 7; // raise by one whenever the app needs something new from this server (build.py builds it into the app)
 var REQ_EMAIL = null; // set per request from the verified Google sign-in
 var REQ_DEVICE = null; // {id, label} the app sends with every request (see Devices below)
 
@@ -236,7 +236,7 @@ function deviceRows_(fresh) {
 }
 function deviceRow_(id, fresh) { if (!id) return null; var all = deviceRows_(fresh); for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
 function deviceGate_(u) {
-  if (!u.siteAccount) throw new Error('DENIED: ' + u.email + ' is a personal account. Facilitators sign in with the site\'s own account, on a device registered to the site. (Supervisors, managers and administrators can use their own accounts on any device.)');
+  if (!u.siteAccount) throw new Error('DENIED: ' + u.email + ' is a personal account. Staff sign in with the site\'s own account, on a device registered to the site. (Supervisors, managers and administrators can use their own accounts on any device.)');
   var id = REQ_DEVICE && REQ_DEVICE.id;
   if (!id) throw new Error('DEVICE: This copy of the app is out of date. Reload it, then try again.||');
   var dev = deviceRow_(id), allowed = allowedIds_(u);
@@ -542,7 +542,8 @@ function checkEventProposal_(u, c, id, data) {
   });
 }
 /* Resident Escalation forms: who may complete each one (Behaviour Escalation Framework). */
-var ESC_MIN = { 'Room Status Update': 'Supervisor', 'Community Accountability Review (CAR)': 'Supervisor', '10-Day Final Improvement Notice': 'Supervisor',
+var ESC_MIN = { 'Room Status Update': 'Supervisor', 'Accountability Meeting': 'Supervisor', 'Community Accountability Review (CAR)': 'Supervisor', // the second is the step's earlier name, kept for records saved under it
+  '10-Day Final Improvement Notice': 'Supervisor',
   'Debrief & lessons learned': 'Supervisor', 'Urgent Warning (Final Written Notice)': 'Manager', 'Eviction Request': 'Manager' };
 function checkEscalation_(u, c, id, data) {
   if (ESC_MIN[data.step]) need_(u, ESC_MIN[data.step], 'The ' + data.step + ' is completed by a ' + ESC_MIN[data.step].toLowerCase() + ' or above.');

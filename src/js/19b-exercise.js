@@ -35,7 +35,7 @@ const EXERCISES={
    and never written into the learner's pages or submission file. A browser page cannot keep it secret, so it is
    a teaching aid, not an answer key to protect. ---- */
 const EX_PACK={{EXERCISE_PACK}};
-const EX_STAFF=[['Morgan Ellis','Site Supervisor','Full-Time'],['Sam Routhier','Community Facilitator','Full-Time'],['Tess Albright','Community Facilitator','Full-Time'],['Noor Haddad','Community Facilitator','Part-Time']];
+const EX_STAFF=[['Morgan Ellis','Site Supervisor','Full-Time'],['Sam Routhier','Support Worker','Full-Time'],['Tess Albright','Support Worker','Full-Time'],['Noor Haddad','Support Worker','Part-Time']];
 const EX_PEOPLE=[[1,'Alex M.',140],[2,'Blair T.',75],[3,'Casey R.',33],[4,'Dana L.',190],[6,'Eli S.',9],[7,'Farah N.',112]];
 /* A fresh fictional site for one pack exercise: staff, a few people so a document can be about someone,
    and the previous shift's unacknowledged handoff. Nothing else, so every learner starts from the same page. */
