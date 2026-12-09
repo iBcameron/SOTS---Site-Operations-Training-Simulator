@@ -23,7 +23,7 @@
  */
 
 /* ===== SETTINGS (see SETUP.md). These match app/config.js, so pasting a new version keeps them. ===== */
-var OAUTH_CLIENT_ID = ''; // Web client ID from Google Cloud
+var OAUTH_CLIENT_ID = '313828948745-qadpn5gucvlfso8k5ul09vf6383bls5q.apps.googleusercontent.com'; // Web client ID from Google Cloud: the same public identifier as clientId in config/live.js, not a secret
 var ALLOWED_DOMAIN = '';    // optional: a Google Workspace domain (e.g. 'example.org'). Blank = any Google account that is on the Access tab
 var APP_URL = ''; // where the installed app is hosted (only used for a link)
 var CLASSROOM = true;   // true: teaching use. Instructors (Administrator) open their own sites and add students to them in the app; no device approval.
