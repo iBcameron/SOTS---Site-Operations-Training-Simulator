@@ -364,7 +364,7 @@ t('classroom: an instructor adds and removes students on their own sites only', 
   as('m2@x.org');
   run(`removePerson('stu2@school.test')`);
   as('stu2@school.test', 'x');
-  assert.throws(() => run('whoami()'), /not on the SOTS access list/);
+  assert.throws(() => run('whoami()'), /not on the HATS access list/);
 });
 t('classroom: an instructor opens a new site, gets access to it, and cannot touch other sites', () => {
   as('m1@x.org');

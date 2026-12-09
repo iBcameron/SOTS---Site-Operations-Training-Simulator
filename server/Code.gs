@@ -1,10 +1,12 @@
 /**
- * SOTS — server (Google Apps Script)
- * Site Operations Training Simulator
+ * HATS on ALPS — server (Google Apps Script)
+ * Human-Services Applied Training Simulator, previously SOTS (Site Operations Training Simulator).
+ * Drive file and folder names, attempt IDs and file types keep the SOTS name on purpose:
+ * the server finds its files by those names, and saved work depends on the rest.
  * Copyright (c) 2026 Cameron Human Services Technologies. All rights reserved.
  * Proprietary software: see the LICENSE file.
  *
- * The SOTS app (installed on each site's devices) signs staff in with
+ * The HATS app (installed on each site's devices) signs staff in with
  * their organization Google account and sends changes here. This script:
  *   • checks every request's Google sign-in and the Access tab,
  *   • keeps access, sites and settings in this (central) Google Sheet,
@@ -56,9 +58,9 @@ var REQ_DEVICE = null; // {id, label} the app sends with every request (see Devi
 /* ---------------- Web entry points ---------------- */
 
 function doGet() {
-  var link = APP_URL ? '<p><a href="' + APP_URL + '" target="_top">Open SOTS</a></p>' : '';
-  return HtmlService.createHtmlOutput('<div style="font-family:system-ui,sans-serif;padding:24px"><h2>SOTS</h2>' +
-    '<p>This is the SOTS server. Staff use the installed app.</p>' + link + '</div>').setTitle('SOTS');
+  var link = APP_URL ? '<p><a href="' + APP_URL + '" target="_top">Open HATS</a></p>' : '';
+  return HtmlService.createHtmlOutput('<div style="font-family:system-ui,sans-serif;padding:24px"><h2>HATS on ALPS</h2>' +
+    '<p>This is the HATS server. Staff use the installed app.</p>' + link + '</div>').setTitle('HATS on ALPS');
 }
 
 /** All app requests arrive here: {fn, args, token}. */
@@ -89,7 +91,7 @@ function verifyToken_(token) {
   if (res.getResponseCode() !== 200) throw new Error('AUTH: Your sign-in has expired. Sign in again.');
   var info = JSON.parse(res.getContentText());
   var exp = Number(info.exp) * 1000;
-  if (info.aud !== OAUTH_CLIENT_ID) throw new Error('AUTH: This sign-in is not for SOTS.');
+  if (info.aud !== OAUTH_CLIENT_ID) throw new Error('AUTH: This sign-in is not for HATS.');
   if (String(info.email_verified) !== 'true') throw new Error('AUTH: Your Google account email is not verified.');
   if (ALLOWED_DOMAIN && String(info.hd || '').toLowerCase() !== ALLOWED_DOMAIN.toLowerCase()) throw new Error('AUTH: Sign in with your ' + ALLOWED_DOMAIN + ' account.');
   if (!(exp > Date.now())) throw new Error('AUTH: Your sign-in has expired. Sign in again.');
@@ -182,7 +184,7 @@ function user_() {
   if (!email) throw new Error('AUTH: Sign in with your organization account.');
   if (email === owner) return { email: email, role: 'Developer', sites: own ? own.sites : null };
   var e = own || wild;
-  if (!e) throw new Error('DENIED: ' + email + ' is not on the SOTS access list. Ask a manager to add you.');
+  if (!e) throw new Error('DENIED: ' + email + ' is not on the HATS access list. Ask a manager to add you.');
   var u = { email: email, role: e.role, sites: e.sites, siteAccount: !!e.siteAccount };
   if (!CLASSROOM && !atLeast_(u, 'Supervisor')) deviceGate_(u);
   return u;
@@ -628,10 +630,10 @@ function emailSchedule(site, from, resendAll) {
       ? (changed ? 'Your shifts at ' + siteName + ' for ' + period + ' have changed. Here is your updated schedule:' : 'Here are your shifts at ' + siteName + ' for ' + period + ':')
       : 'You are no longer scheduled at ' + siteName + ' for ' + period + '.';
     var body = 'Hi ' + first + ',\n\n' + intro + '\n\n' + lines.map(function (l) { return '• ' + l; }).join('\n') + (lines.length ? '\n\n' : '') +
-      'Talk to your supervisor or manager about any changes. You can also see the schedule in SOTS (Schedule in the menu).\n\nSOTS · ' + siteName;
+      'Talk to your supervisor or manager about any changes. You can also see the schedule in HATS (Schedule in the menu).\n\nHATS on ALPS · ' + siteName;
     var html = '<p>Hi ' + esc_(first) + ',</p><p>' + esc_(intro) + '</p>' + (lines.length ? '<ul>' + lines.map(function (l) { return '<li>' + esc_(l) + '</li>'; }).join('') + '</ul>' : '') +
-      '<p>Talk to your supervisor or manager about any changes. You can also see the schedule in SOTS (Schedule in the menu).</p><p style="color:#777">SOTS · ' + esc_(siteName) + '</p>';
-    MailApp.sendEmail({ to: email, subject: subject, body: body, htmlBody: html, name: 'SOTS – ' + siteName, replyTo: u.email });
+      '<p>Talk to your supervisor or manager about any changes. You can also see the schedule in HATS (Schedule in the menu).</p><p style="color:#777">HATS on ALPS · ' + esc_(siteName) + '</p>';
+    MailApp.sendEmail({ to: email, subject: subject, body: body, htmlBody: html, name: 'HATS – ' + siteName, replyTo: u.email });
     quota--;
     (lines.length ? (changed ? res.updated : res.sent) : res.cancelled).push(name);
   });
@@ -1024,14 +1026,14 @@ function writeDoc_(m, head, r, deleted, cfg) {
   }
   var body = doc.getBody();
   if (deleted) {
-    body.insertParagraph(0, 'DELETED in SOTS on ' + new Date(Number(r[2])).toLocaleString() + ' by ' + r[5] + '. The original record is kept below.')
+    body.insertParagraph(0, 'DELETED in HATS on ' + new Date(Number(r[2])).toLocaleString() + ' by ' + r[5] + '. The original record is kept below.')
       .setBold(true).setForegroundColor('#b23a32');
     doc.saveAndClose();
     return doc.getUrl();
   }
   body.clear();
   body.appendParagraph(title).setHeading(DocumentApp.ParagraphHeading.HEADING1);
-  body.appendParagraph('SOTS · Site Operations Training Simulator').setItalic(true);
+  body.appendParagraph('HATS on ALPS · Human-Services Applied Training Simulator').setItalic(true);
   var rows = [];
   head.forEach(function (h, i) {
     if (i < FIXED.length || DOC_COLS.indexOf(h) >= 0) return;
@@ -1154,7 +1156,7 @@ function siteBook_(siteId, create) {
       DriveApp.getFileById(b.getId()).moveTo(folder);
       var first = b.getSheets()[0];
       first.setName('About');
-      first.getRange(1, 1, 3, 1).setValues([['SOTS: ' + siteName_(siteId)], ['This spreadsheet is written by the SOTS app. Make changes in the app, not here.'], ['Site ID: ' + siteId]]);
+      first.getRange(1, 1, 3, 1).setValues([['HATS: ' + siteName_(siteId)], ['This spreadsheet is written by the HATS app. Make changes in the app, not here.'], ['Site ID: ' + siteId]]);
       first.getRange(1, 1).setFontWeight('bold').setFontSize(14);
     }
     BOOK_[b.getId()] = b;
@@ -1269,7 +1271,7 @@ function deleteRowsAt_(sh, rows) {
 function warnProtect_(sh) {
   var p = sh.getProtections(SpreadsheetApp.ProtectionType.SHEET);
   if (p.length) return;
-  sh.protect().setDescription('SOTS: make changes in the app').setWarningOnly(true);
+  sh.protect().setDescription('HATS: make changes in the app').setWarningOnly(true);
 }
 
 /* ---------------- One-time move to site files, and merging older per-site archives ---------------- */
@@ -1381,7 +1383,7 @@ function dailyMaintenance() {
   var due = !last || (Date.now() - new Date(last + 'T12:00:00').getTime()) >= 6.5 * 864e5;
   if (due) backupNow();
 }
-/** Hands every SOTS file and folder to a new owner (same Google Workspace), for example the Housing Director.
+/** Hands every HATS file and folder (they keep their SOTS names) to a new owner (same Google Workspace), for example the Housing Director.
     Run it from the current owner's account. It stops before the time limit; run again until it says Done.
     Files in a shared drive belong to the organization and are skipped. */
 function transferOwnershipTo(email) {

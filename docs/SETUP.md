@@ -1,6 +1,6 @@
 # HATS on ALPS: setup guide
 
-HATS on ALPS was previously called SOTS. The Google Drive folders and sheets, the Google Cloud project and the repository keep their **SOTS** names: the server finds its files by those names, so do not rename them.
+HATS on ALPS was previously called SOTS. The Google Drive folders and sheets, the Google Cloud project and the repository keep their **SOTS** names: the server finds its files by those names, so do not rename them. Emails, sign-in messages and the notes the server writes into documents say HATS once the updated `server/Code.gs` is deployed (see “Updating the app later”, step 3).
 
 HATS is an installable app for the program sites. It runs on work laptops, desktops and phones, keeps working without internet, and saves everything to Google Drive:
 
