@@ -1,5 +1,5 @@
 'use strict';
-/* HATS on ALPS wordmark (assets/hats-wordmark.svg), embedded so every copy of the app works offline */
+/* HATS | ALPS wordmark (assets/hats-wordmark.svg), embedded so every copy of the app works offline */
 const LOGO='{{LOGO_DATA_URI}}';
 /* The server version this app needs (SERVER_API in server/Code.gs, filled in by build.py). When the pasted server is older,
    managers see a banner telling them to paste the latest server/Code.gs and deploy a new version. */
