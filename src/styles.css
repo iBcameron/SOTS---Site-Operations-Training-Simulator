@@ -243,6 +243,8 @@ button,.btn{min-height:24px}
 header.top{align-items:center;gap:10px 14px}
 .ctx{display:flex;flex-direction:column;min-width:0}.ctx select{font-size:15px;font-weight:700;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-width:100%}
 .ctx small{font-size:13px;color:var(--ink2);margin-top:2px;padding-left:2px}
+/* The setting name sits above the site dropdown, the way "On shift" and "Logging as" sit above theirs, so all the dropdowns share one line. */
+@media (min-width:701px){.ctx{flex-direction:column-reverse}.ctx small{font-size:11px;line-height:inherit;margin:0;padding-left:0;color:var(--ink3)}header.top{align-items:flex-end}}
 .crew{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
 .crewbtn{display:none}
 .tright{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
