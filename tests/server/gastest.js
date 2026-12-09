@@ -551,4 +551,109 @@ t('roles: the developer sees everything and the background files; an instructor 
   as('owner@x.org'); run(`removePerson('teach@school.test')`); run(`removePerson('stu7@school.test')`);
 });
 
+// ---- class exercises: assignments, live progress, hand-in and marking ----
+run('CLASSROOM = true');
+as('owner@x.org');
+run(`setPerson('teach@school.test','Instructor',['s1'],'Instructor')`);
+run(`setPerson('teach2@school.test','Instructor',['s2'],'Instructor')`);
+as('teach@school.test', 'x');
+run(`setPerson('stu1@school.test','Student',['s1'])`); run(`setPerson('stu2@school.test','Student',['s1'])`); run(`setPerson('view@school.test','Viewer',['s1'])`);
+const AS = 'as_abc12345', R1 = 'SOTS-AAAA1111', R2 = 'SOTS-BBBB2222';
+const body = (id, pad) => JSON.stringify({ type: 'sots-submission', v: 1, exercise: { id: 'ps-wellness-choice' }, run: { id, learner: 'Stu' }, data: { rec: { notes: [{ id: 'n', text: '=SUM(1) -5 +3 @x ' + 'y'.repeat(pad || 0) }] } } });
+
+t('exercises: only an instructor of the site can assign; students see open assignments', () => {
+  as('stu1@school.test', 'x');
+  assert.throws(() => run(`exAssign('s1','${AS}',${J({ ex: 'ps-wellness-choice', title: 'A declined check-in', pace: 'led', open: true })})`), /Only an instructor/);
+  as('teach2@school.test', 'x');
+  assert.throws(() => run(`exAssign('s1','${AS}',${J({ ex: 'ps-wellness-choice', open: true })})`), /not set up for that site/);
+  as('teach@school.test', 'x');
+  assert.throws(() => run(`exAssign('s1','bad id',${J({ ex: 'ps-wellness-choice' })})`), /Invalid assignment/);
+  assert.throws(() => run(`exAssign('s1','${AS}',${J({ ex: '<script>' })})`), /Choose an exercise/);
+  const a = run(`exAssign('s1','${AS}',${J({ ex: 'ps-wellness-choice', title: 'A declined check-in', pace: 'led', due: '2026-12-15', note: 'Pairs', open: true, by: 'someone@else', released: 0 })})`);
+  assert.strictEqual(a.by, 'teach@school.test'); assert.strictEqual(a.pace, 'led');
+  as('stu1@school.test', 'x');
+  const l = run(`exList('')`);
+  assert.strictEqual(l.sites.s1.assigns.length, 1); assert.strictEqual(l.sites.s1.inst, false); assert(!l.sites.s2);
+  as('view@school.test', 'x');
+  assert.throws(() => run(`exList('')`), /view-only/);
+});
+
+t('exercises: progress is per learner, and a led class gets the events the instructor releases', () => {
+  as('stu1@school.test', 'x');
+  let s = run(`exPulse('s1','${AS}','${R1}',${J({ learner: 'Stu One', attempt: 1, mode: 'led', rel: 1, dec: 0, startedAt: '2026-12-08T14:00:00.000Z' })})`);
+  assert.deepStrictEqual(s, { released: 0, open: true, pace: 'led' });
+  assert.throws(() => run(`exPulse('s1','as_missing99','${R1}','{}')`), /assignment was not found/);
+  assert.throws(() => run(`exPulse('s1','${AS}','n1','{}')`), /Invalid attempt/);
+  as('stu2@school.test', 'x');
+  assert.throws(() => run(`exPulse('s1','${AS}','${R1}',${J({ learner: 'Stu Two' })})`), /belongs to someone else/);
+  run(`exPulse('s1','${AS}','${R2}',${J({ learner: 'Stu Two', attempt: 1, rel: 1 })})`);
+  assert.strictEqual(run(`exList('s1')`).sites.s1.runs.length, 1, 'a learner sees only their own attempt');
+  as('teach@school.test', 'x');
+  const l = run(`exList('s1')`).sites.s1;
+  assert.strictEqual(l.runs.length, 2); assert.strictEqual(l.runs.find(r => r.id === R1).by, 'stu1@school.test');
+  run(`exAssign('s1','${AS}',${J({ ex: 'something-else', title: 'A declined check-in', pace: 'led', open: true, released: 3 })})`);
+  as('stu1@school.test', 'x');
+  s = run(`exPulse('s1','${AS}','${R1}',${J({ learner: 'Stu One', attempt: 1, rel: 3, dec: 2 })})`);
+  assert.strictEqual(s.released, 3);
+  assert.strictEqual(run(`exList('s1')`).sites.s1.assigns[0].ex, 'ps-wellness-choice', 'the exercise of an assignment cannot be swapped');
+  assert(!run('changes(0)').docs.some(d => d.c === 'log-exwork'), 'exercise work never travels with the site records');
+  assert.throws(() => run(`put('log-exwork','${R1}',${J({ id: R1, site: 's1', kind: 'run', by: 'stu1@school.test' })})`), /Exercises page/);
+  as('teach@school.test', 'x');
+  assert.throws(() => run(`remove('log-exwork','${R1}')`), /not deleted/);
+});
+
+t('exercises: a hand-in is kept whole, only its owner and the instructor can open it', () => {
+  as('stu1@school.test', 'x');
+  const big = body(R1, 120000);
+  assert.throws(() => run(`exSubmit('s1','${AS}','${R1}','{}',${J({ type: 'other' }).replace(/^"|"$/g, m => m)})`), /could not be read/);
+  assert.throws(() => run(`exSubmit('s1','${AS}','${R1}','{}',${JSON.stringify(body(R2))})`), /could not be read/);
+  assert.throws(() => run(`exSubmit('s1','${AS}','${R1}','{}',${JSON.stringify('x'.repeat(900001))})`), /too large/);
+  ctx.BIG = big;
+  run(`exSubmit('s1','${AS}','${R1}',${J({ learner: 'Stu One', attempt: 1, rel: 5, dec: 2, talk: 1, wrote: 4, endedAt: '2026-12-08T14:28:00.000Z' })},BIG)`);
+  const o = run(`exOpen('s1','${R1}')`);
+  assert.strictEqual(o.body, big, 'the submission comes back exactly as sent, across several cells');
+  assert.strictEqual(o.run.sub.parts, 3);
+  assert.deepStrictEqual(run(`exPulse('s1','${AS}','${R1}',${J({ learner: 'Changed', rel: 1 })})`), { released: 3, open: true, pace: 'led' });
+  assert.strictEqual(run(`exList('s1')`).sites.s1.runs[0].learner, 'Stu One', 'progress is final after hand-in');
+  as('stu2@school.test', 'x');
+  assert.throws(() => run(`exOpen('s1','${R1}')`), /not found/);
+  assert.throws(() => run(`exOpen('s1','${R2}')`), /not been handed in/);
+  as('teach2@school.test', 'x');
+  assert.throws(() => run(`exOpen('s1','${R1}')`), /not set up for that site/);
+  as('teach@school.test', 'x');
+  assert.strictEqual(run(`exOpen('s1','${R1}')`).body, big);
+});
+
+t('exercises: a mark is hidden from the learner until it is returned, then the attempt is locked', () => {
+  as('stu1@school.test', 'x');
+  assert.throws(() => run(`exMark('s1','${R1}',${J({ scores: { noticed: 3 } })})`), /Only an instructor/);
+  as('teach@school.test', 'x');
+  assert.throws(() => run(`exMark('s1','${R2}',${J({ scores: { noticed: 3 } })})`), /not been handed in/);
+  let d = run(`exMark('s1','${R1}',${J({ scores: { noticed: 3, privacy: 2, owned: 9, 'bad key': 1, handoff: 1.5 }, comments: { noticed: 'Saw the gap' }, overall: 'Good start', returned: false, by: 'x' })})`);
+  assert.deepStrictEqual(d.mark.scores, { noticed: 3, privacy: 2 }); assert.strictEqual(d.mark.by, 'teach@school.test');
+  as('stu1@school.test', 'x');
+  assert(!run(`exList('s1')`).sites.s1.runs[0].mark, 'an unreturned mark is not sent to the learner');
+  assert(!run(`exOpen('s1','${R1}')`).run.mark);
+  ctx.BIG = body(R1);
+  run(`exSubmit('s1','${AS}','${R1}',${J({ learner: 'Stu One', attempt: 1 })},BIG)`);   // may still be replaced before it is returned
+  as('teach@school.test', 'x');
+  assert.strictEqual(run(`exOpen('s1','${R1}')`).body, body(R1), 'a replaced submission leaves no pieces of the old one');
+  run(`exMark('s1','${R1}',${J({ scores: { noticed: 3, privacy: 2 }, overall: 'Good start', returned: true })})`);
+  as('stu1@school.test', 'x');
+  assert.strictEqual(run(`exOpen('s1','${R1}')`).run.mark.overall, 'Good start');
+  assert.throws(() => run(`exSubmit('s1','${AS}','${R1}','{}',BIG)`), /already been marked/);
+  as('teach@school.test', 'x');
+  run(`exAssign('s1','${AS}',${J({ ex: 'ps-wellness-choice', title: 'A declined check-in', pace: 'led', open: false, released: 3 })})`);
+  as('stu2@school.test', 'x');
+  ctx.BIG = body(R2);
+  run(`exSubmit('s1','${AS}','${R2}',${J({ learner: 'Stu Two' })},BIG)`);   // started before it closed, so it may still be handed in
+  assert.throws(() => run(`exPulse('s1','${AS}','SOTS-CCCC3333','{}')`), /closed/);
+  assert.strictEqual(run(`exList('')`).sites.s1.assigns.length, 1, 'a closed assignment stays listed for a learner who has an attempt in it');
+  as('owner@x.org');
+  const sh = run(`exSheet_('s1', false)`), head = sh.rows[0];
+  assert.strictEqual(sh.rows.find(r => r[1] === R1)[head.indexOf('Score')], 5);
+  ['teach@school.test', 'teach2@school.test', 'stu1@school.test', 'stu2@school.test', 'view@school.test'].forEach(e => run(`removePerson('${e}')`));
+  run('CLASSROOM = false');
+});
+
 console.log(ok + ' tests passed');

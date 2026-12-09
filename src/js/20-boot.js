@@ -142,7 +142,7 @@ function renderSignInButton(el){loadGis().then(()=>{el.innerHTML='';google.accou
 async function signOut(){const n=API?API.pending():0;
   if(!await ask({title:'Sign out of this device?',body:(n?`<b>${n} change${n>1?'s have':' has'} not synced yet and will be lost.</b> Connect to the internet and wait for them to sync first.\n\n`:'')+'This removes the records stored on this device. Everything already synced stays in Google Drive.',ok:'Sign out',danger:true}))return;
   try{if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect()}catch(e){}
-  forgetToken();try{localStorage.removeItem('sots-session')}catch(e){}if(API)await API.clearAll();location.reload()}
+  forgetToken();try{localStorage.removeItem(exAttKey());localStorage.removeItem('sots-session')}catch(e){}if(API)await API.clearAll();location.reload()}
 function showSignIn(msg){$('#view').innerHTML=`<div class="card" style="max-width:520px;margin:40px auto;text-align:center">
   <img class="signlogo" src="${LOGO}" alt="Site Operations Training Simulator" width="400" height="177"><p class="meta" style="margin:0 0 4px">Site Operations Training Simulator</p>
   <h1 style="font-size:20px">Sign in</h1><p class="sub" style="margin:6px auto 16px">Use your ${esc(APP_CONFIG.domain||'organization')} Google account. After the first sign-in, this device keeps working even without internet.</p>
@@ -177,7 +177,7 @@ async function bootApi(){
       document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});setInterval(check,30*60*1000)}).catch(()=>{})}}
 
 (async function boot(){
-  if(window.APP_CONFIG&&APP_CONFIG.apiUrl){await bootApi();return} /* blank settings: simulator, everything stays in this browser */
+  if(CLASS_COPY&&!SANDBOX){await bootApi();return} /* blank settings: simulator, everything stays in this browser */
   if(window.google&&google.script&&google.script.run){
     MODE='gas';const g=makeGasDb();
     try{const u=await g.run('whoami');MY_UID=u.email||null;applyRole(u.role);SHEET_URL=u.sheetUrl||'';ARCHIVE_URL=u.archiveUrl||'';WEBAPP_URL=u.webAppUrl||'';ALLOWED_RAW=Array.isArray(u.sites)&&u.sites.length?u.sites:null;
@@ -190,6 +190,6 @@ async function bootApi(){
     if(USER){try{MY_UID=await USER.id()}catch(e){}let ed=false;try{ed=await USER.canEdit()}catch(e){}applyRole(ed?'Administrator':'Facilitator');try{const w=await USER.can('data.write');if(w===false)applyRole('Viewer')}catch(e){}}
     else applyRole('Facilitator')
     subscribeAll()}
-  else{MODE='local';try{LAUNCH_SITE=new URLSearchParams(location.search).get('site')||''}catch(e){}loadLocal();applyLaunchSite()}
+  else{MODE='local';try{LAUNCH_SITE=new URLSearchParams(location.search).get('site')||''}catch(e){}loadLocal();if(SANDBOX&&exSandboxBoot())return;applyLaunchSite()}
   render();if(MODE==='local')exStartTicker()})();
 if(!(window.google&&window.google.script)&&!window.APP_CONFIG)render();

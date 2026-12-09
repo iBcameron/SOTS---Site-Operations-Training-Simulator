@@ -1,12 +1,13 @@
 /* =====================================================================
-   EXERCISES (practice copy only): one complete, repeatable, gradable shift.
+   EXERCISES: one complete, repeatable, gradable shift.
    An exercise starts every learner from the same fictional snapshot, gives a briefing and objectives,
    releases events as the shift unfolds, records what was known at each decision, and ends in a
    submission file. A retry never overwrites an earlier attempt. The instructor opens a submission
    in the debrief view: the timeline beside what the learner wrote, a rubric and feedback.
    A submission is read in memory only. It is never merged into the instructor's own practice data.
+   In the class copy the same exercise runs in a sandbox and is handed in to the server: see 19c-class-exercise.js.
    ===================================================================== */
-const EX_RUN_KEY='sots-exercise-run-v1',EX_ATT_KEY='sots-exercise-attempts-v1',EX_PREV_KEY='sots-before-exercise-v1';
+const EX_K=CLASS_COPY?'sots-class-':'sots-',EX_RUN_KEY=EX_K+'exercise-run-v1',EX_PREV_KEY=EX_K+'before-exercise-v1';
 const EX_LEVELS=['Not yet shown','Developing','Meets the standard','Strong'];
 const EX_RUBRIC=[
  ['noticed','What they noticed','Did they pick up what mattered in the unfinished handoff and in each event, including what was missing?'],
@@ -68,7 +69,7 @@ function exSrcHTML(e,id){if(!EX_SRC||!e.pack)return '';const S=EX_SRC.sources,nt
 const exCompName=id=>((EX_TEACH.competencies.find(c=>c[0]===id)||[])[1])||id;
 const exTags=e=>e.comp?`${esc(EX_TEACH.levels[e.level])} · ${e.comp.map(c=>esc(exCompName(c))).join(', ')}`:'';
 const exNewId=()=>{const a=new Uint8Array(5);crypto.getRandomValues(a);return 'SOTS-'+[...a].map(b=>b.toString(36).padStart(2,'0')).join('').slice(0,8).toUpperCase()};
-const EX_MODES={timed:'events arrive on a timer',manual:'your instructor tells you when to press Next event',untimed:'no time limit; press Next event when you are ready'};
+const EX_MODES={led:'your instructor releases each event for the whole class',timed:'events arrive on a timer',manual:'your instructor tells you when to press Next event',untimed:'no time limit; press Next event when you are ready'};
 let EX_FILTER={c:'',l:''},EX_VIEW=null;
 const exPrimary=x=>((x&&x.docs||[]).find(d=>d[1]==='primary')||[])[0]||'';
 const exDocName=id=>{const t=docTemplate(id);return t?t.title:id};
@@ -78,7 +79,10 @@ const exRubric=ex=>EX_PACK&&(EXERCISES[ex.id]||{}).pack?{rows:EX_PACK.criteria,l
 const exGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const exSet=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 let EX_RUN=exGet(EX_RUN_KEY),DEBRIEF=null,EX_TICK=null;
-const exAttempts=()=>exGet(EX_ATT_KEY)||[];
+/* Attempts kept in this browser. In the class copy they are kept per account, so a shared computer never shows one learner's work to the next. */
+const exAttKey=()=>EX_K+'exercise-attempts-v1'+(CLASS_COPY?':'+((EX_RUN&&EX_RUN.cls&&EX_RUN.cls.email)||MY_UID||''):'');
+const exAttempts=()=>exGet(exAttKey())||[];
+const exFree=()=>EX_RUN&&(EX_RUN.mode==='untimed'||EX_RUN.mode==='led');
 const exMin=()=>EX_RUN?(Date.now()-new Date(EX_RUN.startedAt))/6e4:0;
 const exDef=()=>EX_RUN&&EXERCISES[EX_RUN.ex];
 const exClock=m=>{const s=Math.max(0,Math.round(m*60));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
@@ -90,10 +94,10 @@ function exTicker(){const def=exDef();const pill=document.getElementById('exPill
   if(EX_RUN.mode==='timed')def.events.forEach(ev=>{if(exMin()>=ev.at)exRelease(ev)});
   const fresh=def.events.filter(ev=>EX_RUN.released[ev.id]&&!(EX_RUN.seen||{})[ev.id]).length,left=def.minutes-exMin();
   let p=pill;if(!p){p=document.createElement('button');p.id='exPill';p.type='button';p.className='expill';p.onclick=()=>go('exercise');document.body.appendChild(p)}
-  const ut=EX_RUN.mode==='untimed';p.textContent=`Exercise · ${ut?'no time limit':left>0?exClock(left)+' left':'time is up'}${fresh?` · ${fresh} new`:''}`;p.classList.toggle('new',!!fresh);p.classList.toggle('over',!ut&&left<=0);
+  const ut=exFree();p.textContent=`Exercise · ${EX_RUN.mode==='led'?'paced by your instructor':ut?'no time limit':left>0?exClock(left)+' left':'time is up'}${fresh?` · ${fresh} new`:''}`;p.classList.toggle('new',!!fresh);p.classList.toggle('over',!ut&&left<=0);
   if(cur==='exercise'&&fresh&&!document.querySelector('.dlg'))render()}
 function exStartTicker(){if(MODE!=='local')return;clearInterval(EX_TICK);EX_TICK=setInterval(exTicker,4000);exTicker()}
-async function exStart(id){const def=EXERCISES[id];if(!def)return;
+async function exStart(id,cls){const def=EXERCISES[id];if(!def)return;if(MODE==='api')return exClassStart(id,cls||{});
   const a=await ask({title:'Start: '+def.title,body:`This loads the exercise site in place of what is in this practice copy now. ${localHasWork()&&!EX_RUN?'Your current work is set aside and can be brought back from this page afterwards.':''}${exAttempts().some(x=>x.run.ex===id)?' Your earlier attempts are kept.':''}`,ok:'Start the shift',
     fields:[{l:'Your name, or both names if you are working as a pair',req:1},{l:'How events arrive',o:['On a timer','When the instructor says (I press Next event)','No time limit (I press Next event)'],v:'On a timer'}]});if(!a)return;
   if(EX_RUN&&!EX_RUN.endedAt)exArchive(true);else if(localHasWork()&&!exGet(EX_PREV_KEY))exSet(EX_PREV_KEY,LOCAL);
@@ -104,11 +108,11 @@ async function exStart(id){const def=EXERCISES[id];if(!def)return;
 function exSubmission(){const def=exDef();return {type:'sots-submission',v:1,exercise:Object.assign({id:EX_RUN.ex,title:def.title,minutes:def.minutes,events:def.events,objectives:def.objectives},def.docs?{theme:def.theme,docs:def.docs}:{}),run:clone(EX_RUN),data:clone(LOCAL)}}
 /* Keeps an attempt. The newest twelve are kept in this browser; the submission file is the lasting copy. */
 function exArchive(abandoned){const sub=exSubmission();if(abandoned)sub.run.abandoned=true;if(!sub.run.endedAt)sub.run.endedAt=new Date().toISOString();
-  let all=exAttempts();all.push(sub);while(all.length>12)all.shift();while(all.length&&!exSet(EX_ATT_KEY,all))all.shift();return sub}
+  let all=exAttempts();all.push(sub);while(all.length>12)all.shift();while(all.length&&!exSet(exAttKey(),all))all.shift();return sub}
 const exFile=sub=>`SOTS-submission-${sub.exercise.id}-attempt-${sub.run.attempt}-${String(sub.run.learner||'learner').replace(/[^A-Za-z0-9]+/g,'-').slice(0,40)}.json`;
 async function exEnd(){if(!EX_RUN)return;const open=followQueue().filter(q=>q.m==='notes'&&!q.owner).length;
-  if(!await ask({title:'End the shift and hand in?',body:`This stops the clock and saves your submission file.${open?` <b>${open} follow-up${open>1?'s have':' has'} no owner yet.</b>`:''} You can still start another attempt afterwards; this one is kept.`,ok:'End and hand in'}))return;
-  EX_RUN.endedAt=new Date().toISOString();const sub=exArchive(false);exSaveRun();download(exFile(sub),JSON.stringify(sub,null,1));toast('Submission saved. Send that file to your instructor.');exTicker();render()}
+  if(!await ask({title:'End the shift and hand in?',body:`This stops the clock and ${SANDBOX?(EX_RUN.cls.assign?'hands your work in to your instructor':'keeps your attempt on this device'):'saves your submission file'}.${open?` <b>${open} follow-up${open>1?'s have':' has'} no owner yet.</b>`:''} You can still start another attempt afterwards; this one is kept.`,ok:SANDBOX&&!EX_RUN.cls.assign?'End the shift':'End and hand in'}))return;
+  EX_RUN.endedAt=new Date().toISOString();const sub=exArchive(false);exSaveRun();if(SANDBOX){exTicker();render();window.scrollTo(0,0);if(EX_RUN.cls.assign)exClassSend();return}download(exFile(sub),JSON.stringify(sub,null,1));toast('Submission saved. Send that file to your instructor.');exTicker();render()}
 async function exDecision(){const def=exDef();const known=def.events.filter(ev=>EX_RUN.released[ev.id]);
   const a=await ask({title:'Record a decision',body:'Write this when you choose what to do next. It is how your instructor sees your reasoning, and there is more than one defensible answer.',ok:'Save decision',
     fields:[{l:'What I am doing first',req:1},{l:'Why this comes first',req:1},{l:'What I am leaving for later, and who will pick it up'}]});if(!a)return;
@@ -118,33 +122,41 @@ async function exTalk(){const a=await ask({title:'Record a conversation',body:'W
   (EX_RUN.talks=EX_RUN.talks||[]).push({at:new Date().toISOString(),who:a[0],heard:a[1],verified:a[2]||'',agreed:a[3]||''});exSaveRun();toast('Conversation recorded');render()}
 function exRestore(){const prev=exGet(EX_PREV_KEY);if(!prev)return;exSet(EX_PREV_KEY,null);exSet(EX_RUN_KEY,null);replaceLocal(prev)}
 /* ---------------- The Exercises page ---------------- */
-function renderExercise(v){if(MODE!=='local'){v.innerHTML='<h1>Exercises</h1><p class="sub">Exercises run in the practice copy.</p>';return}
+/* Buttons on an exercise card. In the class copy a learner practises (kept on the device) or starts an assigned
+   exercise from the list at the top; an instructor also assigns, and only an instructor is offered the guide. */
+function exCardBtns(id,lab,atts){const cls=MODE==='api',inst=cls&&exClassInst().length;
+  return `<div class="qia"><button class="btn ${inst?'':'pri'}" type="button" data-exstart="${id}">${cls?'Practise':atts.some(a=>a.run.ex===id)?'Start another attempt':'Start'}</button>${inst?`<button class="btn pri" type="button" data-exassign="${id}">Assign to a class</button>`:''}${lab?`<button class="btn" type="button" data-exroles="${id}">Role cards</button>`:''}${!cls||CAN_ADMIN?`<button class="btn" type="button" data-exguide="${id}">Instructor guide</button>`:''}</div>`}
+function renderExercise(v){if(MODE!=='local'&&MODE!=='api'){v.innerHTML='<h1>Exercises</h1><p class="sub">Exercises run in the practice copy and the class copy.</p>';return}
   if(DEBRIEF)return renderDebrief(v);const def=exDef(),atts=exAttempts();
+  if(SANDBOX&&!(def&&!EX_RUN.endedAt))return renderSandboxDone(v);
   if(EX_VIEW&&!(def&&!EX_RUN.endedAt))return renderExGuide(v);
+  if(MODE==='api'&&EXC.view)return renderClassView(v);
   if(def&&!EX_RUN.endedAt){def.events.forEach(ev=>{if(EX_RUN.released[ev.id])(EX_RUN.seen=EX_RUN.seen||{})[ev.id]=1});exSaveRun();
     const rel=def.events.filter(ev=>EX_RUN.released[ev.id]),next=def.events.find(ev=>!EX_RUN.released[ev.id]),left=def.minutes-exMin(),lab=EX_LABS[EX_RUN.ex];
     v.innerHTML=`<h1>${esc(def.title)}<span class="sopref">Attempt ${EX_RUN.attempt} · ${esc(EX_RUN.learner)}</span></h1>
-    <p class="sub">${EX_RUN.mode==='untimed'?'<b>No time limit.</b>':left>0?`<b>${exClock(left)}</b> left`:'<b>Time is up.</b> Finish your handoff and hand in'} · started ${exTime(EX_RUN.startedAt)} · ${EX_MODES[EX_RUN.mode]||EX_MODES.manual}${EX_RUN.id?` · attempt ID <b>${esc(EX_RUN.id)}</b>`:''}</p>
+    <p class="sub">${EX_RUN.mode==='led'?'<b>Paced by your instructor.</b>':EX_RUN.mode==='untimed'?'<b>No time limit.</b>':left>0?`<b>${exClock(left)}</b> left`:'<b>Time is up.</b> Finish your handoff and hand in'} · started ${exTime(EX_RUN.startedAt)} · ${EX_MODES[EX_RUN.mode]||EX_MODES.manual}${EX_RUN.id?` · attempt ID <b>${esc(EX_RUN.id)}</b>`:''}</p>
     ${lab?`<div class="infob" style="margin:0 0 14px"><b>Talk first, then write.</b> Your partner plays ${lab.roles.map(r=>esc(r.role.toLowerCase())).join(', ').replace(/, ([^,]*)$/,' and $1')}. They open <b>Role cards</b> for this exercise on the Exercises page of their own device. Do not read the cards yourself. After each conversation, select <b>Record a conversation</b> and write what you heard, what you verified and what you agreed to do.</div>`:''}
     <div class="grid g2" style="align-items:start" data-typed>
      <div class="card"><b style="font-size:16px">Briefing</b><p style="margin:6px 0 10px">${esc(def.briefing)}</p><b>What you are aiming for</b><ol style="margin:6px 0 0 18px;padding:0">${def.objectives.map(o=>`<li>${esc(o)}</li>`).join('')}</ol>
       ${def.docs?`<b style="display:block;margin-top:12px">Written work</b><ul style="margin:6px 0 8px 18px;padding:0">${def.docs.map(([id,use])=>`<li><b>${esc(exDocName(id))}</b> <span class="meta" style="margin:0">${esc(EX_USE[use]||use)}</span></li>`).join('')}<li>At least two decisions with your reasons</li></ul><button class="btn" type="button" data-go="docs">Open Documents</button>`:''}</div>
      <div class="card"><b style="font-size:16px">What has happened so far</b>
       ${rel.map(ev=>`<div class="qi"><div class="qih"><span class="pill">${exTime(EX_RUN.released[ev.id])}</span><b>${esc(ev.title)}</b></div><div class="qit">${esc(ev.text)}</div></div>`).reverse().join('')}
-      <div class="qia" style="margin-top:10px"><button class="btn pri" type="button" id="exDec">Record a decision</button><button class="btn" type="button" id="exTalk">Record a conversation</button>${EX_RUN.mode!=='timed'&&next?`<button class="btn" type="button" id="exNext">Next event</button>`:''}<button class="btn" type="button" data-go="queue">Follow-up queue</button><button class="btn" type="button" data-go="handoff">Shift handoff</button></div>
+      <div class="qia" style="margin-top:10px"><button class="btn pri" type="button" id="exDec">Record a decision</button><button class="btn" type="button" id="exTalk">Record a conversation</button>${EX_RUN.mode!=='timed'&&EX_RUN.mode!=='led'&&next?`<button class="btn" type="button" id="exNext">Next event</button>`:''}<button class="btn" type="button" data-go="queue">Follow-up queue</button><button class="btn" type="button" data-go="handoff">Shift handoff</button></div>
       ${EX_RUN.decisions.length?`<b style="display:block;margin-top:12px">Your decisions</b>${EX_RUN.decisions.map(d=>`<div class="qi"><div class="qih"><span class="pill">${exTime(d.at)}</span><b>${esc(d.first)}</b></div><div class="qit">Why: ${esc(d.why)}${d.later?`<br>Later: ${esc(d.later)}`:''}</div></div>`).join('')}`:''}
       ${(EX_RUN.talks||[]).length?`<b style="display:block;margin-top:12px">Your conversations</b>${EX_RUN.talks.map(t=>`<div class="qi"><div class="qih"><span class="pill">${exTime(t.at)}</span><b>${esc(t.who)}</b></div><div class="qit">Heard: ${esc(t.heard)}${t.verified?`<br>Verified: ${esc(t.verified)}`:''}${t.agreed?`<br>Agreed: ${esc(t.agreed)}`:''}</div></div>`).join('')}`:''}
      </div></div>
-    <div class="card" style="margin-top:14px"><b>When you are finished</b><p class="meta" style="margin:4px 0 8px">Ending the shift stops the clock and saves a submission file holding your notes, handoff, work orders, intakes, documents, decisions and conversations.</p><button class="btn acc" type="button" id="exEnd">End the shift and hand in</button></div>`;
+    ${EX_RUN.mode==='led'&&next?`<p class="meta" role="status" style="margin:10px 0 0">${EXC.pulseErr?'Not connected just now. Keep working; the next event arrives when the connection is back.':'Your instructor releases the next event for the whole class. It appears here by itself.'}</p>`:''}
+    <div class="card" style="margin-top:14px"><b>When you are finished</b><p class="meta" style="margin:4px 0 8px">Ending the shift stops the clock and ${SANDBOX?(EX_RUN.cls.assign?`hands in your notes, handoff, documents, decisions and conversations to your instructor for ${esc(EX_RUN.cls.siteName||'your class')}`:'keeps your attempt on this device. A practice attempt is not sent to your instructor'):'saves a submission file holding your notes, handoff, work orders, intakes, documents, decisions and conversations'}.</p><div class="qia"><button class="btn acc" type="button" id="exEnd">${SANDBOX&&!EX_RUN.cls.assign?'End the shift':'End the shift and hand in'}</button>${SANDBOX?'<button class="btn" type="button" id="exLeave">Leave without finishing</button>':''}</div></div>`;const lv=$('#exLeave');if(lv)lv.onclick=exLeave;
     $('#exDec').onclick=exDecision;$('#exTalk').onclick=exTalk;$('#exEnd').onclick=exEnd;const nx=$('#exNext');if(nx)nx.onclick=()=>{exRelease(next);render()};v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));return}
   v.innerHTML=`<h1>Exercises</h1><p class="sub">A complete shift with a briefing, events that arrive as you work, and a submission your instructor can debrief. Everyone starts from the same fictional site.</p>
+   ${MODE==='api'?exClassTop():''}
    ${def&&EX_RUN.endedAt?`<div class="card" style="margin-bottom:14px;background:var(--okSoft)"><b>Attempt ${EX_RUN.attempt} is handed in.</b> The site is still open so you can read back what you wrote. Starting again keeps this attempt.</div>`:''}
    ${EX_GROUPS.length?`<h2 style="font-size:18px">The exercise pack</h2><p class="meta" style="margin:0 0 8px">Six exercises for each kind of service, 20 to 30 minutes each. Each has a briefing, four developments, a main record to write and a handoff to leave. Open a setting to see its exercises, or find them by what is being taught.</p>
    <div class="toolbar" style="margin:0 0 10px;gap:10px;flex-wrap:wrap"><div class="fld" style="margin:0;min-width:220px"><label for="exFc">Teaching focus</label><select id="exFc"><option value="">Any</option>${EX_TEACH.competencies.map(([id,l])=>`<option value="${id}" ${EX_FILTER.c===id?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
     <div class="fld" style="margin:0;min-width:160px"><label for="exFl">Level</label><select id="exFl"><option value="">Any</option>${EX_TEACH.levels.map((l,i)=>`<option value="${i}" ${EX_FILTER.l===String(i)?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
     <div class="fld" style="margin:0;min-width:160px"><label for="exFk">Lab kit</label><select id="exFk"><option value="">Any</option><option value="1" ${EX_FILTER.k?'selected':''}>With role cards and a kit</option></select></div></div>
    ${EX_TEACH.draft?`<p class="meta" style="margin:0 0 10px">Teaching focus and level are draft tags that have not yet been reviewed by faculty.</p>`:''}
-   ${(()=>{const card=id=>{const e=EXERCISES[id],lab=EX_LABS[id];return `<div class="card" data-typed><b>${esc(e.title)}</b>${lab?` <span class="pill p-ok">${esc(lab.lab.split(':')[0])}</span>`:''}<p class="meta" style="margin:2px 0 2px">${e.minutes} minutes · ${esc(e.theme)} · main record: ${esc(exDocName(exPrimary(e)))}</p><p class="meta" style="margin:0 0 6px">${exTags(e)}</p><p style="margin:0 0 10px">${esc(e.briefing)}</p><div class="qia"><button class="btn pri" type="button" data-exstart="${id}">${atts.some(a=>a.run.ex===id)?'Start another attempt':'Start'}</button>${lab?`<button class="btn" type="button" data-exroles="${id}">Role cards</button>`:''}<button class="btn" type="button" data-exguide="${id}">Instructor guide</button></div></div>`};
+   ${(()=>{const card=id=>{const e=EXERCISES[id],lab=EX_LABS[id];return `<div class="card" data-typed><b>${esc(e.title)}</b>${lab?` <span class="pill p-ok">${esc(lab.lab.split(':')[0])}</span>`:''}<p class="meta" style="margin:2px 0 2px">${e.minutes} minutes · ${esc(e.theme)} · main record: ${esc(exDocName(exPrimary(e)))}</p><p class="meta" style="margin:0 0 6px">${exTags(e)}</p><p style="margin:0 0 10px">${esc(e.briefing)}</p>${exCardBtns(id,lab,atts)}</div>`};
      const on=EX_FILTER.c||EX_FILTER.l||EX_FILTER.k,hit=id=>{const e=EXERCISES[id];return (!EX_FILTER.c||e.comp.includes(EX_FILTER.c))&&(!EX_FILTER.l||String(e.level)===EX_FILTER.l)&&(!EX_FILTER.k||!!EX_LABS[id])};
      if(on){const rows=EX_GROUPS.flatMap(([st,ids])=>ids.filter(hit).map(id=>[st,id]));return `<p id="exCount" role="status" style="margin:0 0 8px"><b>${rows.length}</b> exercise${rows.length===1?'':'s'} match.</p>`+EX_GROUPS.map(([st])=>{const mine=rows.filter(r=>r[0]===st);return mine.length?`<h3 style="font-size:15px;margin:12px 0 6px" data-typed>${esc(SETTINGS[st].l)}</h3><div class="grid g2" style="align-items:start">${mine.map(r=>card(r[1])).join('')}</div>`:''}).join('')}
      return EX_GROUPS.map(([st,ids])=>`<details class="card exgrp" style="margin-bottom:8px"${EX_RUN&&ids.includes(EX_RUN.ex)?' open':''}><summary data-typed><b style="font-size:16px">${esc(SETTINGS[st].l)}</b> <span class="meta" style="margin:0">${ids.length} exercises${(n=>n?` · ${n} tried`:'')(ids.filter(id=>atts.some(a=>a.run.ex===id)).length)}</span></summary>
@@ -154,7 +166,7 @@ function renderExercise(v){if(MODE!=='local'){v.innerHTML='<h1>Exercises</h1><p 
     <div class="card"><b style="font-size:16px">Attempts and debrief</b><p class="meta" style="margin:2px 0 8px">Attempts made in this browser, newest last. An instructor opens a learner's submission file here to debrief it; the file is read on its own and is not mixed into this practice copy.</p>
      ${atts.length?atts.map((a,i)=>`<div class="qi" data-typed><div class="qih"><b>Attempt ${a.run.attempt}${a.run.id?` · ${esc(a.run.id)}`:''}</b><span>${esc((EXERCISES[a.run.ex]||a.exercise||{}).title||'')} · ${esc(a.run.learner)} · ${new Date(a.run.startedAt).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}${a.run.abandoned?' · not finished':''}${a.feedback?' · feedback added':''}</span></div><div class="qia" style="margin-top:6px"><button class="btn sm" type="button" data-exopen="${i}">Open debrief</button><button class="btn sm" type="button" data-exdl="${i}">Save submission file</button></div></div>`).join(''):'<p class="meta">No attempts yet.</p>'}
      <div class="qia" style="margin-top:10px"><label class="btn" for="exFileIn">Open a submission file</label><input id="exFileIn" type="file" accept=".json,application/json" hidden>${exGet(EX_PREV_KEY)?'<button class="btn" type="button" id="exRestore">Bring back my earlier work</button>':''}</div></div></div>`;
-  v.querySelectorAll('[data-exstart]').forEach(b=>b.onclick=()=>exStart(b.dataset.exstart));
+  v.querySelectorAll('[data-exstart]').forEach(b=>b.onclick=()=>exStart(b.dataset.exstart));if(MODE==='api')exClassWire(v);
   v.querySelectorAll('[data-exguide]').forEach(b=>b.onclick=()=>{EX_VIEW={kind:'guide',id:b.dataset.exguide};render();window.scrollTo(0,0)});
   v.querySelectorAll('[data-exroles]').forEach(b=>b.onclick=()=>{EX_VIEW={kind:'roles',id:b.dataset.exroles};render();window.scrollTo(0,0)});
   [['#exFc','c'],['#exFl','l'],['#exFk','k']].forEach(([q,k])=>{const el=$(q);if(el)el.onchange=()=>{EX_FILTER[k]=el.value;render();const again=$(q);if(again)again.focus()}});
@@ -204,23 +216,23 @@ function exAids(sub){const notes=((sub.data.rec||{}).notes||[]).filter(r=>r.foll
   return [...(prim?[['Main record: '+exDocName(prim),pd.length?pd.map(x=>(DOC_STATE_LABEL[x.doc.record_state]||x.doc.record_state).toLowerCase()).join(', '):'not started']]:[]),['Decisions recorded',sub.run.decisions.length],['Conversations recorded',(sub.run.talks||[]).length],['First decision',first?`${Math.round((new Date(first.at)-new Date(sub.run.startedAt))/6e4)} min in`:'none'],['Overnight handoff acknowledged',ack?'yes':'no'],
    ['Entries written or changed',w.length],['Work orders written',w.filter(x=>x.m==='workorders').length],['Intake entries',w.filter(x=>x.m==='intakes').length],['New handoffs written',ho],
    ['Open follow-ups with no owner',notes.filter(r=>!r.followUpWho).length],['Open follow-ups with no due time',notes.filter(r=>!r.followUpBy).length]]}
-function renderDebrief(v){const sub=DEBRIEF.sub,run=sub.run,ex=sub.exercise,fb=sub.feedback||(sub.feedback={scores:{},comments:{},overall:'',by:''});
+function renderDebrief(v){const C=DEBRIEF.cls,LV=CLASS_COPY&&!C&&(SANDBOX||DEBRIEF.own||!CAN_ADMIN);const sub=DEBRIEF.sub,run=sub.run,ex=sub.exercise,fb=sub.feedback||(sub.feedback={scores:{},comments:{},overall:'',by:''});
   const rub=exRubric(ex),anch=(EX_LABS[ex.id]||{}).anchors,look=EX_PACK&&(EXERCISES[ex.id]||{}).look,total=rub.rows.reduce((a,[k])=>a+(+fb.scores[k]||0),0),marked=rub.rows.filter(([k])=>fb.scores[k]!=null).length;
   const tl=[...ex.events.filter(e=>run.released[e.id]).map(e=>({at:run.released[e.id],ev:e})),...run.decisions.map(d=>({at:d.at,dec:d})),...(run.talks||[]).map(t=>({at:t.at,talk:t}))].sort((a,b)=>String(a.at).localeCompare(String(b.at)));
   const written=exWritten(sub),missed=ex.events.filter(e=>!run.released[e.id]);
   v.innerHTML=`<div data-typed><button class="btn" type="button" id="dbBack">← Exercises</button>
   <h1 style="margin-top:10px">Debrief: ${esc(ex.title)}<span class="sopref">Attempt ${run.attempt} · ${esc(run.learner)}${run.id?` · ${esc(run.id)}`:''}</span></h1>
-  <p class="sub">Started ${new Date(run.startedAt).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}${run.endedAt?` · ended ${exTime(run.endedAt)} (${Math.round((new Date(run.endedAt)-new Date(run.startedAt))/6e4)} min)`:''}${run.abandoned?' · not finished':''} · events ${run.mode==='timed'?'on a timer':run.mode==='untimed'?'released by the learner, no time limit':'released by hand'}. This submission is shown on its own; nothing here changes your practice copy.</p>
+  <p class="sub">Started ${new Date(run.startedAt).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}${run.endedAt?` · ended ${exTime(run.endedAt)} (${Math.round((new Date(run.endedAt)-new Date(run.startedAt))/6e4)} min)`:''}${run.abandoned?' · not finished':''} · events ${run.mode==='timed'?'on a timer':run.mode==='led'?'released by the instructor for the whole class':run.mode==='untimed'?'released by the learner, no time limit':'released by hand'}. This submission is shown on its own; nothing here changes ${CLASS_COPY?'any class site':'your practice copy'}.</p>
   <div class="card" style="margin-bottom:14px"><b>At a glance</b><p class="meta" style="margin:2px 0 6px">Counts to help you find things. They are not a mark.</p><div class="qv">${exAids(sub).map(([l,n])=>`<div class="qvi"><span class="qvn" style="font-size:18px">${esc(String(n))}</span><span class="qvl">${esc(l)}</span></div>`).join('')}</div></div>
   <div class="grid g2" style="align-items:start">
-   <div class="card"><b style="font-size:16px">What happened, and what they decided</b>
+   <div class="card"><b style="font-size:16px">${LV?'What happened, and what you decided':'What happened, and what they decided'}</b>
     ${tl.map(x=>x.talk?`<div class="qi"><div class="qih"><span class="pill p-ok">${exTime(x.at)}</span><b>Conversation: ${esc(x.talk.who)}</b></div><div class="qit">Heard: ${esc(x.talk.heard)}${x.talk.verified?`<br>Verified: ${esc(x.talk.verified)}`:''}${x.talk.agreed?`<br>Agreed: ${esc(x.talk.agreed)}`:''}</div></div>`:x.ev?`<div class="qi"><div class="qih"><span class="pill">${exTime(x.at)}</span><b>${esc(x.ev.title)}</b></div><div class="qit">${esc(x.ev.text)}</div></div>`
       :`<div class="qi warn"><div class="qih"><span class="pill warn">${exTime(x.at)}</span><b>Decision: ${esc(x.dec.first)}</b></div><div class="qit">Why: ${esc(x.dec.why)}${x.dec.later?`<br>Left for later: ${esc(x.dec.later)}`:''}<br><span class="meta">Knew about: ${x.dec.known.map(id=>esc((ex.events.find(e=>e.id===id)||{}).title||id)).join('; ')||'nothing yet'}</span></div></div>`).join('')}
     ${missed.length?`<p class="meta" style="margin-top:8px">Not reached before the end: ${missed.map(e=>esc(e.title)).join('; ')}</p>`:''}</div>
-   <div class="card"><b style="font-size:16px">What they wrote</b>
+   <div class="card"><b style="font-size:16px">${LV?'What you wrote':'What they wrote'}</b>
     ${written.length?written.map(x=>x.doc?`<div class="qi"><div class="qih"><span class="pill">${exTime(x.at)}</span><b>Document ${esc(x.doc.template_id)} · ${esc(x.doc.record_state)}${x.doc.record_revision>1?` · revision ${x.doc.record_revision}`:''}</b></div>${Object.entries(x.doc.payload||{}).slice(0,12).map(([k,val])=>`<div class="dbf"><span>${esc(k.replace(/_/g,' '))}</span>${esc(Array.isArray(val)?val.join(', '):String(val))}</div>`).join('')}${(x.doc.amendments||[]).map(a=>`<div class="dbf"><span>amended</span>${esc(a.reason||'')}</div>`).join('')}</div>`
       :`<div class="qi"><div class="qih"><span class="pill">${exTime(x.at)}</span><b>${esc(M[x.m].nav||M[x.m].title)}${x.changed?' (changed)':''}</b><span>${esc(x.r.updatedBy||x.r.createdBy||'')}</span></div>${exRecHTML(x.m,x.r)}</div>`).join(''):'<p class="meta">Nothing was written during this attempt.</p>'}</div></div>
-  <div class="card" style="margin-top:14px"><b style="font-size:16px">Rubric and feedback</b><p class="meta" style="margin:2px 0 10px">Assess the reasoning and the record, not how many fields were filled. Two learners who chose a different order of work can both meet the standard if each gave a sound reason.</p>
+  <div class="card" style="margin-top:14px" id="dbRub"><b style="font-size:16px">Rubric and feedback</b><p class="meta" style="margin:2px 0 10px">Assess the reasoning and the record, not how many fields were filled. Two learners who chose a different order of work can both meet the standard if each gave a sound reason.</p>
    ${look?`<div class="infob" style="margin:0 0 12px"><b>What to look for in this exercise</b><br>${esc(look)}<br><span class="meta">Different defensible orders can earn the same score. Do not give extra credit for filling in more forms, and do not score an invented deadline, an unverified approval or an action outside the learner's role as a success.</span></div>`:''}
    ${rub.full?`<p class="meta" style="margin:0 0 10px">${rub.full.map((x,i)=>`<b>${i}</b> ${esc(x)}`).join(' · ')}</p>`:''}
    ${rub.rows.map(([k,l,d])=>`<div class="fld" style="margin-bottom:12px"><label for="rb_${k}"><b>${esc(l)}</b></label><span class="hint" style="display:block;margin-bottom:4px">${esc(d)}</span>
@@ -228,10 +240,13 @@ function renderDebrief(v){const sub=DEBRIEF.sub,run=sub.run,ex=sub.exercise,fb=s
    ${rub.full?`<p id="rbTotal" style="margin:0 0 12px"><b>Score: ${total} of ${rub.rows.length*3}</b>${marked<rub.rows.length?` <span class="meta" style="margin:0">(${marked} of ${rub.rows.length} criteria marked)</span>`:''}</p>`:''}
    <div class="fld"><label for="rbOverall">Feedback to the learner</label><textarea id="rbOverall" rows="4" placeholder="Name one decision worth repeating and one concrete improvement.">${esc(fb.overall||'')}</textarea></div>
    <div class="fld" style="max-width:320px"><label for="rbBy">Debriefed by</label><input id="rbBy" value="${esc(fb.by||'')}"></div>
-   <div class="qia" style="margin-top:10px"><button class="btn acc" type="button" id="dbSave">Save file with feedback</button><button class="btn" type="button" id="dbPrint">Print</button></div></div></div>`;
-  const keep=()=>{v.querySelectorAll('[data-rb]').forEach(s=>{if(s.value==='')delete fb.scores[s.dataset.rb];else fb.scores[s.dataset.rb]=+s.value});v.querySelectorAll('[data-rc]').forEach(i=>fb.comments[i.dataset.rc]=i.value);fb.overall=$('#rbOverall').value;fb.by=$('#rbBy').value;fb.at=new Date().toISOString();
+   <div class="qia" style="margin-top:10px" id="dbBtns"><button class="btn acc" type="button" id="dbSave">Save file with feedback</button><button class="btn" type="button" id="dbPrint">Print</button></div></div></div>`;
+  if(LV){$('#dbRub').innerHTML=exMarkShown(fb,rub);$('#dbBack').onclick=()=>{DEBRIEF=null;render()};return}
+  if(C){$('#rbBy').closest('.fld').remove();$('#dbBtns').innerHTML=`<button class="btn" type="button" id="dbMark">Save the mark</button><button class="btn acc" type="button" id="dbReturn">Save and return to the learner</button><button class="btn" type="button" id="dbPrint">Print</button><span class="meta" style="margin:0">${C.run.mark&&C.run.mark.returned?'Returned to the learner.':'The learner sees the mark only after you return it.'}</span>`}
+  const keep=()=>{v.querySelectorAll('[data-rb]').forEach(s=>{if(s.value==='')delete fb.scores[s.dataset.rb];else fb.scores[s.dataset.rb]=+s.value});v.querySelectorAll('[data-rc]').forEach(i=>fb.comments[i.dataset.rc]=i.value);fb.overall=$('#rbOverall').value;if($('#rbBy'))fb.by=$('#rbBy').value;fb.at=new Date().toISOString();
     const tt=$('#rbTotal');if(tt){const n=rub.rows.filter(([k])=>fb.scores[k]!=null).length;tt.innerHTML=`<b>Score: ${rub.rows.reduce((a,[k])=>a+(+fb.scores[k]||0),0)} of ${rub.rows.length*3}</b>${n<rub.rows.length?` <span class="meta" style="margin:0">(${n} of ${rub.rows.length} criteria marked)</span>`:''}`}
-    if(DEBRIEF.idx>=0){const all=exAttempts();if(all[DEBRIEF.idx]){all[DEBRIEF.idx].feedback=fb;exSet(EX_ATT_KEY,all)}}};
+    if(DEBRIEF.idx>=0){const all=exAttempts();if(all[DEBRIEF.idx]){all[DEBRIEF.idx].feedback=fb;exSet(exAttKey(),all)}}};
   v.querySelectorAll('[data-rb],[data-rc],#rbOverall,#rbBy').forEach(el=>el.onchange=keep);
   $('#dbBack').onclick=()=>{keep();DEBRIEF=null;render()};$('#dbPrint').onclick=()=>{keep();window.print()};
+  if(C){$('#dbMark').onclick=()=>{keep();exClassMark(false)};$('#dbReturn').onclick=()=>{keep();exClassMark(true)};return}
   $('#dbSave').onclick=()=>{keep();download(exFile(sub).replace('.json','-feedback.json'),JSON.stringify(sub,null,1));toast('Saved. Send this file back to the learner; they open it on the Exercises page.')}}

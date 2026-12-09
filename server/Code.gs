@@ -49,7 +49,7 @@ var FORMAL = { incidents: 'Incident Reports', wellness: 'Room Wellness Checks', 
   escalations: 'Resident Escalations' };
 var COLLECTION_RE = /^((log|arch)-[a-z]+|inv-[A-Za-z0-9_-]+|config|checks|sites\/[A-Za-z0-9_-]+\/(staff|participants|schedule))$/;
 var ID_RE = /^[A-Za-z0-9_\-.~:@+]{1,200}$/;
-var SERVER_API = 4; // raise by one whenever the app needs something new from this server (build.py builds it into the app)
+var SERVER_API = 5; // raise by one whenever the app needs something new from this server (build.py builds it into the app)
 var REQ_EMAIL = null; // set per request from the verified Google sign-in
 var REQ_DEVICE = null; // {id, label} the app sends with every request (see Devices below)
 
@@ -729,6 +729,7 @@ function changes(since) {
       readChanged_(sh, since).forEach(function (r) {
         var c = String(r[0]), id = String(r[1]);
         if (c === 'log-docs') return;   // documents are only ever sent by docList, after the access-class check
+        if (c === EX_C) return;         // exercise work is only ever sent by exList and exOpen, to its owner or the instructor
         var del = r[3] === true || String(r[3]).toUpperCase() === 'TRUE';
         var d = null;
         if (!del) { try { d = JSON.parse(r[4]); } catch (e) { return; } }
@@ -745,6 +746,7 @@ function put(c, id, json, flatJson) {
   var u = user_();
   check_(c, id);
   if (c === 'log-docs' && !DOC_OK_) throw new Error('DENIED: Documents are saved from the Documents page.');
+  if (c === EX_C) throw new Error('DENIED: Exercise work is saved from the Exercises page.');
   need_(u, 'Facilitator', 'You have view-only access.');
   if (c.indexOf('arch-') === 0) throw new Error('DENIED: Use the Archive page to archive entries.');
   if (String(json).length > 45000) throw new Error('DENIED: This entry is too long to save. Shorten the notes and try again.');
@@ -795,6 +797,7 @@ function remove(c, id) {
   // Facilitators can delete a Participant In/Out entry made by mistake; other entries need a manager.
   // Deleted rows stay in the sheet, struck through, with who deleted them.
   if (c === 'log-docs') throw new Error('DENIED: Documents are not deleted. Amend the document instead.');
+  if (c === EX_C) throw new Error('DENIED: Exercise work is not deleted. Close the assignment instead.');
   if (c === 'log-inout') need_(u, 'Facilitator', 'Only staff can delete In/Out entries.');
   else need_(u, 'Manager', 'Only managers can delete entries.');
   var allowed = allowedIds_(u);
@@ -1408,7 +1411,7 @@ function check_(c, id) {
 }
 function tabName_(c) {
   var m = String(c).replace(/^(log|arch)-/, '');
-  return c === 'log-docs' ? 'Documents' : /^(log|arch)-/.test(c) && TAB_NAMES[m] ? TAB_NAMES[m]
+  return c === 'log-docs' ? 'Documents' : c === EX_C ? EX_TAB : /^(log|arch)-/.test(c) && TAB_NAMES[m] ? TAB_NAMES[m]
     : c.indexOf('inv-') === 0 ? 'Inventory'
     : /\/staff$/.test(c) ? 'Staff'
     : /\/participants$/.test(c) ? 'Participants'
@@ -1473,8 +1476,202 @@ function child_(parent, name) {
   return parent.createFolder(name);
 }
 
+/* ---------------- Class exercises ----------------
+   An instructor assigns an exercise to a site (a class). Each learner works through it in a practice site that
+   lives only in their own browser, so nothing a learner writes in an exercise is ever mixed into the class's
+   site records. What reaches this server is: the assignment, a small progress line per attempt, the handed-in
+   submission, and the instructor's mark. All of it is kept on the site's "Exercise Work" tab.
+   Who sees what: an instructor (Manager and above) of the site sees every attempt there. A learner sees the
+   site's assignments and only their own attempts, and sees a mark only after the instructor returns it.
+   Exercise work never travels through changes(), put() or remove(). */
+var EX_C = 'log-exwork', EX_TAB = 'Exercise Work', EX_PART = 45000, EX_MAX_BODY = 900000;
+var EX_PACES = ['timed', 'untimed', 'led'];
+var EX_RUN_RE = /^SOTS-[A-Z0-9]{6,12}$/, EX_AS_RE = /^as_[A-Za-z0-9]{6,24}$/;
+function exSite_(u, site) {
+  site = String(site || '');
+  var cfg = readConfig_(), s = cfg && cfg.sites && cfg.sites[site];
+  if (!s || !siteOk_(allowedIds_(u), site)) throw new Error('DENIED: Your account is not set up for that site.');
+  return site;
+}
+function exInst_(u) { return atLeast_(u, 'Manager'); }
+function exSheet_(site, create) {
+  var b = siteBook_(site, create);
+  return !b ? null : create ? tabByName_(b, EX_TAB) : b.getSheetByName(EX_TAB);
+}
+function exRows_(site) {
+  var sh = exSheet_(site, false), out = [];
+  if (!sh) return out;
+  readChanged_(sh, 0).forEach(function (r) {
+    if (String(r[0]) !== EX_C || r[3] === true || String(r[3]).toUpperCase() === 'TRUE') return;
+    try { var d = JSON.parse(r[4]); if (d && d.site === site) out.push(d); } catch (e) {}
+  });
+  return out;
+}
+function exGet_(site, id) {
+  var sh = exSheet_(site, false), row = sh ? findRow_(sh, EX_C, id) : 0;
+  if (!row) return null;
+  try { var d = JSON.parse(sh.getRange(row, 5).getValue()); return d && d.site === site ? d : null; } catch (e) { return null; }
+}
+function exFlat_(d) {
+  if (d.kind === 'assign') return { Kind: 'Assignment', Exercise: d.title, Pace: d.pace, Due: d.due, Open: d.open ? 'Yes' : 'No' };
+  var total = '';
+  if (d.mark) { total = 0; Object.keys(d.mark.scores || {}).forEach(function (k) { total += Number(d.mark.scores[k]) || 0; }); }
+  return { Kind: 'Attempt', Exercise: d.ex, Learner: d.learner, Email: d.by, Started: d.startedAt, 'Handed in': d.sub ? d.sub.at : '',
+    Score: total, Returned: d.mark && d.mark.returned ? 'Yes' : '' };
+}
+/* Call inside withLock_. parts = the submission text cut into pieces (a cell holds at most 50,000 characters);
+   leave it out to keep the pieces already saved. This does not move the sync clock: exercise work is not synced. */
+function exWrite_(site, id, data, parts) {
+  var sh = exSheet_(site, true), flat = exFlat_(data);
+  var cols = Object.keys(flat).concat((parts || []).map(function (p, i) { return 'Body ' + (i + 1); }));
+  var headers = ensureHeaders_(sh, cols), row = findRow_(sh, EX_C, id);
+  var old = row ? sh.getRange(row, 1, 1, headers.length).getValues()[0] : null;
+  var vals = headers.map(function (h, i) { return old ? old[i] : ''; });
+  vals[0] = EX_C; vals[1] = id; vals[2] = Date.now(); vals[3] = false; vals[4] = JSON.stringify(data); vals[5] = REQ_EMAIL || '';
+  Object.keys(flat).forEach(function (k) { vals[headers.indexOf(k)] = safe_(flat[k] === undefined || flat[k] === null ? '' : flat[k]); });
+  if (parts) {
+    headers.forEach(function (h, i) { if (/^Body \d+$/.test(h)) vals[i] = ''; });
+    parts.forEach(function (p, i) { vals[headers.indexOf('Body ' + (i + 1))] = '|' + p; });   // the bar keeps Sheets from reading a piece as a formula or a number
+  }
+  if (row) sh.getRange(row, 1, 1, vals.length).setValues([vals]);
+  else sh.getRange(sh.getLastRow() + 1, 1, 1, vals.length).setValues([vals]);
+}
+function exBody_(site, id) {
+  var sh = exSheet_(site, false), row = sh ? findRow_(sh, EX_C, id) : 0;
+  if (!row) return '';
+  var o = rowByHeader_(sh, row), out = '';
+  for (var i = 1; o['Body ' + i] !== undefined && String(o['Body ' + i]) !== ''; i++) out += String(o['Body ' + i]).replace(/^\|/, '');
+  return out;
+}
+function exStr_(v, n) { return String(v === undefined || v === null ? '' : v).slice(0, n); }
+function exInt_(v, max) { v = Math.floor(Number(v)); return v > 0 ? Math.min(v, max) : 0; }
+function exIso_(v) { var d = new Date(String(v || '')); return isNaN(d.getTime()) ? '' : d.toISOString(); }
+/* A learner never sees a mark the instructor has not returned. */
+function exView_(d, inst) {
+  if (inst || !d.mark || d.mark.returned) return d;
+  var c = JSON.parse(JSON.stringify(d)); delete c.mark; return c;
+}
+/** Assignments and attempts on the sites this account may use (or on one site). */
+function exList(site) {
+  var u = user_();
+  need_(u, 'Facilitator', 'You have view-only access.');
+  var allowed = allowedIds_(u), cfg = readConfig_(), inst = exInst_(u), out = {};
+  site = String(site || '');
+  Object.keys((cfg && cfg.sites) || {}).forEach(function (k) {
+    if ((site && k !== site) || !siteOk_(allowed, k)) return;
+    var as = [], runs = [];
+    exRows_(k).forEach(function (d) {
+      if (d.kind === 'assign') as.push(d);
+      else if (d.kind === 'run' && (inst || d.by === u.email)) runs.push(exView_(d, inst));
+    });
+    if (!inst) as = as.filter(function (a) { return a.open || runs.some(function (r) { return r.assign === a.id; }); });
+    if (inst || as.length || runs.length) out[k] = { name: (cfg.sites[k] && cfg.sites[k].name) || k, inst: inst, assigns: as, runs: runs };
+  });
+  return { email: u.email, sites: out };
+}
+/** An instructor assigns an exercise to a site, changes it, releases the next event, or closes it. */
+function exAssign(site, id, json) {
+  var u = user_(); site = exSite_(u, site);
+  if (!exInst_(u)) throw new Error('DENIED: Only an instructor can assign an exercise.');
+  id = String(id || '');
+  if (!EX_AS_RE.test(id)) throw new Error('DENIED: Invalid assignment id.');
+  var d; try { d = JSON.parse(json); } catch (e) { throw new Error('DENIED: The assignment could not be read.'); }
+  var ex = exStr_(d.ex, 80);
+  if (!/^[a-z0-9-]{2,80}$/.test(ex)) throw new Error('DENIED: Choose an exercise.');
+  return withLock_(function () {
+    var old = exGet_(site, id), now = new Date().toISOString();
+    if (old && old.kind !== 'assign') throw new Error('DENIED: Invalid assignment id.');
+    var a = { kind: 'assign', site: site, id: id, ex: old ? old.ex : ex, title: exStr_(d.title, 160), pace: EX_PACES.indexOf(d.pace) >= 0 ? d.pace : 'timed',
+      due: exStr_(d.due, 40), note: exStr_(d.note, 600), open: !!d.open, released: exInt_(d.released, 30),
+      by: old ? old.by : u.email, at: old ? old.at : now, updatedAt: now };
+    exWrite_(site, id, a);
+    return a;
+  });
+}
+function exOwnRun_(u, site, assign, id) {
+  need_(u, 'Facilitator', 'You have view-only access.');
+  assign = String(assign || ''); id = String(id || '');
+  if (!EX_RUN_RE.test(id)) throw new Error('DENIED: Invalid attempt id.');
+  var a = EX_AS_RE.test(assign) ? exGet_(site, assign) : null;
+  if (!a || a.kind !== 'assign') throw new Error('DENIED: That assignment was not found.');
+  var old = exGet_(site, id);
+  if (old && (old.kind !== 'run' || old.by !== u.email || old.assign !== a.id)) throw new Error('DENIED: That attempt belongs to someone else.');
+  if (!old && !a.open) throw new Error('DENIED: This assignment is closed.');
+  return { a: a, old: old };
+}
+function exProgress_(run, p) {
+  run.learner = exStr_(p.learner, 120); run.attempt = exInt_(p.attempt, 99) || 1; run.mode = exStr_(p.mode, 12);
+  run.rel = exInt_(p.rel, 30); run.dec = exInt_(p.dec, 999); run.talk = exInt_(p.talk, 999); run.wrote = exInt_(p.wrote, 999);
+  return run;
+}
+/** A learner's device reports progress on an attempt and learns how many events the instructor has released. */
+function exPulse(site, assign, id, json) {
+  var u = user_(); site = exSite_(u, site);
+  var x = exOwnRun_(u, site, assign, id), p;
+  try { p = JSON.parse(json) || {}; } catch (e) { p = {}; }
+  var state = { released: x.a.released || 0, open: !!x.a.open, pace: x.a.pace };
+  if (x.old && x.old.sub) return state;                       // handed in: the progress line is final
+  var now = new Date().toISOString();
+  var run = x.old ? JSON.parse(JSON.stringify(x.old)) : { kind: 'run', site: site, id: String(id), assign: x.a.id, ex: x.a.ex, by: u.email, startedAt: exIso_(p.startedAt) || now };
+  var before = JSON.stringify(run);
+  exProgress_(run, p);
+  if (JSON.stringify(run) === before) return state;
+  run.at = now;
+  withLock_(function () { exWrite_(site, run.id, run); });
+  return state;
+}
+/** A learner hands in an attempt. The submission is kept whole and is not changed after the mark is returned. */
+function exSubmit(site, assign, id, json, body) {
+  var u = user_(); site = exSite_(u, site);
+  body = String(body || '');
+  if (body.length > EX_MAX_BODY) throw new Error('DENIED: This submission is too large to hand in. Save the file and give it to your instructor.');
+  var sub, p;
+  try { sub = JSON.parse(body); p = JSON.parse(json) || {}; } catch (e) { throw new Error('DENIED: The submission could not be read.'); }
+  if (!sub || sub.type !== 'sots-submission' || !sub.run || sub.run.id !== String(id)) throw new Error('DENIED: The submission could not be read.');
+  return withLock_(function () {
+    var x = exOwnRun_(u, site, assign, id), now = new Date().toISOString();
+    if (x.old && x.old.mark && x.old.mark.returned) throw new Error('DENIED: This attempt has already been marked and returned.');
+    var run = x.old || { kind: 'run', site: site, id: String(id), assign: x.a.id, ex: x.a.ex, by: u.email, startedAt: exIso_(p.startedAt) || now };
+    exProgress_(run, p);
+    var parts = [];
+    for (var i = 0; i < body.length; i += EX_PART) parts.push(body.slice(i, i + EX_PART));
+    run.endedAt = exIso_(p.endedAt) || now; run.at = now; run.sub = { at: now, size: body.length, parts: parts.length };
+    exWrite_(site, run.id, run, parts);
+    return { at: now };
+  });
+}
+/** Opens a handed-in attempt: its owner, or an instructor of the site. */
+function exOpen(site, id) {
+  var u = user_(); site = exSite_(u, site);
+  need_(u, 'Facilitator', 'You have view-only access.');
+  var d = EX_RUN_RE.test(String(id || '')) ? exGet_(site, String(id)) : null, inst = exInst_(u);
+  if (!d || d.kind !== 'run' || (!inst && d.by !== u.email)) throw new Error('DENIED: That attempt was not found.');
+  if (!d.sub) throw new Error('DENIED: That attempt has not been handed in yet.');
+  return { run: exView_(d, inst), body: exBody_(site, d.id) };
+}
+/** An instructor saves a mark, and chooses when the learner may see it. */
+function exMark(site, id, json) {
+  var u = user_(); site = exSite_(u, site);
+  if (!exInst_(u)) throw new Error('DENIED: Only an instructor can mark an attempt.');
+  var m; try { m = JSON.parse(json) || {}; } catch (e) { throw new Error('DENIED: The mark could not be read.'); }
+  return withLock_(function () {
+    var d = EX_RUN_RE.test(String(id || '')) ? exGet_(site, String(id)) : null;
+    if (!d || d.kind !== 'run' || !d.sub) throw new Error('DENIED: That attempt has not been handed in yet.');
+    var scores = {}, comments = {};
+    Object.keys(m.scores || {}).slice(0, 12).forEach(function (k) {
+      var n = Number(m.scores[k]);
+      if (/^[a-z]{1,20}$/.test(k) && n === Math.floor(n) && n >= 0 && n <= 3) scores[k] = n;
+    });
+    Object.keys(m.comments || {}).slice(0, 12).forEach(function (k) { if (/^[a-z]{1,20}$/.test(k) && m.comments[k]) comments[k] = exStr_(m.comments[k], 600); });
+    d.mark = { scores: scores, comments: comments, overall: exStr_(m.overall, 4000), returned: !!m.returned, by: u.email, at: new Date().toISOString() };
+    exWrite_(site, d.id, d);
+    return d;
+  });
+}
+
 /* Functions the app may call (doPost). */
 var API_ = { whoami: whoami, changes: changes, put: put, remove: remove, archiveMove: archiveMove, archiveRestore: archiveRestore, archiveQuery: archiveQuery,
   devices: devices, registerDevice: registerDevice, revokeDevice: revokeDevice, emailSchedule: emailSchedule, importRecords: importRecords,
   people: people, setPerson: setPerson, removePerson: removePerson,
-  docList: docList, docSave: docSave, docVerify: docVerify };
+  docList: docList, docSave: docSave, docVerify: docVerify,
+  exList: exList, exAssign: exAssign, exPulse: exPulse, exSubmit: exSubmit, exOpen: exOpen, exMark: exMark };

@@ -215,7 +215,7 @@ write_app(app, here / 'config' / 'config.js')            # the simulator: blank 
 if (here / 'config' / 'live.js').exists():
     if index.count(ex_pack) != 1:
         sys.exit('The exercise pack was not found exactly once in the built page')
-    write_app(app / 'live', here / 'config' / 'live.js', index.replace(ex_pack, 'null'))  # the connected copy: signs in and saves to its server
+    write_app(app / 'live', here / 'config' / 'live.js', index)  # the connected copy: signs in and saves to its server
 (DIST / 'SOTS-Offline.html').write_text(offline, encoding='utf-8')
 (DIST / 'SOTS-Shared.html').write_text(body + '\n', encoding='utf-8')
 print('Built dist/app (version', version + ', server API', server_api + '), dist/SOTS-Offline.html, dist/SOTS-Shared.html')

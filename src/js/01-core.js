@@ -4,6 +4,11 @@ const LOGO='{{LOGO_DATA_URI}}';
 /* The server version this app needs (SERVER_API in server/Code.gs, filled in by build.py). When the pasted server is older,
    managers see a banner telling them to paste the latest server/Code.gs and deploy a new version. */
 const SERVER_API_NEEDED={{SERVER_API}};let SERVER_API_SEEN=null;
+/* The class copy (signs in, saves to its server) and its exercise sandbox. While a learner has an exercise open in the
+   class copy, the app runs as a practice site held in this browser, with its own storage keys, so nothing written in
+   an exercise can reach the class's site records. See src/js/19c-class-exercise.js. */
+const CLASS_COPY=!!(window.APP_CONFIG&&window.APP_CONFIG.apiUrl);
+const SANDBOX=(()=>{if(!CLASS_COPY)return false;try{return !!JSON.parse(localStorage.getItem('sots-class-exercise-run-v1')||'null')}catch(e){return false}})();
 /* =========================================================
    Site Operations Training Simulator — shared site documentation
    Records live in this artifact's shared database (db capability).

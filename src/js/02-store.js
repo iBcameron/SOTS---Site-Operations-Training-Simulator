@@ -130,7 +130,7 @@ let CFG=null,CFG_READY=false;const CACHE={};MODS.forEach(m=>CACHE[m]=[]);
 const STAFF={},PPL={},SCHED={};const SUBREADY=new Set();
 const INV={};let CHECKS={},AUDIT=null;let invReady={};
 const confirmed=new Set();let syncTimedOut=false;
-const LOCAL_KEY='sots-shared-fallback-v1',PREF_KEY='sots-pref-v1';
+const LOCAL_KEY=SANDBOX?'sots-class-sandbox-v1':'sots-shared-fallback-v1',PREF_KEY=SANDBOX?'sots-class-sandbox-pref-v1':'sots-pref-v1';
 let PREF={meBy:{},site:''};try{PREF=Object.assign(PREF,JSON.parse(localStorage.getItem(PREF_KEY)||'{}'))}catch(e){}
 function savePref(){try{localStorage.setItem(PREF_KEY,JSON.stringify(PREF))}catch(e){}}
 let LOCAL=null;

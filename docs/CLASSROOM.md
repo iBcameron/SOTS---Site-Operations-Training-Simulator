@@ -30,6 +30,54 @@ An instructor needs at least one site to start with. After that, every site they
 
 Students sign in at the `/live/` address with the Google account for that email. They land on **My Sites** and see only the sites they were added to.
 
+## Exercises for a class
+
+The class copy has the same 55 exercises as the practice copy. Here an instructor assigns them, follows the class while it works, and marks what is handed in.
+
+**How it stays separate.** When a student starts an exercise, the app reloads as a practice site kept in that student's browser. A banner says so. Nothing written in an exercise is added to the class site's records. What the server keeps is the assignment, one progress line per attempt, the handed-in submission and your mark, on the site's **Exercise Work** tab.
+
+### Assign (instructor)
+
+1. Open **Exercises**. Find the exercise and select **Assign to a class**.
+2. Choose the site (the class), how events arrive, and optionally a due date and a note.
+
+| How events arrive | What it means |
+|---|---|
+| On a timer | Each student's events arrive at set minutes after they start. |
+| No time limit | Each student presses **Next event** when ready. |
+| I release each event for the whole class | You press **Release** in the class view. Every student gets the event within about 20 seconds. |
+
+Students on that site see it under **Assigned to you** on their Exercises page.
+
+### Follow the class (instructor)
+
+Select **Open the class view** on the assignment. It lists each student who has started, how far they are (events, decisions, conversations, entries), and whether they have handed in. It refreshes by itself every 15 seconds. **Close the assignment** stops new attempts; anyone already working can still hand in.
+
+### Mark and return (instructor)
+
+1. In the class view, select **Mark** beside a handed-in attempt. You see the timeline, what the student wrote, what to look for, and the rubric.
+2. **Save the mark** keeps it private. **Save and return to the learner** lets the student see the score, your comments and your feedback.
+3. **Download marks (CSV)** gives one row per attempt for your gradebook.
+
+A student can replace a hand-in until you return the mark. After that the attempt is locked.
+
+### What students see
+
+- Their own assignments and attempts only. Never another student's work.
+- A mark only after you return it.
+- No instructor guide, no "what to look for" notes and no scoring examples. (These are hidden in the class copy's screens. They are not secret: the same notes are in the public practice copy.)
+- **Practise** on any exercise makes an attempt that stays on their device and is not sent to you.
+
+If a hand-in fails because there is no connection or the sign-in expired, the student's work stays on their device with a **Send again** button, and they can save the submission file as a fallback.
+
+### Before first use
+
+The server needs its latest version: paste `server/Code.gs` into Apps Script and deploy a new version (see SETUP.md). Until then the Exercises page says class exercises are not switched on.
+
+### Trying it on your own computer
+
+`node tests/app/classmock.js` runs the real server code against an in-memory stand-in for Google, with fake accounts. See the comment at the top of that file.
+
 ## Taking students off a site
 
 Under **Students & Access**, select **Remove** beside the student. They lose access to your sites only. If another instructor also added them, they keep that instructor's sites. Entries they made stay in the record.
