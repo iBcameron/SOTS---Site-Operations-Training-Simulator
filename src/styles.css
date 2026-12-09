@@ -1,29 +1,30 @@
-/* Shift Desk: warm paper, white panels, a deep teal rail. Teal is the ordinary action, amber asks for attention,
-   red is kept for urgent items and errors, and every colour is paired with words. */
+/* Shift Desk. The palette is a deep blue-teal for the rail and ordinary actions, an olive green for done and
+   positive states, a warm yellow for the current place and for attention, and a light aqua for soft fills.
+   Red is kept for urgent items and errors, and every colour is paired with words. */
 :root{
-  --bg:#f7f5ef; --panel:#ffffff; --panel2:#edf3ef; --top:#edf3ef; --head:#192d2b; --ink:#192d2b; --ink2:#526661; --ink3:#526661; --line:#d6e0d9; --line2:#e6ece8;
-  --brand:#176252; --brand2:#124e41; --brandSoft:#e6f1ec; --onBrand:#ffffff; --accent:#176252; --accentSoft:#e6f1ec; --sun:#f8c84a; --onSun:#2b3a24;
-  --ok:#176252; --okSoft:#e6f1ec; --warn:#754214; --warnSoft:#fff0d7; --bad:#8f3128; --badSoft:#fcebe6;
+  --bg:#f5f8f8; --panel:#ffffff; --panel2:#e8f3f5; --top:#e8f3f5; --head:#0d3445; --ink:#14303b; --ink2:#4d6470; --ink3:#4d6470; --line:#d3e0e4; --line2:#e4edef;
+  --brand:#006a90; --brand2:#00566f; --brandSoft:#dff0f3; --onBrand:#ffffff; --accent:#006a90; --accentSoft:#dff0f3; --sun:#ffc400; --onSun:#2b2600;
+  --ok:#566400; --okSoft:#eef2d6; --warn:#754214; --warnSoft:#fff3cc; --bad:#8f3128; --badSoft:#fcebe6;
   --info:#355f9c; --infoSoft:#e5edf8; --purple:#5046c8; --purpleSoft:#ecebfb; --pink:#b03a6e; --pinkSoft:#fbe6ef;
-  --infoInk:#22406b; --warnInk:#754214; --focus:#2477ad;
-  --nav:#123c39; --navInk:#f5fbf7; --navMuted:#c5dcd4; --navHover:#26534e; --navLine:#49726a; --scrim:rgba(16,45,42,.55);
-  --r:14px; --sh:0 1px 2px rgba(18,60,57,.05);
+  --infoInk:#22406b; --warnInk:#754214; --focus:#0b4f8a;
+  --nav:#00506b; --navInk:#f3fafc; --navMuted:#c4e3ea; --navHover:#0a6583; --navLine:#3d8aa3; --scrim:rgba(8,40,54,.55);
+  --r:14px; --sh:0 1px 2px rgba(0,80,107,.06);
   --font:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0f1a19; --panel:#172523; --panel2:#1b2e2b; --top:#142220; --head:#e8f1ec; --ink:#e8f1ec; --ink2:#b7c9c2; --ink3:#9bb0a8; --line:#2f4541; --line2:#243733;
-  --brand:#7fd1b5; --brand2:#9be0c8; --brandSoft:#1d3a33; --onBrand:#0c2420; --accent:#7fd1b5; --accentSoft:#1d3a33; --sun:#f8c84a; --onSun:#2b3a24;
-  --ok:#7fd1b5; --okSoft:#1d3a33; --warn:#e8b86d; --warnSoft:#3a2a12; --bad:#f2998e; --badSoft:#41211d;
+  --bg:#0c1a20; --panel:#13252d; --panel2:#183039; --top:#10222a; --head:#e6f0f3; --ink:#e6f0f3; --ink2:#b3c7ce; --ink3:#97adb5; --line:#2a434d; --line2:#20363f;
+  --brand:#6cc4e0; --brand2:#8dd5ec; --brandSoft:#153642; --onBrand:#06222c; --accent:#6cc4e0; --accentSoft:#153642; --sun:#ffc400; --onSun:#2b2600;
+  --ok:#c3d35a; --okSoft:#2b3210; --warn:#f2c75c; --warnSoft:#3a2e0f; --bad:#f2998e; --badSoft:#41211d;
   --info:#8fb2ea; --infoSoft:#1e2a3d; --purple:#aaa4f2; --purpleSoft:#25233f; --pink:#ec8fb6; --pinkSoft:#3b1f2c;
-  --infoInk:#bcd0f2; --warnInk:#f3d4a2; --focus:#8fc4ea;
-  --nav:#0c2523; --navInk:#f5fbf7; --navMuted:#b5cdc5; --navHover:#1b3f3a; --navLine:#2c544e; --scrim:rgba(0,0,0,.6); color-scheme:dark}}
+  --infoInk:#bcd0f2; --warnInk:#f6dc9a; --focus:#ffd24a;
+  --nav:#082a37; --navInk:#f3fafc; --navMuted:#b4d3dc; --navHover:#113e4f; --navLine:#25596c; --scrim:rgba(0,0,0,.6); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0f1a19; --panel:#172523; --panel2:#1b2e2b; --top:#142220; --head:#e8f1ec; --ink:#e8f1ec; --ink2:#b7c9c2; --ink3:#9bb0a8; --line:#2f4541; --line2:#243733;
-  --brand:#7fd1b5; --brand2:#9be0c8; --brandSoft:#1d3a33; --onBrand:#0c2420; --accent:#7fd1b5; --accentSoft:#1d3a33; --sun:#f8c84a; --onSun:#2b3a24;
-  --ok:#7fd1b5; --okSoft:#1d3a33; --warn:#e8b86d; --warnSoft:#3a2a12; --bad:#f2998e; --badSoft:#41211d;
+  --bg:#0c1a20; --panel:#13252d; --panel2:#183039; --top:#10222a; --head:#e6f0f3; --ink:#e6f0f3; --ink2:#b3c7ce; --ink3:#97adb5; --line:#2a434d; --line2:#20363f;
+  --brand:#6cc4e0; --brand2:#8dd5ec; --brandSoft:#153642; --onBrand:#06222c; --accent:#6cc4e0; --accentSoft:#153642; --sun:#ffc400; --onSun:#2b2600;
+  --ok:#c3d35a; --okSoft:#2b3210; --warn:#f2c75c; --warnSoft:#3a2e0f; --bad:#f2998e; --badSoft:#41211d;
   --info:#8fb2ea; --infoSoft:#1e2a3d; --purple:#aaa4f2; --purpleSoft:#25233f; --pink:#ec8fb6; --pinkSoft:#3b1f2c;
-  --infoInk:#bcd0f2; --warnInk:#f3d4a2; --focus:#8fc4ea;
-  --nav:#0c2523; --navInk:#f5fbf7; --navMuted:#b5cdc5; --navHover:#1b3f3a; --navLine:#2c544e; --scrim:rgba(0,0,0,.6); color-scheme:dark}
+  --infoInk:#bcd0f2; --warnInk:#f6dc9a; --focus:#ffd24a;
+  --nav:#082a37; --navInk:#f3fafc; --navMuted:#b4d3dc; --navHover:#113e4f; --navLine:#25596c; --scrim:rgba(0,0,0,.6); color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 .pair{display:flex;gap:6px}.pair select{min-width:120px}
@@ -40,7 +41,8 @@ nav.side{background:var(--nav);color:var(--navInk);padding:14px 10px;position:st
 .signlogo{display:block;width:min(300px,80%);height:auto;margin:0 auto 6px;border-radius:12px}
 .ngrp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--navMuted);margin:14px 10px 4px}
 .nitem{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:none;border:0;color:var(--navInk);padding:7px 10px;border-radius:7px;cursor:pointer;font-size:14px}
-.nitem{border:1px solid transparent;min-height:36px}.nitem:hover{background:var(--navHover)}.nitem.on{background:var(--navHover);border-color:var(--navLine);font-weight:700;box-shadow:inset 3px 0 0 var(--navInk)}
+.nitem{border:1px solid transparent;min-height:36px}.nitem:hover{background:var(--navHover)}.nitem.on{background:var(--navHover);border-color:var(--navLine);font-weight:700;box-shadow:inset 4px 0 0 var(--sun)}
+nav.side :focus-visible{outline-color:var(--sun)}
 .nitem .cnt{background:#b23a32;color:#fff;border-radius:10px;font-size:11px;padding:0 6px;min-width:18px;text-align:center}
 main{min-width:0}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--top);border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-end;padding-block:10px;padding-left:max(22px,env(safe-area-inset-left,0px));padding-right:max(22px,env(safe-area-inset-right,0px));flex-wrap:wrap}
@@ -227,7 +229,7 @@ header.top{align-items:center;gap:10px 14px}
 .modepill{display:inline-block;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--panel);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
 .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 18px}
 .hero p{margin:4px 0 0;color:var(--ink2);max-width:70ch}
-.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.14em;font-weight:800;color:var(--accent);margin-bottom:6px}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.14em;font-weight:800;color:var(--ok);margin-bottom:6px}
 .desk{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;align-items:start}
 .stack{display:grid;gap:16px;min-width:0}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);min-width:0;overflow:hidden}
