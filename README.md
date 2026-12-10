@@ -1,6 +1,6 @@
-# Human-Services Applied Training Simulator (HATS) on Applied Learning for Person-Centered Support (ALPS)
+# Human-Services Applied-Training Simulator (HATS) for Person-Centered Care
 
-**HATS** is the short name used in class; the full names are used wherever something is official. The names are working names and are not registered trademarks. It was previously called SOTS (Site Operations Training Simulator); the repository name and web address are unchanged, and backups, attempts and files saved under the old name still open.
+**HATS** is the short name used in class; the full name is used wherever something is official. The names are working names and are not registered trademarks. It was previously called SOTS (Site Operations Training Simulator); the repository name and web address are unchanged, and backups, attempts and files saved under the old name still open.
 
 **In one sentence:** HATS is a practice shift-documentation system for supportive and transitional housing, where students document a simulated shift the way front-line staff do.
 
@@ -54,7 +54,7 @@ No participant or staff data is stored in this repository.
 
 © 2026 Cameron Human Services Technologies. All rights reserved.
 
-Human-Services Applied Training Simulator (HATS) on Applied Learning for Person-Centered Support (ALPS), previously SOTS (Site Operations Training Simulator), is proprietary software. Anyone may use the published copy for personal learning and evaluation. Copying, modifying, hosting or using it in a course, program or workplace needs a written licence from the owner. See [LICENSE](LICENSE).
+Human-Services Applied-Training Simulator (HATS) for Person-Centered Care, previously SOTS (Site Operations Training Simulator), is proprietary software. Anyone may use the published copy for personal learning and evaluation. Copying, modifying, hosting or using it in a course, program or workplace needs a written licence from the owner. See [LICENSE](LICENSE).
 
 ### Third-party material
 

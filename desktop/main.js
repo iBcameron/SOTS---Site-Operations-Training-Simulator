@@ -1,5 +1,5 @@
 'use strict';
-/* Human-Services Applied Training Simulator for Windows.
+/* Human-Services Applied-Training Simulator for Windows.
 
    The program is a window onto the class copy of the app (the address in package.json), which signs in and syncs to
    the class's Google Sheets through the HATS server exactly as it does in a browser. What the program adds:
@@ -30,7 +30,7 @@ const fs = require('fs'), path = require('path');
 const pkg = require('./package.json');
 const signin = require('./signin.js');
 
-const NAME = 'Human-Services Applied Training Simulator';
+const NAME = 'Human-Services Applied-Training Simulator';
 /* While developing, HATS_DEV_URL points the window at a local test copy. An installed program always uses its own address. */
 const APP_URL = (!app.isPackaged && process.env.HATS_DEV_URL) || pkg.hats.appUrl;
 const OFFLINE = path.join(__dirname, 'offline.html');

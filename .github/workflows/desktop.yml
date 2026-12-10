@@ -49,9 +49,9 @@ jobs:
         run: |
           version=$(node -p "require('./desktop/package.json').version")
           tag="program-v$version"
-          notes="Installer for the Human-Services Applied Training Simulator on Windows 10 and 11. Download HATS-Setup.exe and open it. Windows may show a notice that it does not recognize the program: choose More info, then Run anyway. Sign in with the Google account your instructor added."
+          notes="Installer for the Human-Services Applied-Training Simulator on Windows 10 and 11. Download HATS-Setup.exe and open it. Windows may show a notice that it does not recognize the program: choose More info, then Run anyway. Sign in with the Google account your instructor added."
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" desktop/dist/HATS-Setup.exe --clobber
           else
-            gh release create "$tag" desktop/dist/HATS-Setup.exe --target "$GITHUB_SHA" --title "Human-Services Applied Training Simulator for Windows $version" --notes "$notes" --latest
+            gh release create "$tag" desktop/dist/HATS-Setup.exe --target "$GITHUB_SHA" --title "Human-Services Applied-Training Simulator for Windows $version" --notes "$notes" --latest
           fi

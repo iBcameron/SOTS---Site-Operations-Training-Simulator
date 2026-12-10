@@ -1,5 +1,5 @@
 /**
- * Human-Services Applied Training Simulator (HATS) on Applied Learning for Person-Centered Support (ALPS)
+ * Human-Services Applied-Training Simulator (HATS) for Person-Centered Care
  * Server (Google Apps Script). Short name: HATS. Previously SOTS (Site Operations Training Simulator).
  * Drive files made under the old name are renamed once (renameToHats_). Attempt IDs and submission files
  * made under the old name (SOTS-..., sots-submission) are still accepted.
@@ -61,7 +61,7 @@ var REQ_SESSION = ''; // set when the request came from the Windows program on i
 function doGet() {
   var link = APP_URL ? '<p><a href="' + APP_URL + '" target="_top">Open HATS</a></p>' : '';
   return HtmlService.createHtmlOutput('<div style="font-family:system-ui,sans-serif;padding:24px"><h2>HATS</h2>' +
-    '<p>Human-Services Applied Training Simulator (HATS) on Applied Learning for Person-Centered Support (ALPS)</p><p>This is the HATS server. Staff use the installed app.</p>' + link + '</div>').setTitle('HATS');
+    '<p>Human-Services Applied-Training Simulator (HATS) for Person-Centered Care</p><p>This is the HATS server. Staff use the installed app.</p>' + link + '</div>').setTitle('HATS');
 }
 
 /** All app requests arrive here: {fn, args, token}. */
@@ -1121,7 +1121,7 @@ function writeDoc_(m, head, r, deleted, cfg) {
   }
   body.clear();
   body.appendParagraph(title).setHeading(DocumentApp.ParagraphHeading.HEADING1);
-  body.appendParagraph('Human-Services Applied Training Simulator (HATS) on Applied Learning for Person-Centered Support (ALPS)').setItalic(true);
+  body.appendParagraph('Human-Services Applied-Training Simulator (HATS) for Person-Centered Care').setItalic(true);
   var rows = [];
   head.forEach(function (h, i) {
     if (i < FIXED.length || DOC_COLS.indexOf(h) >= 0) return;

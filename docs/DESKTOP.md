@@ -1,6 +1,6 @@
 # The Windows program
 
-The Human-Services Applied Training Simulator can be installed on a Windows computer as a program of its own. It is the class copy in its own window: the same sign-in account, the same sites, and the same sync to the class's Google Sheets. The browser copies stay as they are. The practice copy is still public and needs no account, and the class copy still works in a browser at its `/live/` address.
+The Human-Services Applied-Training Simulator can be installed on a Windows computer as a program of its own. It is the class copy in its own window: the same sign-in account, the same sites, and the same sync to the class's Google Sheets. The browser copies stay as they are. The practice copy is still public and needs no account, and the class copy still works in a browser at its `/live/` address.
 
 ## For students
 

@@ -142,7 +142,7 @@ ICONS = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-i
 manifest = {
     "name": "HATS",
     "short_name": "HATS",
-    "description": "Human-Services Applied Training Simulator on Applied Learning for Person-Centered Support. Practise human services shifts with fictional scenarios.",
+    "description": "Human-Services Applied-Training Simulator for Person-Centered Care. Practise human services shifts with fictional scenarios.",
     "id": "./", "start_url": "./", "scope": "./",
     "display": "standalone", "orientation": "any",
     "background_color": "#f8f4e9", "theme_color": "#00506b",

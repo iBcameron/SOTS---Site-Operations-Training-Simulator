@@ -63,7 +63,7 @@ async function deviceBlocked(e){const first=!DEVICE_BLOCK;DEVICE_BLOCK={message:
   if(first){try{localStorage.removeItem('sots-session')}catch(x){}if(API)await API.clearAll()} /* nothing stays on a device that isn't allowed */
   showDeviceBlock()}
 function showDeviceBlock(){const b=DEVICE_BLOCK;gate(true);$('#view').innerHTML=`<div class="card" style="max-width:560px;margin:40px auto;text-align:center">
-  <img class="signlogo" src="${LOGO}" alt="Human-Services Applied Training Simulator. Applied Learning for Person-Centered Support." width="400" height="216">
+  <img class="signlogo" src="${LOGO}" alt="Human-Services Applied-Training Simulator for Person-Centered Care." width="400" height="216">
   <h1 style="font-size:20px">This device needs to be approved</h1><p class="sub" style="margin:6px auto 12px">${esc(b.message)}</p>
   <p class="meta" style="margin:0">Device code</p><div style="font:700 30px/1.2 ui-monospace,Consolas,monospace;letter-spacing:3px;margin:4px 0 14px">${esc(b.code)}</div>
   <p class="sub" style="margin:0 auto 16px;text-align:left">A supervisor or manager of this site approves it in HATS under <b>This site → Devices</b>, after checking the code matches. Or they can sign in on this device with their own account and approve it there.</p>
@@ -171,7 +171,7 @@ async function signOut(){const n=API?API.pending():0;
   if(DESK&&TOKEN&&API)try{await API.run('endSession')}catch(e){} /* ends the program's session on the server too */
   forgetToken();try{localStorage.removeItem(exAttKey());localStorage.removeItem('sots-session')}catch(e){}if(API)await API.clearAll();location.reload()}
 function showSignIn(msg){gate(true);$('#view').innerHTML=`<div class="card" style="max-width:520px;margin:40px auto;text-align:center">
-  <img class="signlogo" src="${LOGO}" alt="Human-Services Applied Training Simulator. Applied Learning for Person-Centered Support." width="400" height="216"><p style="margin:0 0 4px"><b>Practise human services shifts with fictional scenarios.</b></p><p class="meta" style="margin:0 auto 10px;max-width:420px">Build skills in listening, respecting people’s choices, making decisions with them, and documenting what matters.</p>
+  <img class="signlogo" src="${LOGO}" alt="Human-Services Applied-Training Simulator for Person-Centered Care." width="400" height="216"><p style="margin:0 0 4px"><b>Practise human services shifts with fictional scenarios.</b></p><p class="meta" style="margin:0 auto 10px;max-width:420px">Build skills in listening, respecting people’s choices, making decisions with them, and documenting what matters.</p>
   <h1 style="font-size:20px">Sign in</h1><p class="sub" style="margin:6px auto 16px">Use your ${esc(APP_CONFIG.domain||'organization')} Google account. After the first sign-in, this device keeps working even without internet.</p>
   ${msg?`<div class="infob warn" style="text-align:left;margin-bottom:14px">${esc(msg)}</div>`:''}<div id="gisMain" style="display:flex;justify-content:center;min-height:44px"></div>
   ${PROGRAM_URL?`<p class="meta" style="margin:18px auto 0;max-width:420px">On a Windows computer you can also <a href="${esc(PROGRAM_URL)}">download the HATS program</a> and sign in there with the same account.</p>`:''}</div>`;
@@ -185,7 +185,7 @@ function deskHandoff(){let port=0,code='';try{const q=new URLSearchParams(locati
   const ok=Number.isInteger(port)&&port>=1024&&port<=65535&&/^[A-Za-z0-9_-]{32,64}$/.test(code);
   try{history.replaceState(null,'',location.pathname)}catch(e){}
   gate(true);$('#view').innerHTML=`<div class="card" style="max-width:520px;margin:40px auto;text-align:center">
-  <img class="signlogo" src="${LOGO}" alt="Human-Services Applied Training Simulator. Applied Learning for Person-Centered Support." width="400" height="216">
+  <img class="signlogo" src="${LOGO}" alt="Human-Services Applied-Training Simulator for Person-Centered Care." width="400" height="216">
   <h1 style="font-size:20px">Sign in to the HATS program</h1>
   ${ok?`<p class="sub" style="margin:6px auto 16px">The HATS program on this computer sent you here to sign in. Use your ${esc(APP_CONFIG.domain||'school or organization')} Google account, and this page hands the sign-in back to the program.</p>
   <div class="infob" style="text-align:left;margin-bottom:14px">Only continue if you just chose <b>Sign in with Google</b> in the HATS program. If you did not, close this tab.</div>
