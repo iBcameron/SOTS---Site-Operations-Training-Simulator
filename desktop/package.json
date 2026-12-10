@@ -12,6 +12,7 @@
     "dist": "electron-builder --win nsis --x64 --publish never"
   },
   "hats": {
+    "appId": "ca.cameronhst.hats",
     "appUrl": "https://ibcameron.github.io/SOTS---Site-Operations-Training-Simulator/live/",
     "downloadUrl": "https://github.com/iBcameron/SOTS---Site-Operations-Training-Simulator/releases/latest"
   },

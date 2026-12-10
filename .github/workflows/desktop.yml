@@ -36,6 +36,12 @@ jobs:
       - name: Build the installer
         working-directory: desktop
         run: npm run dist
+      - name: Check the packaged program starts
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "desktop/dist/win-unpacked/HATS.exe" -ArgumentList "--self-check" -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "The packaged program did not finish its self-check." }
+          if ($p.ExitCode -ne 0) { throw "The packaged program failed to start (exit code $($p.ExitCode))." }
       - name: Publish the release
         shell: bash
         env:

@@ -11,7 +11,19 @@
    ask the program for only the few things listed in preload.js. Anything that is not the class copy opens in the
    normal browser instead of in this window. */
 const { app, BrowserWindow, Menu, ipcMain, shell, safeStorage, session, dialog } = require('electron');
+/* HATS.exe --self-check starts the program without showing it, and exits with 0 once its window has tried to load the
+   app, or with 1 on any start-up error (which would otherwise sit in an error box). The installer build runs this on
+   the packaged program, so a program that cannot start is never published. It must stay above everything else here. */
+const SELF_CHECK = process.argv.includes('--self-check');
+if (SELF_CHECK) {
+  const fail = (title, detail) => { try { console.error('HATS self-check failed:', title, detail || ''); } catch (e) {} process.exit(1); };
+  dialog.showErrorBox = fail;
+  process.on('uncaughtException', e => fail('error', e && e.stack || e));
+  process.on('unhandledRejection', e => fail('error', e && e.stack || e));
+  setTimeout(() => fail('timeout', 'the window did not try to load within 60 seconds'), 60000);
+}
 const fs = require('fs'), path = require('path');
+/* Only the "hats" section and the version are read from package.json: the installer build removes its "build" section. */
 const pkg = require('./package.json');
 const signin = require('./signin.js');
 
@@ -73,7 +85,7 @@ function createWindow() {
     }
   });
   const wc = win.webContents;
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => { if (!SELF_CHECK) win.show(); });
   win.on('page-title-updated', e => e.preventDefault());           // the window keeps the full name
   win.on('closed', () => { win = null; if (pending) pending.cancel(); });
   wc.setWindowOpenHandler(({ url }) => { openOutside(url); return { action: 'deny' }; });
@@ -82,6 +94,7 @@ function createWindow() {
   wc.on('will-attach-webview', e => e.preventDefault());
   /* No connection on a first run (later runs open from the app's own offline copy): show a plain page with Try again. */
   wc.on('did-fail-load', (e, code, desc, url, isMainFrame) => { if (isMainFrame && code !== -3 && !isOffline(url)) win.loadFile(OFFLINE); });
+  if (SELF_CHECK) { const pass = () => { console.log('HATS self-check passed'); app.exit(0); }; wc.once('did-finish-load', pass); wc.once('did-fail-load', pass); }
   win.loadURL(APP_URL);
 }
 
@@ -98,9 +111,9 @@ function menu() {
   ]);
 }
 
-if (!app.requestSingleInstanceLock()) app.quit();
+if (!SELF_CHECK && !app.requestSingleInstanceLock()) app.quit();   // one copy at a time; a self-check never gives way to an open copy
 else {
-  app.setAppUserModelId(pkg.build.appId);
+  app.setAppUserModelId(pkg.hats.appId);
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.on('web-contents-created', (e, contents) => { contents.on('will-attach-webview', ev => ev.preventDefault()); });
   app.whenReady().then(async () => {
