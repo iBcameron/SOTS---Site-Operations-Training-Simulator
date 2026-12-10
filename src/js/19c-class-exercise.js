@@ -56,7 +56,7 @@ function exClassTop(){
 function exClassWire(v){const rl=$('#exReload');if(rl)rl.onclick=()=>exClassLoad(true);
   const find=(key)=>{const [k,id]=key.split('|');const s=(EXC.data.sites||{})[k];return s?{k,s,a:s.assigns.find(a=>a.id===id),r:s.runs.find(r=>r.id===id)}:null};
   v.querySelectorAll('[data-exassign]').forEach(b=>b.onclick=()=>exClassAssign(b.dataset.exassign,b.dataset.site));
-  v.querySelectorAll('[data-exclass]').forEach(b=>b.onclick=()=>{const [site,assign]=b.dataset.exclass.split('|');EXC.view={site,assign};render();window.scrollTo(0,0);exClassWatch()});
+  v.querySelectorAll('[data-exclass]').forEach(b=>b.onclick=()=>{const [site,assign]=b.dataset.exclass.split('|');EXC.view={site,assign};render();pageTop();exClassWatch()});
   v.querySelectorAll('[data-exgo]').forEach(b=>b.onclick=()=>{const x=find(b.dataset.exgo);if(!x||!x.a)return;
     exStart(x.a.ex,{site:x.k,siteName:x.s.name,assign:x.a.id,pace:x.a.pace,title:x.a.title,n:x.s.runs.filter(r=>r.assign===x.a.id).length+1})});
   v.querySelectorAll('[data-exmine]').forEach(b=>b.onclick=()=>{const x=find(b.dataset.exmine);if(x&&x.r)exClassOpen(x.k,x.r,true)})}
@@ -115,7 +115,7 @@ function renderSandboxDone(v){const def=exDef(),c=EX_RUN.cls,s=EX_RUN.send||{},m
     <div class="qia" style="margin-top:12px">${c.assign&&s.state==='failed'?'<button class="btn pri" type="button" id="exSendAgain">Send again</button>':''}${mine?'<button class="btn" type="button" id="exMyDeb">Read back what I did</button><button class="btn" type="button" id="exMyFile">Save submission file</button>':''}<button class="btn ${s.state==='sent'||!c.assign?'pri':''}" type="button" id="exBack">Back to my class sites</button></div></div>
    <p class="meta" style="margin-top:10px">The exercise site stays open until you go back, so you can still read what you wrote.</p>`;
   const sa=$('#exSendAgain');if(sa)sa.onclick=exClassSend;const g=$('#exGis');if(g&&s.code==='unauthenticated'){AFTER_SIGNIN=exClassSend;renderSignInButton(g)}
-  const md=$('#exMyDeb');if(md)md.onclick=()=>{DEBRIEF={sub:mine,idx:-1,own:true};render();window.scrollTo(0,0)};
+  const md=$('#exMyDeb');if(md)md.onclick=()=>{DEBRIEF={sub:mine,idx:-1,own:true};render();pageTop()};
   const mf=$('#exMyFile');if(mf)mf.onclick=()=>download(exFile(mine),JSON.stringify(mine,null,1));
   $('#exBack').onclick=exLeave}
 /* A learner's view of the mark: read-only, and only what the instructor returned. */
@@ -133,12 +133,12 @@ async function exClassAssign(id,siteKey){const sites=exClassInst();if(!sites.len
     fields:[{l:'Exercise',og,v:id||og[0][1][0][0],req:1},{l:'Class (site)',o:sites.map(s=>s[1]),v:here[1],req:1},{l:'How events arrive',o:paces,v:paces[0],req:1},{l:'Due (optional), for example 15 December, 4 p.m.'},{l:'Note to learners (optional)',t:'textarea'}]});if(!a)return;
   const ex=a[0],def=EXERCISES[ex];if(!def)return;const site=(sites.find(s=>s[1]===a[1])||here)[0],rid=new Uint8Array(8);crypto.getRandomValues(rid);
   try{await API.run('exAssign',site,'as_'+[...rid].map(b=>(b%36).toString(36)).join('')+Date.now().toString(36).slice(-4),JSON.stringify({ex,title:def.title,pace:['timed','untimed','led'][Math.max(0,paces.indexOf(a[2]))],due:String(a[3]||'').slice(0,40),note:String(a[4]||'').slice(0,600),open:true,released:1}));
-    toast('Assigned to '+a[1]);await exClassLoad(true);window.scrollTo(0,0)}catch(e){toast('Could not assign: '+(e.message||''),'err')}}
+    toast('Assigned to '+a[1]);await exClassLoad(true);pageTop()}catch(e){toast('Could not assign: '+(e.message||''),'err')}}
 function exClassWatch(){clearInterval(EXC.timer);EXC.timer=setInterval(()=>{if(MODE==='api'&&cur==='exercise'&&EXC.view&&!DEBRIEF&&!document.hidden)exClassLoad(true);else if(!EXC.view)clearInterval(EXC.timer)},15000)}
 async function exClassSave(a,change,done){try{const r=await API.run('exAssign',a.site,a.id,JSON.stringify(Object.assign({},a,change)));Object.assign(a,r);if(done)toast(done);render()}catch(e){toast('That did not save: '+(e.message||''),'err')}}
 async function exClassOpen(site,run,own){try{const r=await API.run('exOpen',site,run.id);const sub=JSON.parse(r.body);if(!exIsSub(sub)||!sub.run||!sub.data)throw {message:'The submission could not be read.'};
     const m=r.run.mark;sub.feedback=m?{scores:Object.assign({},m.scores),comments:Object.assign({},m.comments),overall:m.overall||'',by:m.by||'',at:m.at||''}:{scores:{},comments:{},overall:'',by:''};
-    DEBRIEF=own?{sub,idx:-1,own:true}:{sub,idx:-1,cls:{site,id:run.id,run:r.run}};render();window.scrollTo(0,0)}
+    DEBRIEF=own?{sub,idx:-1,own:true}:{sub,idx:-1,cls:{site,id:run.id,run:r.run}};render();pageTop()}
   catch(e){toast('Could not open it: '+(e.message||''),'err')}}
 /* Hand-ins on the same assignment that still have no mark, other than the one open now. */
 function exNextToMark(){const c=DEBRIEF&&DEBRIEF.cls;if(!c||!EXC.data)return [];const s=EXC.data.sites[c.site];return s?s.runs.filter(r=>r.assign===c.run.assign&&r.sub&&!r.mark&&r.id!==c.id):[]}
@@ -146,7 +146,7 @@ async function exClassMark(returned,next){const c=DEBRIEF&&DEBRIEF.cls;if(!c)ret
   try{const d=await API.run('exMark',c.site,c.id,JSON.stringify({scores:fb.scores,comments:fb.comments,overall:fb.overall,returned}));c.run=d;
     const s=EXC.data&&EXC.data.sites[c.site],i=s?s.runs.findIndex(r=>r.id===d.id):-1;if(i>=0)s.runs[i]=d;
     toast(returned?'Returned to the learner':'Mark saved. The learner cannot see it yet.');const nx=next&&exNextToMark()[0];
-    if(nx)return exClassOpen(c.site,nx,false);if(returned){DEBRIEF=null;window.scrollTo(0,0)}render()}
+    if(nx)return exClassOpen(c.site,nx,false);if(returned){DEBRIEF=null;pageTop()}render()}
   catch(e){toast('The mark did not save: '+(e.message||''),'err')}}
 async function exClassReturnAll(site,runs){if(!await ask({title:`Return ${exN(runs.length,'mark')}?`,body:'Each learner will see their mark and feedback, and those attempts are then locked.',ok:'Return them'}))return;let n=0;
   for(const r of runs){try{const d=await API.run('exMark',site,r.id,JSON.stringify({scores:r.mark.scores,comments:r.mark.comments,overall:r.mark.overall,returned:true}));const s=EXC.data.sites[site],i=s.runs.findIndex(x=>x.id===d.id);if(i>=0)s.runs[i]=d;n++}catch(e){toast('One mark was not returned: '+(e.message||''),'err');break}}
@@ -181,8 +181,8 @@ function renderClassView(v){const s=EXC.data&&EXC.data.sites[EXC.view.site],a=s&
    ${st.ret.length?grp('Returned',st.ret.length,'The learner can see the mark and feedback. These attempts are locked.',st.ret.map(r=>row(r,'Returned','',`${exTotal(r.mark)} of ${outOf} · handed in ${esc(exWhen(r.sub.at))}`,open(r,'Open'))).join('')):''}
    <section class="panel noprint"><div class="pad"><div class="qia"><button class="btn" type="button" id="cvCsv" ${runs.length?'':'disabled'}>Download marks (CSV)</button><button class="btn" type="button" id="cvToggle">${a.open?'Close the assignment':'Reopen the assignment'}</button></div>
     <p class="meta" style="margin:8px 0 0">Closing stops new attempts. Anyone already working can still hand in.</p></div></section></div>`;
-  $('#cvBack').onclick=()=>{EXC.view=null;clearInterval(EXC.timer);render();window.scrollTo(0,0)};$('#cvRefresh').onclick=()=>exClassLoad(true);
-  const g=$('#cvGuide');if(g)g.onclick=()=>{EX_VIEW={kind:'guide',id:a.ex};render();window.scrollTo(0,0)};
+  $('#cvBack').onclick=()=>{EXC.view=null;clearInterval(EXC.timer);render();pageTop()};$('#cvRefresh').onclick=()=>exClassLoad(true);
+  const g=$('#cvGuide');if(g)g.onclick=()=>{EX_VIEW={kind:'guide',id:a.ex};render();pageTop()};
   const nx=$('#cvNext');if(nx)nx.onclick=()=>exClassSave(a,{released:rel+1},'Released to the class');
   const al=$('#cvAll');if(al)al.ontoggle=()=>{EXC.allEv=al.open};const ra=$('#cvRetAll');if(ra)ra.onclick=()=>exClassReturnAll(a.site,st.saved);
   $('#cvToggle').onclick=async()=>{if(a.open&&!await ask({title:'Close this assignment?',body:'Students can no longer start it. Anyone already working can still hand in, and you can reopen it later.',ok:'Close it'}))return;exClassSave(a,{open:!a.open},a.open?'Closed':'Reopened')};

@@ -115,7 +115,7 @@ function exArchive(abandoned){const sub=exSubmission();if(abandoned)sub.run.aban
 const exFile=sub=>`HATS-submission-${sub.exercise.id}-attempt-${sub.run.attempt}-${String(sub.run.learner||'learner').replace(/[^A-Za-z0-9]+/g,'-').slice(0,40)}.json`;
 async function exEnd(){if(!EX_RUN)return;const open=followQueue().filter(q=>q.m==='notes'&&!q.owner).length;
   if(!await ask({title:'End the shift and hand in?',body:`This stops the clock and ${SANDBOX?(EX_RUN.cls.assign?'hands your work in to your instructor':'keeps your attempt on this device'):'saves your submission file'}.${open?` <b>${open} follow-up${open>1?'s have':' has'} no owner yet.</b>`:''} You can still start another attempt afterwards; this one is kept.`,ok:SANDBOX&&!EX_RUN.cls.assign?'End the shift':'End and hand in'}))return;
-  EX_RUN.endedAt=new Date().toISOString();const sub=exArchive(false);exSaveRun();if(SANDBOX){exTicker();render();window.scrollTo(0,0);if(EX_RUN.cls.assign)exClassSend();return}download(exFile(sub),JSON.stringify(sub,null,1));toast('Submission saved. Send that file to your instructor.');exTicker();render()}
+  EX_RUN.endedAt=new Date().toISOString();const sub=exArchive(false);exSaveRun();if(SANDBOX){exTicker();render();pageTop();if(EX_RUN.cls.assign)exClassSend();return}download(exFile(sub),JSON.stringify(sub,null,1));toast('Submission saved. Send that file to your instructor.');exTicker();render()}
 async function exDecision(){const def=exDef();const known=def.events.filter(ev=>EX_RUN.released[ev.id]);
   const a=await ask({title:'Record a decision',body:'Write this when you choose what to do next. It is how your instructor sees your reasoning, and there is more than one defensible answer.',ok:'Save decision',
     fields:[{l:'What I am doing first',req:1},{l:'Why this comes first',req:1},{l:'What I am leaving for later, and who will pick it up'}]});if(!a)return;
@@ -206,8 +206,8 @@ function renderExercise(v){if(MODE!=='local'&&MODE!=='api'){v.innerHTML='<h1>Exe
      <div class="qia" style="margin-top:10px"><label class="btn" for="exFileIn">Open a submission file</label><input id="exFileIn" type="file" accept=".json,application/json" hidden>${exGet(EX_PREV_KEY)?'<button class="btn" type="button" id="exRestore">Bring back my earlier work</button>':''}</div></div></div>${fold?'</div></details>':''}`;
   {const pr=$('#exPr');if(pr)pr.ontoggle=()=>{EX_PR_OPEN=pr.open}}
   v.querySelectorAll('[data-exstart]').forEach(b=>b.onclick=()=>exStart(b.dataset.exstart));if(MODE==='api')exClassWire(v);
-  v.querySelectorAll('[data-exguide]').forEach(b=>b.onclick=()=>{EX_VIEW={kind:'guide',id:b.dataset.exguide};render();window.scrollTo(0,0)});
-  v.querySelectorAll('[data-exroles]').forEach(b=>b.onclick=()=>{EX_VIEW={kind:'roles',id:b.dataset.exroles};render();window.scrollTo(0,0)});
+  v.querySelectorAll('[data-exguide]').forEach(b=>b.onclick=()=>{EX_VIEW={kind:'guide',id:b.dataset.exguide};render();pageTop()});
+  v.querySelectorAll('[data-exroles]').forEach(b=>b.onclick=()=>{EX_VIEW={kind:'roles',id:b.dataset.exroles};render();pageTop()});
   [['#exFc','c'],['#exFl','l'],['#exFk','k']].forEach(([q,k])=>{const el=$(q);if(el)el.onchange=()=>{EX_FILTER[k]=el.value;render();const again=$(q);if(again)again.focus()}});
   v.querySelectorAll('[data-exopen]').forEach(b=>b.onclick=()=>{DEBRIEF={sub:exAttempts()[+b.dataset.exopen],idx:+b.dataset.exopen};render()});
   v.querySelectorAll('[data-exdl]').forEach(b=>b.onclick=()=>{const s=exAttempts()[+b.dataset.exdl];download(exFile(s),JSON.stringify(s,null,1))});

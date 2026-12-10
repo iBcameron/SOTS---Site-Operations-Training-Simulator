@@ -6,10 +6,21 @@
    ===================================================================== */
 const roleName=r=>CLASSROOM?({Facilitator:'Student',Manager:'Instructor',Administrator:'Instructor'}[r]||r):({Facilitator:'Staff'}[r]||r);
 const isTop=()=>CLASSROOM?ROLE==='Developer':(RANK[ROLE]??0)>=RANK.Administrator;
+/* The picture beside each kind of service on My Sites. */
+const SITE_ICON={transitional:'pathway',supportive:'plans',shelter:'dash',transition:'safetyaudit',group:'engagement',care:'firstaid',youth:'eventprop',halfway:'moveon',treatment:'support'};
 function renderMySites(v){const list=allowedSites().filter(k=>S().sites[k]);
+  const kinds=new Set(list.map(k=>{const s=S().sites[k];return SETTINGS[s.setting]?s.setting:(s.kind==='housing'?'supportive':'transitional')})).size,shut=list.filter(k=>S().sites[k].status==='Archived').length;
+  const openNow=list.includes(curSite())?S().sites[curSite()]:null;
+  /* Shortcuts into the site that is open, with the same counts the menu shows. */
+  const jump=openNow?[['dash','Today','Handoff, follow-ups and the site at a glance'],['queue','Follow-up Queue','What is waiting on someone'],['handoff','Shift Handoff','Read the last shift, leave yours'],['exercise','Exercises','Practise a shift with a scenario']].filter(j=>pageOk(j[0])):[];
   v.innerHTML=`<h1>My Sites</h1><p class="sub">${list.length?'Choose the site to work in. You only see the sites you have been given access to.':'You have not been given access to a site yet. Ask your instructor to add you.'}</p>
-  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">${list.map(k=>{const s=S().sites[k],set=SETTINGS[s.setting]||SETTINGS[s.kind==='housing'?'supportive':'transitional'];
-    return `<div class="card"><b style="font-size:16px" data-typed>${esc(s.name)}</b><p class="meta" style="margin:4px 0 10px">${esc(set.l)}${s.status==='Archived'?' · closed':''}${k===curSite()?' · open now':''}</p><button class="btn ${k===curSite()?'':'pri'}" type="button" data-open="${esc(k)}">${k===curSite()?'Go to dashboard':'Open'}</button>${CAN_ADMIN&&CAN_WRITE&&CFG&&s.status!=='Archived'?` <button class="btn" type="button" data-edit="${esc(k)}" aria-label="Edit details for ${esc(s.name)}">Edit details</button>`:''}</div>`}).join('')}</div>`;
+  ${list.length?`<div class="sitesum"><span><b>${list.length}</b> site${list.length>1?'s':''}</span><span><b>${kinds}</b> kind${kinds>1?'s':''} of service</span>${shut?`<span><b>${shut}</b> closed</span>`:''}${openNow?`<span class="sshere">Open now: <b data-typed>${esc(openNow.name)}</b></span>`:''}</div>`:''}
+  <div class="sitegrid">${list.map(k=>{const s=S().sites[k],sk=SETTINGS[s.setting]?s.setting:(s.kind==='housing'?'supportive':'transitional'),set=SETTINGS[sk],here=k===curSite(),closed=s.status==='Archived';
+    return `<div class="card sitecard${here?' here':''}"><div class="schead"><span class="scico" aria-hidden="true">${ico(SITE_ICON[sk]||'site')}</span><div class="scname"><b data-typed>${esc(s.name)}</b><span>${esc(set.l)}</span></div></div>
+     <div class="scmeta">${here?'<span class="pill p-acc">Open now</span>':''}${closed?'<span class="pill">Closed</span>':''}<span>${+s.n>0?`${+s.n} ${esc(set.unit[+s.n===1?0:1])} · `:''}${esc(set.person[1])}</span></div>
+     <div class="scacts"><button class="btn ${here?'':'pri'}" type="button" data-open="${esc(k)}">${here?'Go to dashboard':'Open'}</button>${CAN_ADMIN&&CAN_WRITE&&CFG&&!closed?`<button class="btn" type="button" data-edit="${esc(k)}" aria-label="Edit details for ${esc(s.name)}">Edit details</button>`:''}</div></div>`}).join('')}</div>
+  ${jump.length?`<h2 class="sitejh">Carry on in <span data-typed>${esc(openNow.name)}</span></h2><div class="sitejump">${jump.map(([id,l,d])=>{const b=badgeFor(id);return `<button class="sjbtn" type="button" data-go="${id}"><span class="scico" aria-hidden="true">${ico(id)}</span><span class="sjt"><b>${l}${b?` <span class="cnt">${b}</span>`:''}</b><span>${d}</span></span></button>`}).join('')}</div>`:''}`;
+  v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{go(b.dataset.go);focusPage()});
   v.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editSiteDetails(b.dataset.edit));
   v.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{PREF.site=b.dataset.open;SHOW_CLOSED=S().sites[PREF.site].status==='Archived';savePref();subscribeSite();go('dash')})}
 

@@ -42,6 +42,17 @@ function renderSettings(v){const z=deskZoom()?+DESK.getZoom()||1:1,th=LOOK.theme
   const so=$('#setSignOut');if(so)so.onclick=signOut;
   v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{go(b.dataset.go);focusPage()})}
 
+/* The program's status bar across the bottom. It answers what a glance at the bottom of a program should: who is
+   signed in, whether anything is still waiting to sync, which version this is, and the time, because a full-screen
+   program covers the Windows clock. Only the Windows program shows it; a browser has its own furniture. */
+function syncStatusBar(){const b=$('#statusBar');if(!b)return;const on=!!DESK;b.hidden=!on;document.documentElement.classList.toggle('inprogram',on);if(!on)return;
+  const me=typeof MY_UID==='string'?MY_UID:'',api=MODE==='api',n=typeof PENDING==='number'?PENDING:0;
+  $('#sbWho').textContent=api?(me?'Signed in as '+me+(ROLE?' · '+roleName(ROLE):''):'Not signed in'):'Practice copy · saved on this computer only';
+  $('#sbSync').textContent=api&&me?(n?n+' change'+(n>1?'s':'')+' waiting to sync':'Everything synced'):'';
+  $('#sbVer').textContent=DESK.version?'Version '+DESK.version:'';
+  const d=new Date();$('#sbClock').textContent=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
+setTimeout(()=>{try{syncStatusBar()}catch(e){}},0);setInterval(()=>{try{syncStatusBar()}catch(e){}},15000);
+
 /* Help & Support: who to ask, the problems people actually meet, shortcuts, what HATS is, and the details a helper will ask for. */
 function supportFacts(){const cls=CLASS_COPY,rows=[['Copy',cls?'Class copy (signs in and saves to the class)':'Practice copy (everything stays on this device)'],
    ['Opened in',DESK?'The Windows program, version '+(DESK.version||'unknown'):'A browser ('+DEVICE_LABEL+')'],

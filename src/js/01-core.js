@@ -16,6 +16,8 @@ const DESK=window.HATS_DESKTOP||null;
 const LOOK_KEY='sots-look-v1';let LOOK={theme:''};try{LOOK=Object.assign(LOOK,JSON.parse(localStorage.getItem(LOOK_KEY)||'{}'))}catch(e){}
 /* The signed-out screens (sign in, device approval, the program's hand-off) take the whole window: no menu, no top bar. */
 function gate(on){document.documentElement.classList.toggle('gate',!!on)}
+/* Back to the top of the page. On a wide window the page column scrolls inside the frame; on a phone the window does. */
+function pageTop(){window.scrollTo(0,0);const m=document.querySelector('main');if(m)m.scrollTop=0}
 function saveLook(){try{localStorage.setItem(LOOK_KEY,JSON.stringify(LOOK))}catch(e){}}
 function applyLook(){const t=LOOK.theme==='light'||LOOK.theme==='dark'?LOOK.theme:'';if(t)document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme')}
 applyLook();
