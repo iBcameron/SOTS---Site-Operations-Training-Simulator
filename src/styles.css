@@ -166,6 +166,11 @@ td.clip{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowra
 .tgrp{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,var(--ink2,inherit));opacity:.8;margin:12px 0 2px}
 .qv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}
 .qvi{display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;text-align:left;min-height:44px}
+/* The Windows program's own Minimize and Close buttons, shown when it fills the screen with no window frame */
+.winbtns{display:inline-flex;gap:6px;margin-left:6px}.winbtns[hidden]{display:none}
+.winbtn{min-width:44px;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-weight:700;font-size:15px;line-height:1;cursor:pointer}
+.winbtn:hover{background:var(--panel2)}.winbtn.x:hover{background:#b23a32;border-color:#b23a32;color:#fff}
+@media print{.winbtns{display:none!important}}
 div.qvi{cursor:default}.qvi.bad{background:var(--badSoft)}.qvi.warn{background:var(--warnSoft)}.qvi.ok{background:var(--okSoft,transparent)}
 .qvn{font-size:24px;font-weight:700;line-height:1.1}.qvl{font-size:13px}
 .qi{padding:10px 12px;border-radius:10px;border:1px solid var(--line);margin-top:8px}

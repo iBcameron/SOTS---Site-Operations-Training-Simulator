@@ -14,7 +14,8 @@ After that:
 - You stay signed in for 30 days on that computer. Then the program asks you to sign in again; nothing you entered is lost.
 - It opens without an internet connection. Entries are kept on the computer and sync when the connection is back, as they do in the browser.
 - New versions of the app arrive by themselves. You only download the installer again if your instructor says there is a new version of the program itself. The link is on **Help & Support**, under **This program**.
-- The program has no menu bar. **Settings** (colours, size, signing out), **Help & Support** and **Print this page** are at the bottom of the menu on the left, the same as in the browser. The usual hotkeys work: Ctrl+P prints, Ctrl+R loads the page again, Ctrl with + or − changes the size, Ctrl+0 goes back to standard size, and F11 is full screen.
+- The program opens full screen with no window frame. **Minimize** and **Close** are the two buttons at the right of the bar across the top. To use an ordinary window instead, open **Settings** and choose **In a window** under **Window**, or press F11; the choice is remembered. If a page ever opens without those two buttons, the program shows the ordinary window frame by itself after a few seconds, so there is always a way to close it. Alt+F4 also closes it.
+- The program has no menu bar. **Settings** (colours, size, signing out), **Help & Support** and **Print this page** are at the bottom of the menu on the left, the same as in the browser. The usual hotkeys work: Ctrl+P prints, Ctrl+R loads the page again, Ctrl with + or − changes the size, Ctrl+0 goes back to standard size, and F11 switches between full screen and a window.
 - To remove it: Windows **Settings → Apps → Installed apps → HATS → Uninstall**.
 
 Requirements: Windows 10 or 11, 64-bit, and about 350 MB of disk space. A school computer that blocks installing programs needs the school's IT team to allow it, or use the browser copy instead.
@@ -36,7 +37,7 @@ Requirements: Windows 10 or 11, 64-bit, and about 350 MB of disk space. A school
 
 A session proves who is asking and nothing more. Every request still checks the access list and, at a workplace, the approved device. No password or client secret is in the program or in this repository.
 
-The page in the program's window is treated as a web page. It runs in a sandbox, cannot read the computer's files, and can ask the program for only a few things: start a sign-in; read, save or clear its own session; and read or set the size of text and buttons. Links to anything else open in the normal browser.
+The page in the program's window is treated as a web page. It runs in a sandbox, cannot read the computer's files, and can ask the program for only a few things: start a sign-in; read, save or clear its own session; read or set the size of text and buttons; read or set whether it fills the screen; and minimize or close the window. Links to anything else open in the normal browser.
 
 ## Building and releasing
 

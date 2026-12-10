@@ -10,9 +10,13 @@ main{background:#fff;border:1px solid #ded5c2;border-radius:14px;padding:28px 32
 h1{font-size:20px;margin:0 0 8px;color:#00506b}p{margin:0 0 16px}
 button{font:inherit;font-weight:600;background:#00506b;color:#fff;border:0;border-radius:999px;padding:10px 22px;min-height:44px;cursor:pointer}
 button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+#win{position:fixed;top:10px;right:12px;display:flex;gap:6px}
+#win button{background:#fff;color:#1d2b33;border:1px solid #ded5c2;border-radius:8px;min-width:44px;min-height:36px;padding:0 10px;font-weight:700}
+#win button:hover{background:#eee6d6}#win #winClose:hover{background:#b23a32;color:#fff;border-color:#b23a32}
 </style>
 </head>
 <body>
+<div id="win" hidden><button type="button" id="winMin" aria-label="Minimize the program" title="Minimize">&#x2013;</button><button type="button" id="winClose" aria-label="Close the program" title="Close">&#x2715;</button></div>
 <main>
 <h1>No connection yet</h1>
 <p>The first time it opens, the Human-Services Applied Training Simulator needs the internet to load and to sign you in. After that it opens without a connection, and what you enter is kept on this computer until it can sync.</p>
@@ -20,6 +24,12 @@ button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
 <p id="note" role="status" style="margin:14px 0 0;color:#5a6a72;font-size:14px">It also tries again by itself when the connection is back.</p>
 </main>
 <script>
+/* With no window frame, the program's own Minimize and Close buttons are the way out. */
+var shell = window.HATS_SHELL, bar = document.getElementById('win');
+function showBar() { bar.hidden = !(shell && shell.getWindowed && shell.getWindowed() === false); }
+showBar(); window.addEventListener('resize', function () { setTimeout(showBar, 150); });
+document.getElementById('winMin').onclick = function () { shell && shell.minimize(); };
+document.getElementById('winClose').onclick = function () { shell && shell.close(); };
 document.getElementById('retry').onclick = function () { window.HATS_SHELL && window.HATS_SHELL.retry(); };
 window.addEventListener('online', function () { window.HATS_SHELL && window.HATS_SHELL.retry(); });
 setInterval(function () { if (navigator.onLine) window.HATS_SHELL && window.HATS_SHELL.retry(); }, 15000);

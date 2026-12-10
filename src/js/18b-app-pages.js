@@ -5,6 +5,13 @@
    ===================================================================== */
 const SIZES=[[.8,'Smallest (80%)'],[.9,'Small (90%)'],[1,'Standard (100%)'],[1.1,'Large (110%)'],[1.25,'Larger (125%)'],[1.5,'Largest (150%)']];
 const deskZoom=()=>!!(DESK&&DESK.setZoom&&DESK.getZoom);
+/* The Windows program fills the screen with no window frame unless the person chooses an ordinary window, so the app
+   draws Minimize and Close itself, at the right of the top bar, whenever the frame is missing. */
+const deskWin=()=>!!(DESK&&DESK.getWindowed&&DESK.setWindowed&&DESK.minimize&&DESK.close);
+function syncWinButtons(){const b=$('#winBtns');if(b)b.hidden=!(deskWin()&&DESK.getWindowed()===false)}
+if(deskWin()){syncWinButtons();window.addEventListener('resize',()=>setTimeout(syncWinButtons,150));
+  $('#winMin').onclick=()=>DESK.minimize();
+  $('#winClose').onclick=async()=>{if(document.querySelector('#scrim')&&!await ask({title:'Close HATS?',body:'The form you have open has not been saved. Closing now loses what you typed in it.',ok:'Close anyway',danger:true}))return;DESK.close()}}
 
 function renderSettings(v){const z=deskZoom()?+DESK.getZoom()||1:1,th=LOOK.theme==='light'||LOOK.theme==='dark'?LOOK.theme:'';
   const opt=(val,l,d)=>`<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:6px 0"><input type="radio" name="setTheme" value="${val}" ${th===val?'checked':''} style="margin-top:4px"> <span><b>${l}</b><br><span class="meta">${d}</span></span></label>`;
@@ -14,6 +21,9 @@ function renderSettings(v){const z=deskZoom()?+DESK.getZoom()||1:1,th=LOOK.theme
     ${opt('','Match this '+(DESK?'computer':'device'),'Light or dark, following the setting in '+(DESK?'Windows':'your system')+'.')}
     ${opt('light','Light','Dark text on a light background.')}
     ${opt('dark','Dark','Light text on a dark background.')}</fieldset>
+   ${deskWin()?`<fieldset style="border:0;padding:0;margin:0 0 14px"><legend style="font-size:13px;font-weight:600;color:var(--ink2);padding:0">Window</legend>
+    ${[[false,'Full screen','HATS fills the screen with no window frame. Minimize and Close are at the top right.'],[true,'In a window','An ordinary window you can move and resize, with the usual Windows buttons.']].map(([val,l,d])=>`<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:6px 0"><input type="radio" name="setWin" value="${val?1:0}" ${DESK.getWindowed()===val?'checked':''} style="margin-top:4px"> <span><b>${l}</b><br><span class="meta">${d}</span></span></label>`).join('')}
+    <span class="hint" style="font-size:12px;color:var(--ink3)">F11 switches between the two.</span></fieldset>`:''}
    <div class="fld" style="max-width:320px"><label for="setSize">Size of text and buttons</label>
     ${deskZoom()?`<select id="setSize">${SIZES.map(([n,l])=>`<option value="${n}" ${Math.abs(n-z)<.01?'selected':''}>${l}</option>`).join('')}${SIZES.some(([n])=>Math.abs(n-z)<.01)?'':`<option value="${z}" selected>${Math.round(z*100)}%</option>`}</select>
     <span class="hint">Or hold Ctrl and press + or −. Ctrl and 0 goes back to standard.</span>`
@@ -25,6 +35,7 @@ function renderSettings(v){const z=deskZoom()?+DESK.getZoom()||1:1,th=LOOK.theme
    <p class="meta" style="margin:10px 0 0">Signing out removes the records stored on this ${DESK?'computer':'device'}. Everything already synced is kept.</p></div>`:''}
   <p class="meta noprint">Looking for help, the keyboard shortcuts or the version? See <button class="btn sm" type="button" data-go="support">Help &amp; Support</button></p>`;
   v.querySelectorAll('[name=setTheme]').forEach(r=>r.onchange=()=>{LOOK.theme=r.value;saveLook();applyLook();toast('Appearance saved')});
+  v.querySelectorAll('[name=setWin]').forEach(r=>r.onchange=()=>{DESK.setWindowed(r.value==='1');setTimeout(syncWinButtons,150);toast(r.value==='1'?'HATS now opens in a window':'HATS now fills the screen')});
   const sz=$('#setSize');if(sz)sz.onchange=()=>{DESK.setZoom(+sz.value);toast('Size saved')};
   const sn=$('#setSync');if(sn)sn.onclick=()=>{if(API)API.poll();toast('Syncing…')};
   const so=$('#setSignOut');if(so)so.onclick=signOut;
@@ -39,7 +50,7 @@ function supportFacts(){const cls=CLASS_COPY,rows=[['Copy',cls?'Class copy (sign
 function renderSupport(v){const cls=CLASS_COPY,prog=window.APP_CONFIG&&typeof APP_CONFIG.programUrl==='string'&&APP_CONFIG.programUrl.startsWith('https://')?APP_CONFIG.programUrl:'';
   const q=(t,b)=>`<details style="border-top:1px solid var(--line);padding:10px 0"><summary style="cursor:pointer;font-weight:600">${t}</summary><div style="margin:8px 0 0;font-size:14px;line-height:1.5">${b}</div></details>`;
   const k=s=>s.split(' ').map(x=>`<kbd style="border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font:600 12px/1.6 ui-monospace,Consolas,monospace;background:var(--panel2)">${x}</kbd>`).join(' + ');
-  const keys=[['Ctrl P','Print this page'],['Ctrl R','Load the page again'],['Ctrl +','Make everything larger'],['Ctrl −','Make everything smaller'],['Ctrl 0','Back to standard size'],['F11','Full screen, and back'],
+  const keys=[['Ctrl P','Print this page'],['Ctrl R','Load the page again'],['Ctrl +','Make everything larger'],['Ctrl −','Make everything smaller'],['Ctrl 0','Back to standard size'],['F11','Full screen or a window (in the Windows program)'],['Alt F4','Close the Windows program'],
     ['Ctrl Z','Undo typing'],['Ctrl X','Cut'],['Ctrl C','Copy'],['Ctrl V','Paste'],['Ctrl A','Select everything in the box'],['Tab','Move to the next field or button'],['Esc','Close the menu on a phone']];
   v.innerHTML=`<h1>Help &amp; Support</h1><p class="sub">Where to get help, answers to the problems people meet most, the keyboard shortcuts, and the details to pass on if you need to ask someone.</p>
   <div class="card" style="max-width:860px;margin-bottom:16px"><h2 style="font-size:18px;margin:0 0 6px">Who to ask</h2>
