@@ -55,6 +55,7 @@ const DEVICE_ID=(()=>{let d='';try{d=localStorage.getItem('sots-device')||''}cat
     try{localStorage.setItem('sots-device',d)}catch(e){} /* without storage (private browsing) the ID lasts until the app is closed */}
   return d})();
 const DEVICE_LABEL=(()=>{const ua=navigator.userAgent||'';const os=/iPad/.test(ua)?'iPad':/iPhone/.test(ua)?'iPhone':/Android/.test(ua)?(/Mobile/.test(ua)?'Android phone':'Android tablet'):/Windows/.test(ua)?'Windows':/CrOS/.test(ua)?'Chromebook':/Mac OS/.test(ua)?'Mac':'Device';
+  if(DESK)return os+' · HATS program';
   const br=/Edg\//.test(ua)?'Edge':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'';return os+(br?' · '+br:'')})();
 const deviceCode=id=>{const s=String(id||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();return s.slice(0,4)+'-'+s.slice(4,8)};
 let DEVICE_BLOCK=null,DEVS=null;
@@ -68,7 +69,7 @@ function showDeviceBlock(){const b=DEVICE_BLOCK;$('#view').innerHTML=`<div class
   <p class="sub" style="margin:0 auto 16px;text-align:left">A supervisor or manager of this site approves it in HATS under <b>This site → Devices</b>, after checking the code matches. Or they can sign in on this device with their own account and approve it there.</p>
   <div class="qa" style="justify-content:center"><button class="btn pri" type="button" id="devRetry">Check again</button><button class="btn" type="button" id="devSwitch">Use a different account</button></div></div>`;
   $('#devRetry').onclick=()=>location.reload();
-  $('#devSwitch').onclick=()=>{try{if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect()}catch(e){}forgetToken();try{localStorage.removeItem('sots-session')}catch(e){}location.reload()}}
+  $('#devSwitch').onclick=async()=>{try{if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect()}catch(e){}if(DESK&&TOKEN&&API)try{await API.run('endSession')}catch(e){}forgetToken();try{localStorage.removeItem('sots-session')}catch(e){}location.reload()}}
 function makeApiDb(){
   const store=new Map(),listeners=new Set(),pendingKeys=new Set();let since=0,ready=false,busy=false,outbox=[],saveT=null,timer=null;
   const col=c=>{if(!store.has(c))store.set(c,new Map());return store.get(c)};
@@ -77,6 +78,10 @@ function makeApiDb(){
   async function run(fn,...args){
     if(navigator.onLine===false)throw {code:'unavailable',message:'No internet connection'};
     const token=await getToken();if(!token){needSignIn();throw {code:'unauthenticated',message:'Sign in again'}}
+    return call(token,fn,args)}
+  /* The Windows program: a Google sign-in made in the browser is used once, to ask the server for the program's own session. */
+  async function deskSession(idToken){if(navigator.onLine===false)throw {code:'unavailable',message:'No internet connection'};return call(idToken,'deskSession',[])}
+  async function call(token,fn,args){
     let r;try{const res=await fetch(APP_CONFIG.apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args,token,device:DEVICE_ID,label:DEVICE_LABEL}),redirect:'follow'});r=await res.json()}
     catch(e){throw {code:'unavailable',message:'Can\'t reach the server'}}
     if(!r||!r.ok){const e=toErr(r&&r.error);if(e.code==='unauthenticated'){forgetToken();needSignIn()}if(e.code==='device')await deviceBlocked(e);throw e}
@@ -114,41 +119,83 @@ function makeApiDb(){
     onSnapshot(next){return listen(c,()=>{const d=col(c).get(id);next({id,exists:d!==undefined,data:()=>d,metadata:md})})}}}
   const db={doc(p){const s=p.split('/');return docRef(s.slice(0,-1).join('/'),s[s.length-1])},collection(c){const q=query(c,null,null);q.doc=id=>docRef(c,id||uid());q.path=c;return q}};
   async function clearAll(){store.clear();outbox=[];since=0;counts();try{await idb.clear()}catch(e){}}
-  return {db,start,run,poll,load,clearAll,pending:()=>outbox.length}}
+  return {db,start,run,poll,load,clearAll,deskSession,pending:()=>outbox.length}}
 
-/* ---------- Google sign-in (Google Identity Services) ---------- */
+/* ---------- Google sign-in (Google Identity Services) ----------
+   In a browser the token is the Google sign-in itself (an hour long, renewed quietly by Google). In the Windows program it
+   is the session the server gave the program (deskSession in server/Code.gs), kept by the program in Windows' protected
+   storage rather than in the page's own storage. */
 let TOKEN=null,TOKEN_EXP=0,gisReady=null,credWaiters=[],AFTER_SIGNIN=null;
 const jwtExp=t=>{try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp*1000}catch(e){return 0}};
-try{const s=JSON.parse(localStorage.getItem('sots-token')||'null');if(s&&s.exp>Date.now()+60000){TOKEN=s.t;TOKEN_EXP=s.exp}}catch(e){}
-function forgetToken(){TOKEN=null;TOKEN_EXP=0;try{localStorage.removeItem('sots-token')}catch(e){}}
-function loadGis(){return gisReady||(gisReady=new Promise((res,rej)=>{
+const tokenKept={get(){try{return DESK?DESK.loadSession():localStorage.getItem('sots-token')}catch(e){return null}},
+  set(v){try{DESK?DESK.saveSession(v):localStorage.setItem('sots-token',v)}catch(e){}},
+  clear(){try{DESK?DESK.clearSession():localStorage.removeItem('sots-token')}catch(e){}}};
+try{const s=JSON.parse(tokenKept.get()||'null');if(s&&s.exp>Date.now()+60000){TOKEN=s.t;TOKEN_EXP=s.exp}}catch(e){}
+function forgetToken(){TOKEN=null;TOKEN_EXP=0;tokenKept.clear()}
+function gisScript(){return new Promise((res,rej)=>{
     if(window.google&&google.accounts&&google.accounts.id)return res();
-    const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>{gisReady=null;rej(new Error('Google sign-in could not load. Check the connection.'))};document.head.appendChild(s)})
+    const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error('Google sign-in could not load. Check the connection.'));document.head.appendChild(s)})}
+function loadGis(){return gisReady||(gisReady=gisScript().catch(e=>{gisReady=null;throw e})
   .then(()=>google.accounts.id.initialize({client_id:APP_CONFIG.clientId,callback:onCredential,auto_select:true,cancel_on_tap_outside:false,itp_support:true,use_fedcm_for_prompt:true,hd:APP_CONFIG.domain||undefined})))}
-function onCredential(resp){if(!resp||!resp.credential)return;TOKEN=resp.credential;TOKEN_EXP=jwtExp(TOKEN);
-  try{localStorage.setItem('sots-token',JSON.stringify({t:TOKEN,exp:TOKEN_EXP}))}catch(e){}
+function onCredential(resp){if(!resp||!resp.credential)return;setToken(resp.credential,jwtExp(resp.credential))}
+function setToken(t,exp){TOKEN=t;TOKEN_EXP=exp;
+  tokenKept.set(JSON.stringify({t:TOKEN,exp:TOKEN_EXP}));
   credWaiters.splice(0).forEach(f=>f(TOKEN));
   if(SIGNIN_NEEDED){SIGNIN_NEEDED=false;updateSync();scheduleRender()}
   if(AFTER_SIGNIN){const f=AFTER_SIGNIN;AFTER_SIGNIN=null;f()}else if(API)API.poll()}
 async function getToken(){
   if(TOKEN&&TOKEN_EXP>Date.now()+60000)return TOKEN;
-  if(SIGNIN_NEEDED)return null;
+  if(SIGNIN_NEEDED||DESK)return null; /* the Windows program cannot renew quietly: the person signs in again from the banner */
   try{await loadGis()}catch(e){return null}
   return new Promise(res=>{const first=!credWaiters.length;credWaiters.push(res);
     if(first)try{google.accounts.id.prompt()}catch(e){}
     setTimeout(()=>{const i=credWaiters.indexOf(res);if(i>=0){credWaiters.splice(i,1);res(null)}},8000)})}
 function needSignIn(){if(!SIGNIN_NEEDED){SIGNIN_NEEDED=true;updateSync();scheduleRender()}}
-function renderSignInButton(el){loadGis().then(()=>{el.innerHTML='';google.accounts.id.renderButton(el,{theme:'outline',size:'large',text:'signin_with',shape:'pill'})}).catch(e=>{el.textContent=e.message})}
+/* The Windows program: its Sign in button opens the normal browser (Google refuses to sign in inside a program's window),
+   the browser hands the Google sign-in back to the program, and the server swaps it for the program's own session. */
+let DESK_BUSY=false;
+function deskSignInButton(el){
+  el.innerHTML=`<span style="display:inline-flex;flex-direction:column;gap:8px;align-items:center"><button class="btn pri" type="button">Sign in with Google</button><span class="meta" role="status" style="max-width:420px">${DESK_BUSY?'Your browser has opened. Sign in there, then come back to this window.':'Your browser opens for the sign-in, then you come back here.'}</span></span>`;
+  const b=el.querySelector('button'),note=el.querySelector('[role=status]');
+  b.onclick=async()=>{DESK_BUSY=true;b.textContent='Open the browser again';note.textContent='Your browser has opened. Sign in there, then come back to this window.';
+    try{const r=await DESK.signIn();if(!r||!r.ok){if(r&&r.code==='replaced')return; /* the button was pressed again: the newer try is the one that counts */
+        throw {code:'signin',message:r&&r.message}}
+      note.textContent='Signed in. Connecting…';
+      const s=await (API||makeApiDb()).deskSession(r.token);DESK_BUSY=false;setToken(s.token,+s.exp)}
+    catch(e){DESK_BUSY=false;if(e&&e.code==='device')return;b.textContent='Sign in with Google';
+      note.textContent=/Unknown request/.test(e&&e.message||'')?'The HATS server needs updating before this program can sign in. Tell your instructor or a manager.':e&&e.code==='unavailable'?'No connection. Connect to the internet, then sign in.':(e&&e.message)||'The sign-in did not finish. Try again.'}}}
+function renderSignInButton(el){if(DESK)return deskSignInButton(el);loadGis().then(()=>{el.innerHTML='';google.accounts.id.renderButton(el,{theme:'outline',size:'large',text:'signin_with',shape:'pill'})}).catch(e=>{el.textContent=e.message})}
 async function signOut(){const n=API?API.pending():0;
   if(!await ask({title:'Sign out of this device?',body:(n?`<b>${n} change${n>1?'s have':' has'} not synced yet and will be lost.</b> Connect to the internet and wait for them to sync first.\n\n`:'')+'This removes the records stored on this device. Everything already synced stays in Google Drive.',ok:'Sign out',danger:true}))return;
   try{if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect()}catch(e){}
+  if(DESK&&TOKEN&&API)try{await API.run('endSession')}catch(e){} /* ends the program's session on the server too */
   forgetToken();try{localStorage.removeItem(exAttKey());localStorage.removeItem('sots-session')}catch(e){}if(API)await API.clearAll();location.reload()}
 function showSignIn(msg){$('#view').innerHTML=`<div class="card" style="max-width:520px;margin:40px auto;text-align:center">
   <img class="signlogo" src="${LOGO}" alt="Human-Services Applied Training Simulator. Applied Learning for Person-Centered Support." width="400" height="216"><p style="margin:0 0 4px"><b>Practise human services shifts with fictional scenarios.</b></p><p class="meta" style="margin:0 auto 10px;max-width:420px">Build skills in listening, respecting people’s choices, making decisions with them, and documenting what matters.</p>
   <h1 style="font-size:20px">Sign in</h1><p class="sub" style="margin:6px auto 16px">Use your ${esc(APP_CONFIG.domain||'organization')} Google account. After the first sign-in, this device keeps working even without internet.</p>
-  ${msg?`<div class="infob warn" style="text-align:left;margin-bottom:14px">${esc(msg)}</div>`:''}<div id="gisMain" style="display:flex;justify-content:center;min-height:44px"></div></div>`;
+  ${msg?`<div class="infob warn" style="text-align:left;margin-bottom:14px">${esc(msg)}</div>`:''}<div id="gisMain" style="display:flex;justify-content:center;min-height:44px"></div>
+  ${PROGRAM_URL?`<p class="meta" style="margin:18px auto 0;max-width:420px">On a Windows computer you can also <a href="${esc(PROGRAM_URL)}">download the HATS program</a> and sign in there with the same account.</p>`:''}</div>`;
   renderSignInButton($('#gisMain'))}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL_PROMPT=e;if(cur==='setup')scheduleRender()});
+
+/* The browser half of the Windows program's sign-in. The program opens this copy with ?desktop=<port>#<code>. After the
+   Google sign-in, this page passes it to the program, which is listening on this computer only (127.0.0.1) and checks
+   the code. The sign-in travels in the part of the address after #, which is never sent over the network. */
+function deskHandoff(){let port=0,code='';try{const q=new URLSearchParams(location.search).get('desktop');if(q===null)return false;port=+q;code=(location.hash||'').slice(1)}catch(e){return false}
+  const ok=Number.isInteger(port)&&port>=1024&&port<=65535&&/^[A-Za-z0-9_-]{32,64}$/.test(code);
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  $('#view').innerHTML=`<div class="card" style="max-width:520px;margin:40px auto;text-align:center">
+  <img class="signlogo" src="${LOGO}" alt="Human-Services Applied Training Simulator. Applied Learning for Person-Centered Support." width="400" height="216">
+  <h1 style="font-size:20px">Sign in to the HATS program</h1>
+  ${ok?`<p class="sub" style="margin:6px auto 16px">The HATS program on this computer sent you here to sign in. Use your ${esc(APP_CONFIG.domain||'school or organization')} Google account, and this page hands the sign-in back to the program.</p>
+  <div class="infob" style="text-align:left;margin-bottom:14px">Only continue if you just chose <b>Sign in with Google</b> in the HATS program. If you did not, close this tab.</div>
+  <div id="gisMain" style="display:flex;justify-content:center;min-height:44px"></div>`
+  :`<div class="infob warn" style="text-align:left">This sign-in link is not complete. Go back to the HATS program and choose <b>Sign in with Google</b> again.</div>`}</div>`;
+  if(!ok)return true;const el=$('#gisMain');
+  gisScript().then(()=>{google.accounts.id.initialize({client_id:APP_CONFIG.clientId,nonce:code,auto_select:false,cancel_on_tap_outside:false,itp_support:true,hd:APP_CONFIG.domain||undefined,
+      callback:r=>{if(!r||!r.credential)return;el.textContent='Signed in. Returning to the HATS program…';location.replace('http://127.0.0.1:'+port+'/#'+code+'.'+r.credential)}});
+    el.innerHTML='';google.accounts.id.renderButton(el,{theme:'outline',size:'large',text:'signin_with',shape:'pill'})}).catch(e=>{el.textContent=e.message});
+  return true}
 
 async function bootApi(){
   MODE='api';
@@ -177,6 +224,7 @@ async function bootApi(){
       document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});setInterval(check,30*60*1000)}).catch(()=>{})}}
 
 (async function boot(){
+  if(CLASS_COPY&&!DESK&&deskHandoff()){MODE='api';return} /* signing in for the Windows program: nothing else starts on this page */
   if(CLASS_COPY&&!SANDBOX){await bootApi();return} /* blank settings: simulator, everything stays in this browser */
   if(window.google&&google.script&&google.script.run){
     MODE='gas';const g=makeGasDb();

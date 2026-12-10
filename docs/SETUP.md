@@ -123,6 +123,7 @@ The app files contain no participant data. Records live only in Google Drive and
 - **Approving a device:** sign the site account in on the work laptop, desktop or phone. It shows **This device needs to be approved** and a code such as `K7QX-2FMB`. A supervisor or manager of the site opens **This site → Devices**, checks the code matches, and chooses **Approve** (giving it a name like *Office laptop* or *Site phone*). Or they can sign in on that device with their own account and choose **Approve this device**, then sign out so the site account can sign in.
 - **Removing a device** (lost, replaced, retired): **This site → Devices → Remove**. It stops working at once, and its stored records are cleared the next time it connects.
 - Approved devices are listed on the **Devices** tab of the central sheet.
+- Sign-ins from the Windows program are listed on the **Sessions** tab, one row per person and computer, as a fingerprint that cannot be used to sign in. Delete a row to end that sign-in. See [DESKTOP.md](DESKTOP.md).
 - Approve only the organization's **work laptops, desktops and phones**. Never approve a personal device or a tablet. The approval dialog warns when a device reports itself as a tablet.
 - Clearing the browser's data or reinstalling the app gives a device a new code, so it needs approving again.
 

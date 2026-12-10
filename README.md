@@ -19,6 +19,7 @@ The same code can also run as a shared, multi-device system with its own server 
 | [docs/CLASSROOM.md](docs/CLASSROOM.md) | Instructors and students: roles, setting up a class, adding and removing students |
 | [docs/SITE-SETUP.md](docs/SITE-SETUP.md) | Adding a site, a manager, staff or a device (about 30 minutes per site) |
 | [docs/SETUP.md](docs/SETUP.md) | Setting it up from nothing, and how every part works |
+| [docs/DESKTOP.md](docs/DESKTOP.md) | The Windows program: installing it, how its sign-in works, building and releasing it |
 | [docs/STORAGE.md](docs/STORAGE.md) | Options for moving off Google Sheets and Drive |
 
 ## Repository layout
@@ -33,9 +34,12 @@ The same code can also run as a shared, multi-device system with its own server 
 | `assets/` | The wordmark and the app icons |
 | `tests/server/` | Server tests run against a mock of Google's services: `node tests/server/gastest.js server/Code.gs` |
 | `tests/app/check.js` | Checks a built app parses and has every file it needs |
+| `desktop/` | The Windows program: the class copy in its own window, with its own sign-in. See [docs/DESKTOP.md](docs/DESKTOP.md) |
+| `tests/desktop/` | Tests for the program's sign-in hand-off: `node tests/desktop/signin.test.js` |
 | `build.py` | Builds `dist/` from the above: `python build.py` |
 | `dist/` | Build output, not committed: `dist/app/` (the published app), `HATS-Offline.html` (an emergency single-device copy) and `HATS-Shared.html` |
 | `.github/workflows/pages.yml` | On every push to `main`: tests, builds and publishes `dist/app/` to GitHub Pages |
+| `.github/workflows/desktop.yml` | When `desktop/` changes on `main`: builds the Windows installer and publishes it as a release |
 
 ## Making a change
 

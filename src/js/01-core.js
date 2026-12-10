@@ -8,6 +8,11 @@ const SERVER_API_NEEDED={{SERVER_API}};let SERVER_API_SEEN=null;
    class copy, the app runs as a practice site held in this browser, with its own storage keys, so nothing written in
    an exercise can reach the class's site records. See src/js/19c-class-exercise.js. */
 const CLASS_COPY=!!(window.APP_CONFIG&&window.APP_CONFIG.apiUrl);
+/* Set only inside the Windows program (desktop/), which shows the class copy in its own window. The program opens the
+   normal browser for Google sign-in and keeps the session the server gives it. See the sign-in section of 20-boot.js. */
+const DESK=window.HATS_DESKTOP||null;
+/* Where to download the Windows program (programUrl in config.js). Shown in the browser only, never inside the program. */
+const PROGRAM_URL=(()=>{const u=window.APP_CONFIG&&window.APP_CONFIG.programUrl;return !DESK&&typeof u==='string'&&u.startsWith('https://')?u:''})();
 const SANDBOX=(()=>{if(!CLASS_COPY)return false;try{return !!JSON.parse(localStorage.getItem('sots-class-exercise-run-v1')||'null')}catch(e){return false}})();
 /* =========================================================
    HATS (previously SOTS, Site Operations Training Simulator) — shared site documentation

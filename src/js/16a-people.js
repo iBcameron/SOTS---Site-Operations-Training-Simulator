@@ -20,7 +20,7 @@ function renderPeople(v){
   const roles=isTop()?(CLASSROOM?['Facilitator','Supervisor','Viewer','Administrator']:['Facilitator','Supervisor','Viewer','Manager','Administrator']):['Facilitator','Supervisor','Viewer'];
   if(PEOPLE===null&&!PEOPLE_ERR)loadPeople();
   const rows=(PEOPLE||[]).slice().sort((a,b)=>a.email.localeCompare(b.email));
-  v.innerHTML=`<h1>Students &amp; Access</h1><p class="sub">Add people to your sites by email. They sign in with that Google account and see only the sites listed for them.</p>
+  v.innerHTML=`<h1>Students &amp; Access</h1><p class="sub">Add people to your sites by email. They sign in with that Google account and see only the sites listed for them.${PROGRAM_URL?` Students can work in a browser, or in the Windows program: <a href="${esc(PROGRAM_URL)}">download link to give them</a>.`:''}</p>
   <div class="card" style="margin-bottom:16px;max-width:980px"><b style="font-size:16px">Add people</b>
    <div class="fld" style="margin-top:8px"><label for="pp_emails">Email addresses</label><textarea id="pp_emails" rows="3" placeholder="One per line, or separated by commas. Paste a class list here."></textarea></div>
    <div class="grid g2"><div class="fld"><label for="pp_role">Role</label><select id="pp_role">${roles.map(r=>`<option value="${r}">${esc(roleName(r))}</option>`).join('')}</select><span class="hint">${CLASSROOM?'Students make and edit entries. Viewers can only read. Supervisors can also review reports.':''}</span></div>

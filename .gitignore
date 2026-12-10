@@ -15,3 +15,7 @@ Thumbs.db
 
 # Built by build.py (the GitHub workflow builds and publishes it)
 dist/
+
+# The Windows program: installed packages and the built installer (the GitHub workflow builds and publishes it)
+desktop/node_modules/
+desktop/dist/

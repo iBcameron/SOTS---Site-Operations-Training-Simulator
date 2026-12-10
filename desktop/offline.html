@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Human-Services Applied Training Simulator</title>
+<style>
+body{font:16px/1.5 system-ui,"Segoe UI",sans-serif;background:#f8f4e9;color:#1d2b33;display:grid;place-items:center;min-height:100vh;margin:0}
+main{background:#fff;border:1px solid #ded5c2;border-radius:14px;padding:28px 32px;max-width:480px;margin:16px;text-align:center}
+h1{font-size:20px;margin:0 0 8px;color:#00506b}p{margin:0 0 16px}
+button{font:inherit;font-weight:600;background:#00506b;color:#fff;border:0;border-radius:999px;padding:10px 22px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>No connection yet</h1>
+<p>The first time it opens, the Human-Services Applied Training Simulator needs the internet to load and to sign you in. After that it opens without a connection, and what you enter is kept on this computer until it can sync.</p>
+<button type="button" id="retry">Try again</button>
+<p id="note" role="status" style="margin:14px 0 0;color:#5a6a72;font-size:14px">It also tries again by itself when the connection is back.</p>
+</main>
+<script>
+document.getElementById('retry').onclick = function () { window.HATS_SHELL && window.HATS_SHELL.retry(); };
+window.addEventListener('online', function () { window.HATS_SHELL && window.HATS_SHELL.retry(); });
+setInterval(function () { if (navigator.onLine) window.HATS_SHELL && window.HATS_SHELL.retry(); }, 15000);
+</script>
+</body>
+</html>

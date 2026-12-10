@@ -51,9 +51,10 @@ var FORMAL = { incidents: 'Incident Reports', wellness: 'Room Wellness Checks', 
   escalations: 'Resident Escalations' };
 var COLLECTION_RE = /^((log|arch)-[a-z]+|inv-[A-Za-z0-9_-]+|config|checks|sites\/[A-Za-z0-9_-]+\/(staff|participants|schedule))$/;
 var ID_RE = /^[A-Za-z0-9_\-.~:@+]{1,200}$/;
-var SERVER_API = 7; // raise by one whenever the app needs something new from this server (build.py builds it into the app)
+var SERVER_API = 8; // raise by one whenever the app needs something new from this server (build.py builds it into the app)
 var REQ_EMAIL = null; // set per request from the verified Google sign-in
 var REQ_DEVICE = null; // {id, label} the app sends with every request (see Devices below)
+var REQ_SESSION = ''; // set when the request came from the Windows program on its own session (see Sessions below)
 
 /* ---------------- Web entry points ---------------- */
 
@@ -70,8 +71,9 @@ function doPost(e) {
     var req = JSON.parse(e.postData.contents);
     var fn = API_[req.fn];
     if (!fn) throw new Error('DENIED: Unknown request.');
-    REQ_EMAIL = verifyToken_(req.token);
     REQ_DEVICE = { id: /^[A-Za-z0-9_-]{20,64}$/.test(String(req.device || '')) ? String(req.device) : '', label: String(req.label || '').slice(0, 80) };
+    REQ_SESSION = '';
+    REQ_EMAIL = verifyToken_(req.token);
     out = { ok: true, result: fn.apply(null, req.args || []) };
   } catch (err) {
     out = { ok: false, error: String(err && err.message || err) };
@@ -82,6 +84,7 @@ function doPost(e) {
 /** Checks a Google sign-in (ID token) and returns the signed-in email. Results are cached until the token expires. */
 function verifyToken_(token) {
   if (!token) throw new Error('AUTH: Sign in to continue.');
+  if (String(token).indexOf('hs1.') === 0) return sessionEmail_(String(token));
   if (!OAUTH_CLIENT_ID) throw new Error('DENIED: The server is missing its OAuth client ID. See SETUP.md.');
   var cache = CacheService.getScriptCache();
   var key = 'tok_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, token)).slice(0, 43);
@@ -119,6 +122,7 @@ function setup() {
   if (String(access.getRange(1, 5).getValue()) !== 'Site account') access.getRange(1, 5).setValue('Site account').setFontWeight('bold');
   access.getRange('E2:E500').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Yes'], true).build());
   devicesTab_();
+  sessionsTab_();
   // Roles, lowest to highest: Viewer, Facilitator, Supervisor, Manager, Administrator, Developer. Re-applied on every run.
   access.getRange('B2:B500').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Developer', 'Administrator', 'Manager', 'Supervisor', 'Facilitator', 'Viewer'], true).build());
   ['Setup', 'Removed'].forEach(function (n) { tabByName_(ss, n); });
@@ -260,6 +264,88 @@ function deviceGate_(u) {
   throw new Error('DEVICE: ' + why + '||' + deviceCode_(id));
 }
 function devCanSite_(u, site) { return siteOk_(allowedIds_(u), site); }
+/* ---------------- Sessions: how the Windows program stays signed in ----------------
+   Google does not allow its sign-in inside a program's own window, and a Google sign-in lasts one hour. So the program
+   sends the person to the app in their normal browser to sign in with Google, then asks here for a session of its own
+   (deskSession). The session is a long random value the program keeps in Windows' protected storage and sends in place
+   of the Google sign-in. Only a fingerprint of it is kept here, on the Sessions tab, so the tab cannot be used to sign in.
+   A session proves who is asking and nothing else: every request still checks the Access tab (and, at a workplace, the
+   device). It ends after SESSION_DAYS, when the person signs out, or when its row is deleted from the Sessions tab. */
+var SESSION_DAYS = 30;
+var SESSION_MAX = 5; // per account; the oldest is ended when a sixth is started
+var SESS_COLS = ['Key', 'Email', 'Device ID', 'Device', 'Started', 'Ends'];
+function sessionsTab_() {
+  var ss = central_(), sh = ss.getSheetByName('Sessions');
+  if (!sh) {
+    sh = ss.insertSheet('Sessions');
+    sh.getRange(1, 1, 1, SESS_COLS.length).setValues([SESS_COLS]).setFontWeight('bold').setBackground('#efe2d4');
+    sh.setFrozenRows(1);
+    warnProtect_(sh);
+  }
+  return sh;
+}
+function sessionKey_(token) { return 'k' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, token)).slice(0, 43); }
+function forgetSessions_() { try { CacheService.getScriptCache().remove('tab_sessions'); } catch (e) {} }
+function sessionRows_(fresh) {
+  if (!fresh) return cachedRows_('tab_sessions', function () { return sessionRows_(true); });
+  var sh = central_().getSheetByName('Sessions');
+  if (!sh || sh.getLastRow() < 2) return [];
+  var ms = function (v) { var d = v instanceof Date ? v : new Date(v); return isNaN(d.getTime()) ? 0 : d.getTime(); };
+  return sh.getRange(2, 1, sh.getLastRow() - 1, SESS_COLS.length).getValues().map(function (r, i) {
+    return { row: i + 2, key: String(r[0]).trim(), email: String(r[1]).trim().toLowerCase(), device: String(r[2]).trim(), started: ms(r[4]), ends: ms(r[5]) };
+  });
+}
+/** Who a program session belongs to. The session only works from the device it was started on. */
+function sessionEmail_(token) {
+  var gone = 'AUTH: Your sign-in has ended. Sign in again.';
+  if (!/^hs1\.[a-f0-9]{96}$/.test(token)) throw new Error(gone);
+  var key = sessionKey_(token), rows = sessionRows_(), hit = null;
+  for (var i = 0; i < rows.length; i++) if (rows[i].key === key) { hit = rows[i]; break; }
+  if (!hit || !hit.email || !(hit.ends > Date.now())) throw new Error(gone);
+  if (!REQ_DEVICE || !REQ_DEVICE.id || hit.device !== REQ_DEVICE.id) throw new Error(gone);
+  REQ_SESSION = key;
+  return hit.email;
+}
+/** Starts a session for the Windows program. Asked for with a fresh Google sign-in, never with another session. */
+function deskSession() {
+  if (REQ_SESSION) throw new Error('AUTH: Sign in with Google to start a new session.');
+  var u = user_(); // only accounts on the Access tab (and, at a workplace, on an approved device) get a session
+  var dev = REQ_DEVICE && REQ_DEVICE.id;
+  if (!dev) throw new Error('DENIED: This copy of the program is out of date. Install the latest version.');
+  var token = 'hs1.' + (Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').toLowerCase();
+  if (!/^hs1\.[a-f0-9]{96}$/.test(token)) throw new Error('The server could not start a session. Try again.');
+  var now = Date.now(), ends = now + SESSION_DAYS * 86400000;
+  withLock_(function () {
+    var sh = sessionsTab_(), rows = sessionRows_(true), drop = [], mine = [];
+    rows.forEach(function (r) {
+      if (!(r.ends > now) || (r.email === u.email && r.device === dev)) drop.push(r); // ended, or replaced by this one
+      else if (r.email === u.email) mine.push(r);
+    });
+    mine.sort(function (a, b) { return a.started - b.started; });
+    while (mine.length >= SESSION_MAX) drop.push(mine.shift());
+    drop.sort(function (a, b) { return b.row - a.row; }).forEach(function (r) { sessionDelete_(sh, r.row); });
+    sh.getRange(sh.getLastRow() + 1, 1, 1, SESS_COLS.length).setValues([[sessionKey_(token), u.email, dev, safe_(REQ_DEVICE.label || ''), new Date(now), new Date(ends)]]);
+    forgetSessions_();
+  });
+  return { token: token, exp: ends };
+}
+/** Signing out of the Windows program ends its session here too. */
+function endSession() {
+  var key = REQ_SESSION;
+  if (!key) return false;
+  withLock_(function () {
+    var sh = central_().getSheetByName('Sessions');
+    sessionRows_(true).filter(function (r) { return r.key === key; }).sort(function (a, b) { return b.row - a.row; }).forEach(function (r) { sessionDelete_(sh, r.row); });
+    forgetSessions_();
+  });
+  return true;
+}
+/* A sheet cannot lose its last unfrozen row, so the only row left is blanked instead. */
+function sessionDelete_(sh, row) {
+  if (sh.getLastRow() <= 2 && row === 2) sh.getRange(2, 1, 1, SESS_COLS.length).setValues([SESS_COLS.map(function () { return ''; })]);
+  else sh.deleteRow(row);
+}
+
 /** The Devices page: this device, and the devices of the sites this account may manage. */
 function devices() {
   var u = user_();
@@ -1072,7 +1158,7 @@ function writeDocCells_(sh, c, id, url, ts, iDoc, iUpd) {
    name in its folder before a new one is made.
    ===================================================================== */
 
-var CENTRAL_ONLY = { Access: true, Files: true, Devices: true }; // central tabs that are never sent to the app
+var CENTRAL_ONLY = { Access: true, Files: true, Devices: true, Sessions: true }; // central tabs that are never sent to the app
 var REG_ = null, BOOK_ = {};
 function central_() { return SpreadsheetApp.getActiveSpreadsheet(); }
 
@@ -1316,7 +1402,7 @@ function moveToSiteFiles() {
   withLock_(function () {
     central_().getSheets().forEach(function (sh) {
       var name = sh.getName();
-      if (left || /^(Access|Setup|Files|Removed|Devices|Other)$/.test(name) || sh.getLastRow() < 2) return;
+      if (left || /^(Access|Setup|Files|Removed|Devices|Sessions|Other)$/.test(name) || sh.getLastRow() < 2) return;
       if (Date.now() - started > 4 * 60 * 1000) { left = true; return; }
       var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
       var vals = sh.getRange(2, 1, sh.getLastRow() - 1, head.length).getValues(), bySite = {};
@@ -1707,7 +1793,7 @@ function exMark(site, id, json) {
 
 /* Functions the app may call (doPost). */
 var API_ = { whoami: whoami, changes: changes, put: put, remove: remove, archiveMove: archiveMove, archiveRestore: archiveRestore, archiveQuery: archiveQuery,
-  devices: devices, registerDevice: registerDevice, revokeDevice: revokeDevice, emailSchedule: emailSchedule, importRecords: importRecords,
+  devices: devices, registerDevice: registerDevice, revokeDevice: revokeDevice, deskSession: deskSession, endSession: endSession, emailSchedule: emailSchedule, importRecords: importRecords,
   people: people, setPerson: setPerson, removePerson: removePerson,
   docList: docList, docSave: docSave, docVerify: docVerify,
   exList: exList, exAssign: exAssign, exPulse: exPulse, exSubmit: exSubmit, exOpen: exOpen, exMark: exMark };

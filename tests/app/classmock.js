@@ -13,9 +13,14 @@ const ctx = vm.createContext(Object.assign({}, env.globals));
 vm.runInContext(fs.readFileSync(path.join(dir, 'Code.gs'), 'utf8'), ctx, { filename: 'Code.gs' });
 if (fs.existsSync(path.join(dir, 'Templates.gs'))) vm.runInContext(fs.readFileSync(path.join(dir, 'Templates.gs'), 'utf8'), ctx, { filename: 'Templates.gs' });
 const run = code => vm.runInContext(code, ctx);
-const fresh = () => run("REG_ = null; BOOK_ = {}; CacheService.getScriptCache().remove('tab_access'); CacheService.getScriptCache().remove('tab_devices');");
+const fresh = () => run("REG_ = null; BOOK_ = {}; CacheService.getScriptCache().remove('tab_access'); CacheService.getScriptCache().remove('tab_devices'); CacheService.getScriptCache().remove('tab_sessions');");
 ctx.ContentService = { createTextOutput: s => ({ setMimeType() { return this; }, getContent: () => s }), MimeType: { JSON: 'json' } };
-ctx.verifyToken_ = t => { const m = /^test:([a-z0-9.]+@class\.test)$/.exec(String(t || '')); if (!m) throw new Error('AUTH: Sign in to continue.'); return m[1]; };
+// A program session (hs1.…) goes through the real check. A made-up Google sign-in (a token in three parts whose middle part
+// names a class.test email) stands in for the sign-in the Windows program gets from the browser.
+ctx.verifyToken_ = t => { t = String(t || ''); if (t.indexOf('hs1.') === 0) return run('sessionEmail_')(t);
+  let m = /^test:([a-z0-9.]+@class\.test)$/.exec(t);
+  if (!m && /^[\w-]+\.[\w-]+\.[\w-]+$/.test(t)) { try { m = /^()([a-z0-9.]+@class\.test)$/.exec(JSON.parse(Buffer.from(t.split('.')[1], 'base64url').toString()).email); if (m) m = [0, m[2]]; } catch (e) {} }
+  if (!m) throw new Error('AUTH: Sign in to continue.'); return m[1]; };
 
 const central = new env.Spreadsheet('SOTS – Data');
 env.FILES[central.id].moveTo(env.ROOT.createFolder('SOTS'));

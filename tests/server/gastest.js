@@ -7,7 +7,7 @@ vm.runInContext(fs.readFileSync(process.argv[2], 'utf8'), ctx, { filename: 'Code
 const run = (code) => vm.runInContext(code, ctx);
 run('CLASSROOM = false');   // the workplace rules are tested first; the classroom tests at the end turn it on
 // each Apps Script request starts fresh; tests edit the Access and Devices tabs by hand, so the one-minute tab cache is cleared too
-const reset = () => run("REG_ = null; BOOK_ = {}; CacheService.getScriptCache().remove('tab_access'); CacheService.getScriptCache().remove('tab_devices');");
+const reset = () => run("REG_ = null; BOOK_ = {}; REQ_SESSION = ''; CacheService.getScriptCache().remove('tab_access'); CacheService.getScriptCache().remove('tab_devices'); CacheService.getScriptCache().remove('tab_sessions');");
 const DEV = 'devLaptopA123456789abcd', DEV2 = 'devPhone0123456789abcde';
 const as = (email, dev) => { reset(); ctx.REQ_EMAIL = email; ctx.REQ_DEVICE = { id: dev === undefined ? DEV : dev, label: 'Windows · Chrome' }; };
 let ok = 0; const t = (name, fn) => { fn(); ok++; console.log('ok -', name); };
@@ -661,6 +661,56 @@ t('exercises: a mark is hidden from the learner until it is returned, then the a
   assert.strictEqual(sh.rows.find(r => r[1] === R1)[head.indexOf('Score')], 5);
   ['teach@school.test', 'teach2@school.test', 'stu1@school.test', 'stu2@school.test', 'view@school.test'].forEach(e => run(`removePerson('${e}')`));
   run('CLASSROOM = false');
+});
+
+// ---- sessions for the Windows program ----
+const PC = 'pcProgram0123456789abcdef', PC2 = 'pcOther00123456789abcdef';
+const viaSession = (token, dev) => { reset(); ctx.REQ_DEVICE = { id: dev, label: 'Windows · HATS program' }; ctx.REQ_EMAIL = run(`verifyToken_(${JSON.stringify(token)})`); };
+const sessTab = () => central.getSheetByName('Sessions').rows.slice(1).filter(r => r[0]);
+t('program session: started with a Google sign-in, kept as a fingerprint, and tied to its device', () => {
+  as('m1@x.org', PC);
+  const s = run('deskSession()');
+  assert(/^hs1\.[a-f0-9]{96}$/.test(s.token) && s.exp > Date.now() + 29 * 86400000 && s.exp < Date.now() + 31 * 86400000);
+  assert.strictEqual(sessTab().length, 1);
+  assert(!JSON.stringify(sessTab()).includes(s.token.slice(4)), 'the session itself is not written to the sheet');
+  viaSession(s.token, PC);
+  assert.strictEqual(ctx.REQ_EMAIL, 'm1@x.org');
+  assert.strictEqual(run('whoami()').role, 'Manager', 'the Access tab still decides what the account may do');
+  assert.throws(() => run('deskSession()'), /Sign in with Google/, 'a session cannot start another session');
+  assert.throws(() => viaSession(s.token, PC2), /sign-in has ended/, 'copied to another device, it does not work');
+  assert.throws(() => viaSession('hs1.' + 'a'.repeat(96), PC), /sign-in has ended/);
+  assert.throws(() => viaSession('hs1.short', PC), /sign-in has ended/);
+});
+t('program session: signing in again replaces it, signing out ends it, and it runs out', () => {
+  as('m1@x.org', PC); const a = run('deskSession()');
+  assert.strictEqual(sessTab().length, 1, 'one session for this account on this device');
+  as('m1@x.org', PC); const b = run('deskSession()');
+  assert.strictEqual(sessTab().length, 1);
+  assert.throws(() => viaSession(a.token, PC), /sign-in has ended/);
+  viaSession(b.token, PC);
+  assert.strictEqual(run('endSession()'), true);
+  assert.strictEqual(sessTab().length, 0);
+  assert.throws(() => viaSession(b.token, PC), /sign-in has ended/);
+  as('m1@x.org', PC); const c = run('deskSession()');
+  central.getSheetByName('Sessions').rows.find(r => r[1] === 'm1@x.org')[5] = new Date(Date.now() - 1000);
+  assert.throws(() => viaSession(c.token, PC), /sign-in has ended/, 'past its end date');
+  as('m2@x.org', PC2); run('deskSession()');
+  assert.deepStrictEqual(sessTab().map(r => r[1]), ['m2@x.org'], 'ended sessions are cleared when the next one starts');
+  as('m2@x.org', PC2); assert.strictEqual(run('endSession()'), false, 'a Google sign-in has no session to end');
+});
+t('program session: only accounts on the access list get one, at most five each, and the tab never reaches the app', () => {
+  as('stranger@elsewhere.test', PC);
+  assert.throws(() => run('deskSession()'), /not on the HATS access list/);
+  as('pf@x.org', PC);
+  assert.throws(() => run('deskSession()'), /personal account/, 'workplace rules for staff devices still apply');
+  as('m1@x.org', '');
+  assert.throws(() => run('deskSession()'), /out of date/);
+  for (let i = 0; i < 7; i++) { as('m1@x.org', 'pcNumber' + i + '0123456789abcdef'); run('deskSession()'); }
+  assert.strictEqual(sessTab().filter(r => r[1] === 'm1@x.org').length, 5);
+  assert(!sessTab().some(r => r[2] === 'pcNumber00123456789abcdef'), 'the oldest was ended');
+  as('boss@x.org');
+  assert(!JSON.stringify(run('changes(0)')).includes('pcNumber6'), 'Sessions stays on the server');
+  central.getSheetByName('Sessions').rows.splice(1);
 });
 
 console.log(ok + ' tests passed');

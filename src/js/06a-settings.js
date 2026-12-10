@@ -24,7 +24,12 @@ function siteTerms(){const s=site()||{},d=SETTINGS[siteSetting()],t=s.terms||{};
 /* Pages that run a workplace rather than teach a shift. Hidden at every site until someone who can edit the site turns them on. */
 const OPS_PAGES=['schedule','schedreq','schedpref','rent','parking','pets','requisitions','inventory','archive','foodbank','guestunit'];
 const opsOn=()=>!!(site()||{}).ops;
-const hiddenPages=()=>{const h=(site()||{}).hidden||[];return opsOn()?h:h.concat(OPS_PAGES)};
+/* Pages for the people who run a site: the occupancy census, the intake list, escalation records, the no-trespass list and the
+   safety audit. In a class, students do not see them unless the instructor turns them on for the site. Supervisors and up always do. */
+const MGMT_PAGES=['site','intakes','escalations','trespass','safetyaudit'];
+const mgmtHidden=()=>CLASSROOM&&(RANK[ROLE]??0)<RANK.Supervisor&&!(site()||{}).mgmt;
+const mgmtOnly=id=>mgmtHidden()&&MGMT_PAGES.includes(id)&&!((site()||{}).hidden||[]).includes(id); /* hidden only because the reader is a student */
+const hiddenPages=()=>{let h=(site()||{}).hidden||[];if(!opsOn())h=h.concat(OPS_PAGES);return mgmtHidden()?h.concat(MGMT_PAGES):h};
 
 /* ---- Wording: swap "participant" and "unit" in the app's own labels for the site's words.
    Only headings, labels, buttons, menu items and help text are touched, never what someone typed. ---- */
@@ -52,6 +57,7 @@ function settingCardHTML(){if(!siteEditable())return'';const s=site(),t=siteTerm
     <div class="fld"><label for="st_unit">Their space is called (one / many)</label><div style="display:flex;gap:8px"><input id="st_unit" data-typed value="${esc(t.unit)}" aria-label="One space"><input id="st_units" data-typed value="${esc(t.units)}" aria-label="Many spaces"></div></div>
    </div>
    <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:14px 0 0"><input type="checkbox" id="st_ops" ${opsOn()?'checked':''} style="margin-top:3px"> <span data-typed><b>Show the operations pages at this site</b><br><span class="meta">Schedule builder, schedule requests and preferences, rent, parking, pets, requisitions, inventory and the archive. These run a workplace and are not needed for assignments, so they start hidden. Nothing in them is deleted.</span></span></label>
+   ${CLASSROOM?`<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:14px 0 0"><input type="checkbox" id="st_mgmt" ${s.mgmt?'checked':''} style="margin-top:3px"> <span><b>Let students open the management pages at this site</b><br><span class="meta">The occupancy census (Participants &amp; Units), intakes, escalation records, the no-trespass list and the monthly safety audit. These are a supervisor's or manager's work, so students do not see them unless you tick this. You always see them. Nothing in them is deleted.</span></span></label>`:''}
    <b style="display:block;margin:14px 0 4px">Forms and pages shown at this site</b>
    <p class="meta" style="margin:0 0 8px">Untick anything this site doesn't use. Entries already made are kept and come back if the form is turned on again.</p>
    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 14px">${pages.map(([id,l])=>`<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" data-page="${id}" ${hid.includes(id)?'':'checked'}> <span data-typed>${esc(l)}</span></label>`).join('')}</div>
@@ -61,4 +67,5 @@ function bindSettingCard(){const c=$('#settingCard');if(!c)return;const k=curSit
   const term=(id,f)=>{$(id).onchange=e=>cfgSave(()=>{const s=CFG.sites[k];s.terms=Object.assign({},s.terms,{[f]:e.target.value.trim().toLowerCase()})},'Wording saved')};
   term('#st_person','person');term('#st_people','people');term('#st_unit','unit');term('#st_units','units');
   $('#st_ops').onchange=e=>cfgSave(()=>{const s=CFG.sites[k];if(e.target.checked)s.ops=true;else delete s.ops},e.target.checked?'Operations pages shown':'Operations pages hidden');
+  if($('#st_mgmt'))$('#st_mgmt').onchange=e=>cfgSave(()=>{const s=CFG.sites[k];if(e.target.checked)s.mgmt=true;else delete s.mgmt},e.target.checked?'Students can open the management pages':'Management pages hidden from students');
   c.querySelectorAll('[data-page]').forEach(b=>b.onchange=()=>cfgSave(()=>{const s=CFG.sites[k],h=new Set(s.hidden||[]);b.checked?h.delete(b.dataset.page):h.add(b.dataset.page);s.hidden=[...h]},b.checked?'Form turned on':'Form turned off'))}

@@ -59,9 +59,9 @@ function shiftFacts(Tick){const u=units(),t=today();const wo=siteRecs('workorder
     wo:wo.length,woUrgent:wo.filter(r=>/^1|^2/.test(r.severity||'')).length,newInt:siteRecs('intakes').filter(r=>r.status==='New Inquiry').length,
     visIn:siteRecs('visitors').filter(r=>!r.timeOut).length,out,fu:siteRecs('notes').filter(r=>r.followUp==='Yes'&&r.followUpStatus!=='Resolved').length,ho:siteRecs('handoff').filter(r=>r.status==='Pending').length,Tick:Tick||(()=>'')}}
 const settingRows=Tick=>{const s=SETTING_SHIFT[siteSetting()];return s?s.rows(shiftFacts(Tick)):[]};
-function quickViewHTML(){const s=SETTING_SHIFT[siteSetting()];if(!s)return'';const items=s.quick(shiftFacts()).filter(([,n,,pg])=>n!=null&&pageOk(pg));if(!items.length)return'';
+function quickViewHTML(){const s=SETTING_SHIFT[siteSetting()];if(!s)return'';const items=s.quick(shiftFacts()).filter(([,n,,pg])=>n!=null&&(pageOk(pg)||mgmtOnly(pg)));if(!items.length)return''; /* a student still sees the counts for a management page, without the way in */
   return `<section class="panel"><div class="pad"><div class="eyebrow">Site glance</div><h2>${esc(SETTINGS[siteSetting()].l)}</h2>
-   <div class="qv glance">${items.map(([l,n,c,pg])=>`<button type="button" class="qvi ${c||''}" data-go="${pg}"><span class="qvn">${n}</span><span class="qvl">${esc(l)}</span></button>`).join('')}</div>
+   <div class="qv glance">${items.map(([l,n,c,pg])=>{const open=pageOk(pg),tag=open?'button':'div';return `<${tag} class="qvi ${c||''}"${open?` type="button" data-go="${pg}"`:''}><span class="qvn">${n}</span><span class="qvl">${esc(l)}</span></${tag}>`}).join('')}</div>
    <p class="meta" style="margin:8px 0 0">Counts only. Open a tile to see the records your role may read.</p></div></section>`}
 /* Shift Tasks: the housing list for transitional sites, a general list elsewhere, plus the setting's own section. */
 const GENERAL_TASKS={

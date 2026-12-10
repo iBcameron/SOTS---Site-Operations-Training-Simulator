@@ -72,7 +72,9 @@ const env = {
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     CacheService: { getScriptCache: () => ({ get: k => cache[k] || null, put: (k, v) => { cache[k] = v; }, remove: k => { delete cache[k]; } }) },
     Session: { getEffectiveUser: () => ({ getEmail: () => OWNER }), getActiveUser: () => ({ getEmail: () => '' }), getScriptTimeZone: () => 'UTC' },
-    Utilities: { formatDate: (d) => d.toISOString().slice(0, 10) },
+    Utilities: { formatDate: (d) => d.toISOString().slice(0, 10), getUuid: () => require('crypto').randomUUID(), DigestAlgorithm: { SHA_256: 'sha256' },
+      computeDigest: (alg, text) => [...require('crypto').createHash(alg).update(String(text)).digest()],
+      base64EncodeWebSafe: bytes => Buffer.from(bytes).toString('base64').replace(/\+/g, '-').replace(/\//g, '_') },
     ScriptApp: { getProjectTriggers: () => triggers.slice(), deleteTrigger: t => triggers.splice(triggers.indexOf(t), 1), newTrigger: fn => { const t = { fn, getHandlerFunction: () => fn }; const b = new Proxy({}, { get: (x, k) => k === 'create' ? () => { triggers.push(t); return t; } : () => b }); return b; } },
     DocumentApp: {}
   }

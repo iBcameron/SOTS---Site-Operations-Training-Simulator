@@ -1,0 +1,57 @@
+{
+  "name": "hats",
+  "productName": "HATS",
+  "version": "1.0.0",
+  "description": "Human-Services Applied Training Simulator for Windows",
+  "author": "Cameron Human Services Technologies",
+  "license": "SEE LICENSE IN ../LICENSE",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "hats": {
+    "appUrl": "https://ibcameron.github.io/SOTS---Site-Operations-Training-Simulator/live/",
+    "downloadUrl": "https://github.com/iBcameron/SOTS---Site-Operations-Training-Simulator/releases/latest"
+  },
+  "build": {
+    "appId": "ca.cameronhst.hats",
+    "productName": "HATS",
+    "copyright": "Cameron Human Services Technologies",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "signin.js",
+      "preload.js",
+      "offline.html",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "../assets/icons/icon-512.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "HATS-Setup.exe",
+      "shortcutName": "HATS",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

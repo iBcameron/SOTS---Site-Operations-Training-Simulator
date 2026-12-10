@@ -1,0 +1,51 @@
+# Builds the installer for the Windows program (desktop/) and publishes it as a GitHub Release.
+# The link to give students always points at the newest one:
+#   https://github.com/<owner>/<repository>/releases/latest/download/HATS-Setup.exe
+# Runs when desktop/ changes on main. To publish a new version, raise "version" in desktop/package.json and push;
+# pushing without raising it replaces the installer on the release for that version.
+# To run it by hand: Actions → "Build the Windows program" → Run workflow.
+# The installer is not code-signed, so Windows shows a "Windows protected your PC" notice the first time (see docs/DESKTOP.md).
+name: Build the Windows program
+
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', 'assets/icons/**', 'tests/desktop/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop
+  cancel-in-progress: true
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sign-in tests
+        run: node tests/desktop/signin.test.js
+      - name: Install build tools
+        working-directory: desktop
+        run: npm ci
+      - name: Build the installer
+        working-directory: desktop
+        run: npm run dist
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./desktop/package.json').version")
+          tag="program-v$version"
+          notes="Installer for the Human-Services Applied Training Simulator on Windows 10 and 11. Download HATS-Setup.exe and open it. Windows may show a notice that it does not recognize the program: choose More info, then Run anyway. Sign in with the Google account your instructor added."
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" desktop/dist/HATS-Setup.exe --clobber
+          else
+            gh release create "$tag" desktop/dist/HATS-Setup.exe --target "$GITHUB_SHA" --title "Human-Services Applied Training Simulator for Windows $version" --notes "$notes" --latest
+          fi

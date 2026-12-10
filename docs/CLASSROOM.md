@@ -30,7 +30,7 @@ An instructor needs at least one site to start with. After that, every site they
 3. **Add residents, units and staff** under **This site**.
 4. **Add the students** under **This site → Students & Access**. Paste the class list of email addresses, tick the site, and select **Add to these sites**.
 
-Students sign in at the `/live/` address with the Google account for that email. They land on **My Sites** and see only the sites they were added to.
+Students sign in at the `/live/` address with the Google account for that email. They land on **My Sites** and see only the sites they were added to. On a Windows computer they can install the program instead and sign in with the same account; the download link is on **Students & Access** and on the sign-in page. See [DESKTOP.md](DESKTOP.md).
 
 ## Exercises for a class
 
@@ -66,6 +66,7 @@ A student can replace a hand-in until you return the mark. After that the attemp
 ### What students see
 
 - Their own assignments and attempts only. Never another student's work.
+- Not the management pages: the occupancy census (Participants & Units), intakes, escalation records, the no-trespass list and the monthly safety audit. Tick **Let students open the management pages at this site** under **This site → Site Info** to show them at one site. The counts on the Today page stay visible either way.
 - A mark only after you return it.
 - No instructor guide, no "what to look for" notes and no scoring examples. (These are hidden in the class copy's screens. They are not secret: the same notes are in the public practice copy.)
 - **Start practice** on any exercise, under **Practise on your own**, makes an attempt that stays on their device and is not sent to you.
