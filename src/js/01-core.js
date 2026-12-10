@@ -14,6 +14,8 @@ const DESK=window.HATS_DESKTOP||null;
 /* How the app looks on this device: the colour theme ('' follows the device's own setting). Kept apart from the site
    preferences so it survives signing out and loading a scenario. Changed on the Settings page. */
 const LOOK_KEY='sots-look-v1';let LOOK={theme:''};try{LOOK=Object.assign(LOOK,JSON.parse(localStorage.getItem(LOOK_KEY)||'{}'))}catch(e){}
+/* The signed-out screens (sign in, device approval, the program's hand-off) take the whole window: no menu, no top bar. */
+function gate(on){document.documentElement.classList.toggle('gate',!!on)}
 function saveLook(){try{localStorage.setItem(LOOK_KEY,JSON.stringify(LOOK))}catch(e){}}
 function applyLook(){const t=LOOK.theme==='light'||LOOK.theme==='dark'?LOOK.theme:'';if(t)document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme')}
 applyLook();

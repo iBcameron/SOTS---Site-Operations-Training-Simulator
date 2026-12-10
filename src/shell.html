@@ -6,6 +6,12 @@
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
+<!-- The Windows program's own title strip, shown when it fills the screen with no window frame. -->
+<div class="titlebar" id="titleBar" hidden>
+  <svg class="tbmark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="5" fill="#f8f4e9"/><rect x="6" y="4.5" width="3.6" height="11.5" rx=".8" fill="#00506b"/><rect x="14.4" y="4.5" width="3.6" height="11.5" rx=".8" fill="#00506b"/><rect x="8" y="8.7" width="8" height="3.2" rx=".5" fill="#00506b"/><rect x="6" y="17.6" width="12" height="1.9" rx=".95" fill="#ffc400"/></svg>
+  <span class="tbname">Human-Services Applied Training Simulator</span><span class="tbpage" id="tbPage"></span>
+  <span class="tbwin"><button type="button" id="winMin" aria-label="Minimize the program" title="Minimize"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1.5 6h9" stroke="currentColor" stroke-width="1.2" fill="none"/></svg></button><button type="button" class="x" id="winClose" aria-label="Close the program" title="Close"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m2 2 8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.2" fill="none"/></svg></button></span>
+</div>
 <div class="app">
   <a class="skip" href="#view" id="skipLink">Skip to the page content</a>
   <nav class="side" id="side" aria-label="Sections"></nav>
@@ -24,7 +30,6 @@
         <span class="shiftpill" id="shiftPill"></span>
         <span class="pill" id="rolePill" hidden></span>
         <span class="syncpill" id="sync"><i></i><span>Connecting…</span></span>
-        <span class="winbtns" id="winBtns" hidden><button type="button" class="winbtn" id="winMin" aria-label="Minimize the program" title="Minimize">&#x2013;</button><button type="button" class="winbtn x" id="winClose" aria-label="Close the program" title="Close">&#x2715;</button></span>
       </div>
     </header>
     <div class="wrap" id="view"><p class="meta">Loading site records…</p></div>

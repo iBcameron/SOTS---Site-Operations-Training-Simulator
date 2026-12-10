@@ -62,7 +62,7 @@ let DEVICE_BLOCK=null,DEVS=null;
 async function deviceBlocked(e){const first=!DEVICE_BLOCK;DEVICE_BLOCK={message:e.message,code:e.devCode||deviceCode(DEVICE_ID)};
   if(first){try{localStorage.removeItem('sots-session')}catch(x){}if(API)await API.clearAll()} /* nothing stays on a device that isn't allowed */
   showDeviceBlock()}
-function showDeviceBlock(){const b=DEVICE_BLOCK;$('#view').innerHTML=`<div class="card" style="max-width:560px;margin:40px auto;text-align:center">
+function showDeviceBlock(){const b=DEVICE_BLOCK;gate(true);$('#view').innerHTML=`<div class="card" style="max-width:560px;margin:40px auto;text-align:center">
   <img class="signlogo" src="${LOGO}" alt="Human-Services Applied Training Simulator. Applied Learning for Person-Centered Support." width="400" height="216">
   <h1 style="font-size:20px">This device needs to be approved</h1><p class="sub" style="margin:6px auto 12px">${esc(b.message)}</p>
   <p class="meta" style="margin:0">Device code</p><div style="font:700 30px/1.2 ui-monospace,Consolas,monospace;letter-spacing:3px;margin:4px 0 14px">${esc(b.code)}</div>
@@ -170,7 +170,7 @@ async function signOut(){const n=API?API.pending():0;
   try{if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect()}catch(e){}
   if(DESK&&TOKEN&&API)try{await API.run('endSession')}catch(e){} /* ends the program's session on the server too */
   forgetToken();try{localStorage.removeItem(exAttKey());localStorage.removeItem('sots-session')}catch(e){}if(API)await API.clearAll();location.reload()}
-function showSignIn(msg){$('#view').innerHTML=`<div class="card" style="max-width:520px;margin:40px auto;text-align:center">
+function showSignIn(msg){gate(true);$('#view').innerHTML=`<div class="card" style="max-width:520px;margin:40px auto;text-align:center">
   <img class="signlogo" src="${LOGO}" alt="Human-Services Applied Training Simulator. Applied Learning for Person-Centered Support." width="400" height="216"><p style="margin:0 0 4px"><b>Practise human services shifts with fictional scenarios.</b></p><p class="meta" style="margin:0 auto 10px;max-width:420px">Build skills in listening, respecting people’s choices, making decisions with them, and documenting what matters.</p>
   <h1 style="font-size:20px">Sign in</h1><p class="sub" style="margin:6px auto 16px">Use your ${esc(APP_CONFIG.domain||'organization')} Google account. After the first sign-in, this device keeps working even without internet.</p>
   ${msg?`<div class="infob warn" style="text-align:left;margin-bottom:14px">${esc(msg)}</div>`:''}<div id="gisMain" style="display:flex;justify-content:center;min-height:44px"></div>
@@ -184,7 +184,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL_PRO
 function deskHandoff(){let port=0,code='';try{const q=new URLSearchParams(location.search).get('desktop');if(q===null)return false;port=+q;code=(location.hash||'').slice(1)}catch(e){return false}
   const ok=Number.isInteger(port)&&port>=1024&&port<=65535&&/^[A-Za-z0-9_-]{32,64}$/.test(code);
   try{history.replaceState(null,'',location.pathname)}catch(e){}
-  $('#view').innerHTML=`<div class="card" style="max-width:520px;margin:40px auto;text-align:center">
+  gate(true);$('#view').innerHTML=`<div class="card" style="max-width:520px;margin:40px auto;text-align:center">
   <img class="signlogo" src="${LOGO}" alt="Human-Services Applied Training Simulator. Applied Learning for Person-Centered Support." width="400" height="216">
   <h1 style="font-size:20px">Sign in to the HATS program</h1>
   ${ok?`<p class="sub" style="margin:6px auto 16px">The HATS program on this computer sent you here to sign in. Use your ${esc(APP_CONFIG.domain||'school or organization')} Google account, and this page hands the sign-in back to the program.</p>

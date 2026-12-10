@@ -6,9 +6,10 @@
 const SIZES=[[.8,'Smallest (80%)'],[.9,'Small (90%)'],[1,'Standard (100%)'],[1.1,'Large (110%)'],[1.25,'Larger (125%)'],[1.5,'Largest (150%)']];
 const deskZoom=()=>!!(DESK&&DESK.setZoom&&DESK.getZoom);
 /* The Windows program fills the screen with no window frame unless the person chooses an ordinary window, so the app
-   draws Minimize and Close itself, at the right of the top bar, whenever the frame is missing. */
+   draws its own title strip, with Minimize and Close at the right, whenever the frame is missing. The strip sits above
+   forms and dialogs, so the way out is always in reach. */
 const deskWin=()=>!!(DESK&&DESK.getWindowed&&DESK.setWindowed&&DESK.minimize&&DESK.close);
-function syncWinButtons(){const b=$('#winBtns');if(b)b.hidden=!(deskWin()&&DESK.getWindowed()===false)}
+function syncWinButtons(){const b=$('#titleBar'),on=deskWin()&&DESK.getWindowed()===false;if(b)b.hidden=!on;document.documentElement.classList.toggle('hasbar',on)}
 if(deskWin()){syncWinButtons();window.addEventListener('resize',()=>setTimeout(syncWinButtons,150));
   $('#winMin').onclick=()=>DESK.minimize();
   $('#winClose').onclick=async()=>{if(document.querySelector('#scrim')&&!await ask({title:'Close HATS?',body:'The form you have open has not been saved. Closing now loses what you typed in it.',ok:'Close anyway',danger:true}))return;DESK.close()}}

@@ -141,7 +141,7 @@ function phoneBar(){let b=document.getElementById('pbar');
     b.onclick=e=>{const x=e.target.closest('[data-pb]');if(!x)return;const k=x.dataset.pb;if(k==='more'){const o=$('#side').classList.toggle('open');x.setAttribute('aria-expanded',o?'true':'false');if(o){const f=$('#side .nitem');if(f)f.focus()}return}$('#side').classList.remove('open');go(k);focusPage()};
     document.body.appendChild(b)}
   const n=pageOk('queue')?followQueue().filter(q=>q.urgent||q.overdue).length:0,inMore=!['dash','queue','exercise'].includes(cur);
-  b.innerHTML=[['dash','⌂','Today'],['queue','☑','Follow-ups'],['exercise','▶','Exercises'],['more','☰','More']].filter(([k])=>k==='more'||pageOk(k)).map(([k,i,l])=>{const on=k===cur||(k==='more'&&inMore);
+  b.innerHTML=[['dash',ico('dash'),'Today'],['queue',ico('queue'),'Follow-ups'],['exercise',ico('exercise'),'Exercises'],['more',ico('menu'),'More']].filter(([k])=>k==='more'||pageOk(k)).map(([k,i,l])=>{const on=k===cur||(k==='more'&&inMore);
     return `<button type="button" data-pb="${k}" class="${on?'on':''}"${on&&k!=='more'?' aria-current="page"':''}${k==='more'?` aria-expanded="${$('#side').classList.contains('open')}" aria-controls="side"`:''}><span class="pi" aria-hidden="true">${i}</span><span>${l}</span>${k==='queue'&&n?`<span class="cnt">${n}<span class="sr"> urgent or overdue</span></span>`:''}</button>`}).join('')}
 
 /* ---------------- Site search ----------------
