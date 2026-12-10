@@ -46,9 +46,10 @@ function renderSettings(v){const z=deskZoom()?+DESK.getZoom()||1:1,th=LOOK.theme
    signed in, whether anything is still waiting to sync, which version this is, and the time, because a full-screen
    program covers the Windows clock. Only the Windows program shows it; a browser has its own furniture. */
 function syncStatusBar(){const b=$('#statusBar');if(!b)return;const on=!!DESK;b.hidden=!on;document.documentElement.classList.toggle('inprogram',on);if(!on)return;
-  const me=typeof MY_UID==='string'?MY_UID:'',api=MODE==='api',n=typeof PENDING==='number'?PENDING:0;
-  $('#sbWho').textContent=api?(me?'Signed in as '+me+(ROLE?' · '+roleName(ROLE):''):'Not signed in'):'Practice copy · saved on this computer only';
-  $('#sbSync').textContent=api&&me?(n?n+' change'+(n>1?'s':'')+' waiting to sync':'Everything synced'):'';
+  /* The role, the sync light and the kind-of-copy label live down here in the program. The same elements are moved, so the code that keeps them current does not change. */
+  if(!b.querySelector('#sync')){const gap=$('#sbGap');for(const id of ['rolePill','sync','modePill']){const el=document.getElementById(id);if(el)b.insertBefore(el,gap)}}
+  const me=typeof MY_UID==='string'?MY_UID:'',api=MODE==='api';
+  $('#sbWho').textContent=api?(me?'Signed in as '+me:'Not signed in'):'Practice copy';
   $('#sbVer').textContent=DESK.version?'Version '+DESK.version:'';
   const d=new Date();$('#sbClock').textContent=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
 setTimeout(()=>{try{syncStatusBar()}catch(e){}},0);setInterval(()=>{try{syncStatusBar()}catch(e){}},15000);

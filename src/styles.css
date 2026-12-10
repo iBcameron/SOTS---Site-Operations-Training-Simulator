@@ -448,9 +448,18 @@ html.inprogram{--sb:28px}
 body{padding-bottom:var(--sb)}
 .statusbar{position:fixed;inset:auto 0 0 0;height:var(--sb);z-index:70;display:flex;align-items:center;padding:0 4px;background:var(--bar);color:#c4e3ea;font-size:12px;white-space:nowrap;user-select:none;-webkit-user-select:none}
 .sbi{padding:0 12px;overflow:hidden;text-overflow:ellipsis;min-width:0}.sbi:empty{display:none}
-.sbi+.sbi{border-left:1px solid rgba(255,255,255,.16)}
-.sbsp{flex:1}
-#sbWho{color:#f3fafc}
+.statusbar>*{flex:none}.statusbar>*+*{border-left:1px solid rgba(255,255,255,.16)}
+.statusbar [hidden]{display:none!important}
+.sbsp{flex:1 1 0!important;border:0!important}.sbsp+*{border-left:0}
+#sbWho{color:#f3fafc;flex:0 1 auto}
+/* The role, the sync light and the kind-of-copy label, moved down from the top bar: flat status items, coloured for the dark strip whatever the theme. */
+.statusbar .pill,.statusbar .modepill,.statusbar .syncpill{background:none;border-radius:0;border-top:0;border-right:0;border-bottom:0;box-shadow:none;padding:0 12px;font-size:12px;line-height:inherit;letter-spacing:0;text-transform:none;font-weight:400;color:inherit}
+.statusbar .pill{font-weight:650;color:#f3fafc}
+.statusbar .syncpill{display:inline-flex;align-items:center;gap:7px;color:#f3fafc}
+.statusbar .syncpill i{background:#9fb6bd}.statusbar .syncpill.live i{background:#a6dc5c}.statusbar .syncpill.warn i{background:#ffc94d}
+html.gate .statusbar .pill,html.gate .statusbar .modepill,html.gate .statusbar .syncpill{display:none}
+@media (max-width:1150px){#sbFict{display:none}}
+@media (max-width:900px){#sbVer{display:none}}
 .scrim,.dlg{bottom:var(--sb)}
 .toast{bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--sb))}
 .expill{bottom:calc(14px + var(--sb))}

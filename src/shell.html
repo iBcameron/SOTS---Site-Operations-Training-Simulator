@@ -35,11 +35,12 @@
     <div class="wrap" id="view"><p class="meta">Loading site records…</p></div>
   </main>
 </div>
-<!-- The Windows program's status bar: who is signed in, what is waiting to sync, and the time (full screen hides the Windows clock). -->
+<!-- The Windows program's status bar: who is signed in, their role, the sync light, the kind of copy, and the time (full screen hides the Windows clock).
+     In the program the role, the sync light and the kind-of-copy label are moved down here from the top bar; a browser has no status bar and keeps them up there. -->
 <div class="statusbar" id="statusBar" hidden>
-  <span class="sbi" id="sbWho" data-typed></span><span class="sbi" id="sbSync" role="status"></span>
-  <span class="sbsp"></span>
-  <span class="sbi">Fictional data only</span><span class="sbi" id="sbVer"></span><span class="sbi" id="sbClock"></span>
+  <span class="sbi" id="sbWho" data-typed></span>
+  <span class="sbsp" id="sbGap"></span>
+  <span class="sbi" id="sbFict">Fictional data only</span><span class="sbi" id="sbVer"></span><span class="sbi" id="sbClock"></span>
 </div>
 
 <script>
