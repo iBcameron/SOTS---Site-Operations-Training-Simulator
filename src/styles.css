@@ -2,7 +2,7 @@
    positive states, a warm yellow for the current place and for attention, and a light aqua for soft fills.
    Red is kept for urgent items and errors, and every colour is paired with words. */
 :root{
-  --bg:#f1f5f6; --panel:#ffffff; --panel2:#e8f3f5; --top:#e8f3f5; --head:#0d3445; --ink:#14303b; --ink2:#4d6470; --ink3:#4d6470; --line:#d3e0e4; --line2:#e4edef;
+  --bg:#e9eff1; --panel:#ffffff; --panel2:#e8f3f5; --top:#f7fafb; --head:#0d3445; --ink:#14303b; --ink2:#4d6470; --ink3:#4d6470; --line:#c6d6db; --line2:#dce7ea;
   --brand:#006a90; --brand2:#00566f; --brandSoft:#dff0f3; --onBrand:#ffffff; --accent:#006a90; --accentSoft:#dff0f3; --sun:#ffc400; --onSun:#2b2600;
   --ok:#566400; --okSoft:#eef2d6; --warn:#754214; --warnSoft:#fff3cc; --bad:#8f3128; --badSoft:#fcebe6;
   --info:#355f9c; --infoSoft:#e5edf8; --purple:#5046c8; --purpleSoft:#ecebfb; --pink:#b03a6e; --pinkSoft:#fbe6ef;
@@ -11,22 +11,22 @@
   --r:16px; --rc:10px; --sh:0 1px 2px rgba(13,52,69,.05),0 3px 10px rgba(13,52,69,.04); --sh2:0 14px 36px rgba(13,52,69,.16),0 2px 6px rgba(13,52,69,.06);
   --font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
   --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
-  --tb:0px; --sb:0px; --bar:#04384b; --edge:color-mix(in srgb,var(--ink2) 30%,var(--line));
+  --tb:0px; --sb:0px; --bar:#022633; --frame:#4f9bb3; --edge:color-mix(in srgb,var(--ink2) 30%,var(--line));
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0a161b; --panel:#142831; --panel2:#1a3540; --top:#10222a; --head:#e6f0f3; --ink:#e6f0f3; --ink2:#b3c7ce; --ink3:#97adb5; --line:#2c4854; --line2:#213943;
+  --bg:#070f13; --panel:#16303b; --panel2:#1d3b47; --top:#112a34; --head:#e6f0f3; --ink:#e6f0f3; --ink2:#b3c7ce; --ink3:#97adb5; --line:#3b5d6c; --line2:#29454f;
   --brand:#6cc4e0; --brand2:#8dd5ec; --brandSoft:#153642; --onBrand:#06222c; --accent:#6cc4e0; --accentSoft:#153642; --sun:#ffc400; --onSun:#2b2600;
   --ok:#c3d35a; --okSoft:#2b3210; --warn:#f2c75c; --warnSoft:#3a2e0f; --bad:#f2998e; --badSoft:#41211d;
   --info:#8fb2ea; --infoSoft:#1e2a3d; --purple:#aaa4f2; --purpleSoft:#25233f; --pink:#ec8fb6; --pinkSoft:#3b1f2c;
   --infoInk:#bcd0f2; --warnInk:#f6dc9a; --focus:#ffd24a;
-  --nav:#082a37; --navInk:#f3fafc; --navMuted:#b4d3dc; --navHover:#113e4f; --navLine:#25596c; --scrim:rgba(0,0,0,.6); --bar:#061d26; --sh:0 1px 2px rgba(0,0,0,.3); --sh2:0 14px 36px rgba(0,0,0,.5); color-scheme:dark}}
+  --nav:#0c3545; --navInk:#f3fafc; --navMuted:#b4d3dc; --navHover:#154759; --navLine:#2f6579; --scrim:rgba(0,0,0,.6); --bar:#030c10; --frame:#44707f; --sh:0 1px 2px rgba(0,0,0,.45),0 6px 16px rgba(0,0,0,.28); --sh2:0 14px 36px rgba(0,0,0,.5); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0a161b; --panel:#142831; --panel2:#1a3540; --top:#10222a; --head:#e6f0f3; --ink:#e6f0f3; --ink2:#b3c7ce; --ink3:#97adb5; --line:#2c4854; --line2:#213943;
+  --bg:#070f13; --panel:#16303b; --panel2:#1d3b47; --top:#112a34; --head:#e6f0f3; --ink:#e6f0f3; --ink2:#b3c7ce; --ink3:#97adb5; --line:#3b5d6c; --line2:#29454f;
   --brand:#6cc4e0; --brand2:#8dd5ec; --brandSoft:#153642; --onBrand:#06222c; --accent:#6cc4e0; --accentSoft:#153642; --sun:#ffc400; --onSun:#2b2600;
   --ok:#c3d35a; --okSoft:#2b3210; --warn:#f2c75c; --warnSoft:#3a2e0f; --bad:#f2998e; --badSoft:#41211d;
   --info:#8fb2ea; --infoSoft:#1e2a3d; --purple:#aaa4f2; --purpleSoft:#25233f; --pink:#ec8fb6; --pinkSoft:#3b1f2c;
   --infoInk:#bcd0f2; --warnInk:#f6dc9a; --focus:#ffd24a;
-  --nav:#082a37; --navInk:#f3fafc; --navMuted:#b4d3dc; --navHover:#113e4f; --navLine:#25596c; --scrim:rgba(0,0,0,.6); --bar:#061d26; --sh:0 1px 2px rgba(0,0,0,.3); --sh2:0 14px 36px rgba(0,0,0,.5); color-scheme:dark}
+  --nav:#0c3545; --navInk:#f3fafc; --navMuted:#b4d3dc; --navHover:#154759; --navLine:#2f6579; --scrim:rgba(0,0,0,.6); --bar:#030c10; --frame:#44707f; --sh:0 1px 2px rgba(0,0,0,.45),0 6px 16px rgba(0,0,0,.28); --sh2:0 14px 36px rgba(0,0,0,.5); color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 .pair{display:flex;gap:6px}.pair select{min-width:120px}
@@ -520,3 +520,18 @@ header.top{box-shadow:0 8px 18px -16px rgba(13,52,69,.45)}
 .sjbtn:hover{transform:translateY(-1px);border-color:var(--brand)}
 .sjt{display:flex;flex-direction:column;gap:1px;min-width:0}.sjt b{font-size:15px}.sjt>span{font-size:12.5px;color:var(--ink3)}
 .sjt .cnt{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:#b23a32;color:#fff;font-size:11.5px;text-align:center;vertical-align:1px}
+
+/* =====================================================================
+   Separation. Each part of the window is its own surface with a firm edge: the title strip and the status bar
+   are the darkest, the menu is a clear teal, the top bar is a solid strip, and the page sits lowest so the
+   cards stand up from it. Lines between the parts are a full step lighter than the surfaces they divide.
+   ===================================================================== */
+.titlebar{border-bottom:1px solid var(--frame)}
+.statusbar{border-top:1px solid var(--frame)}
+nav.side{border-right:1px solid var(--frame)}
+.logo{border-bottom-color:var(--frame)}
+.navfoot{border-top-color:var(--frame);background:rgba(0,0,0,.26)}
+header.top{background:var(--top);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid var(--edge);box-shadow:0 10px 22px -14px var(--scrim)}
+.banner{border-bottom:1px solid var(--edge)}
+@media (max-width:900px){nav.side{border-right:0}}
+@media print{header.top{box-shadow:none}}
