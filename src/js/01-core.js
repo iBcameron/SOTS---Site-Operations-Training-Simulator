@@ -11,6 +11,12 @@ const CLASS_COPY=!!(window.APP_CONFIG&&window.APP_CONFIG.apiUrl);
 /* Set only inside the Windows program (desktop/), which shows the class copy in its own window. The program opens the
    normal browser for Google sign-in and keeps the session the server gives it. See the sign-in section of 20-boot.js. */
 const DESK=window.HATS_DESKTOP||null;
+/* How the app looks on this device: the colour theme ('' follows the device's own setting). Kept apart from the site
+   preferences so it survives signing out and loading a scenario. Changed on the Settings page. */
+const LOOK_KEY='sots-look-v1';let LOOK={theme:''};try{LOOK=Object.assign(LOOK,JSON.parse(localStorage.getItem(LOOK_KEY)||'{}'))}catch(e){}
+function saveLook(){try{localStorage.setItem(LOOK_KEY,JSON.stringify(LOOK))}catch(e){}}
+function applyLook(){const t=LOOK.theme==='light'||LOOK.theme==='dark'?LOOK.theme:'';if(t)document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme')}
+applyLook();
 /* Where to download the Windows program (programUrl in config.js). Shown in the browser only, never inside the program. */
 const PROGRAM_URL=(()=>{const u=window.APP_CONFIG&&window.APP_CONFIG.programUrl;return !DESK&&typeof u==='string'&&u.startsWith('https://')?u:''})();
 const SANDBOX=(()=>{if(!CLASS_COPY)return false;try{return !!JSON.parse(localStorage.getItem('sots-class-exercise-run-v1')||'null')}catch(e){return false}})();

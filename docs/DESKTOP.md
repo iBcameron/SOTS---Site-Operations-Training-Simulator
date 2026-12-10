@@ -13,7 +13,8 @@ After that:
 
 - You stay signed in for 30 days on that computer. Then the program asks you to sign in again; nothing you entered is lost.
 - It opens without an internet connection. Entries are kept on the computer and sync when the connection is back, as they do in the browser.
-- New versions of the app arrive by themselves. You only download the installer again if your instructor says there is a new version of the program itself (**Help → Get the latest version of this program**).
+- New versions of the app arrive by themselves. You only download the installer again if your instructor says there is a new version of the program itself. The link is on **Help & Support**, under **This program**.
+- The program has no menu bar. **Settings** (colours, size, signing out), **Help & Support** and **Print this page** are at the bottom of the menu on the left, the same as in the browser. The usual hotkeys work: Ctrl+P prints, Ctrl+R loads the page again, Ctrl with + or − changes the size, Ctrl+0 goes back to standard size, and F11 is full screen.
 - To remove it: Windows **Settings → Apps → Installed apps → HATS → Uninstall**.
 
 Requirements: Windows 10 or 11, 64-bit, and about 350 MB of disk space. A school computer that blocks installing programs needs the school's IT team to allow it, or use the browser copy instead.
@@ -35,21 +36,22 @@ Requirements: Windows 10 or 11, 64-bit, and about 350 MB of disk space. A school
 
 A session proves who is asking and nothing more. Every request still checks the access list and, at a workplace, the approved device. No password or client secret is in the program or in this repository.
 
-The page in the program's window is treated as a web page. It runs in a sandbox, cannot read the computer's files, and can ask the program for only four things: start a sign-in, and read, save or clear its own session. Links to anything else open in the normal browser.
+The page in the program's window is treated as a web page. It runs in a sandbox, cannot read the computer's files, and can ask the program for only a few things: start a sign-in; read, save or clear its own session; and read or set the size of text and buttons. Links to anything else open in the normal browser.
 
 ## Building and releasing
 
 | Path | What it is |
 |---|---|
-| `desktop/main.js` | The program: the window, the menu, what the page may ask for |
+| `desktop/main.js` | The program: the window, the hotkeys, what the page may ask for |
 | `desktop/signin.js` | The sign-in hand-off described above |
-| `desktop/preload.js` | The four calls the page may make |
+| `desktop/preload.js` | The calls the page may make |
 | `desktop/offline.html` | Shown on a first run with no connection |
 | `desktop/package.json` | Version, the class copy's address (`hats.appUrl`) and installer settings |
 | `tests/desktop/signin.test.js` | Tests for the hand-off: `node tests/desktop/signin.test.js` |
 | `.github/workflows/desktop.yml` | Builds the installer and publishes it as a GitHub Release when `desktop/` changes on `main` |
 
 - **To publish a new version of the program:** raise `version` in `desktop/package.json` and push to `main`. The workflow builds `HATS-Setup.exe` and attaches it to a release named for that version. Pushing without raising the version replaces the installer on the existing release.
+- **Before publishing, the workflow starts the packaged program** with `HATS.exe --self-check`, which exits with an error if the program cannot start. A build that fails this is not published.
 - **To build it on your own computer:** in `desktop/`, run `npm install`, then `npm run dist`. The installer is written to `desktop/dist/HATS-Setup.exe`.
 - **To try it without Google:** run `node tests/app/classmock.js`, serve the repository folder on port 8766, copy `dist/app/live/` to `dist/app/classtest/` with a `config.js` whose `apiUrl` is `http://127.0.0.1:8767/`, and start the program from `desktop/` with `HATS_DEV_URL=http://127.0.0.1:8766/dist/app/classtest/`. That setting is ignored by an installed program.
 

@@ -197,7 +197,7 @@ div.qvi{cursor:default}.qvi.bad{background:var(--badSoft)}.qvi.warn{background:v
 .exrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .exhow{margin:8px 0 0 0;padding:0 0 0 20px;font-size:14px;line-height:1.5}
 .dbf{font-size:14px;margin-top:4px;line-height:1.35}.dbf span{display:inline-block;min-width:120px;margin-right:8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
-@media print{nav.side,.topbar,.expill,#dbBack,.qia{display:none!important}}
+@media print{nav.side,.topbar,header.top,#banner,.pbar,.toast,.skip,.expill,#dbBack,.qia{display:none!important}.app{display:block}details>summary{list-style:none}}
 
 /* Forms: who and where you are logging, save state, errors beside the field */
 .dctx{padding:8px 20px;font-size:13px;border-bottom:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap;align-items:center}

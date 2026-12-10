@@ -13,7 +13,8 @@ const NAV=[['Today',[['dash','Today'],['queue','Follow-up Queue'],['find','Searc
  ['Facilities',[['workorders'],['requisitions'],['inventory','Inventory & Par Levels']]],
  ['Schedule',[['schedule','Schedule'],['schedreq'],['schedpref']]],
  ['This site',[['site','Participants & Units'],['staff','Staff Roster'],['info','Site Info & Contacts'],['people','Students & Access'],['devices','Devices']]],
- ['Reference',[['sop','Procedures Quick Reference'],['archive','Archive'],['setup','Sites & Export']]]];
+ ['Reference',[['sop','Procedures Quick Reference'],['archive','Archive'],['setup','Sites & Export']]],
+ ['HATS',[['settings','Settings'],['support','Help & Support']]]];
 let cur=(location.hash||'').slice(1)||'dash';const chipState={},searchState={};
 function badgeFor(id){
   if(id==='queue')return followQueue().filter(q=>q.urgent||q.overdue).length;
@@ -35,16 +36,15 @@ const kindOk=id=>{const w=(M[id]&&M[id].kinds)||PAGE_KIND[id];const pg=M[id]&&M[
 const pageOk=id=>!(id==='people'&&MODE!=='api')&&!(id==='exercise'&&MODE!=='local'&&MODE!=='api')&&!(id==='devices'&&(CLASSROOM||MODE!=='api'))&&!(id==='mysites'&&!SHARED)&&kindOk(id)&&(!PAGE_MIN[id]||(RANK[ROLE]??0)>=RANK[PAGE_MIN[id]]);
 function renderNav(){let h=`<div class="logo"><img src="${LOGO}" alt="Human-Services Applied Training Simulator. Applied Learning for Person-Centered Support." width="400" height="216"><span class="tag">Practise human services shifts with fictional scenarios.</span></div><div class="ngrp" style="margin-top:6px">Shift Desk</div>`;
   for(const [g,items0] of NAV){const items=items0.filter(([id])=>pageOk(id));if(!items.length)continue;if(g!=='Today')h+=`<div class="ngrp">${g==='Participants'&&isHousing()?'Community':g}</div>`;for(const [id,lab] of items){const b=badgeFor(id);
-    h+=`<button class="nitem ${cur===id?'on':''}" type="button" data-go="${id}"><span>${esc((id==='site'&&isHousing()?'Residents & Homes':lab)||M[id].nav)}</span>${b?`<span class="cnt">${b}</span>`:''}</button>`}}
+    h+=`<button class="nitem ${cur===id?'on':''}" type="button" data-go="${id}"><span>${esc((id==='site'&&isHousing()?'Residents & Homes':lab)||M[id].nav)}</span>${b?`<span class="cnt">${b}</span>`:''}</button>`}
+    if(g==='HATS')h+=`<button class="nitem" type="button" id="printBtn"><span>Print this page</span></button>`}
   const portal=CFG&&CFG.portalUrl;
   if(portal&&/^https:\/\//.test(portal))h+=`<div class="ngrp">The organization</div><a class="nitem" href="${esc(portal)}" target="_blank" rel="noopener" style="text-decoration:none"><span>Staff Portal ↗</span></a>`;
-  h+=`<button class="nitem" type="button" id="aboutBtn" style="margin-top:14px"><span>About HATS</span></button><div class="copyr" style="margin-top:6px" data-typed>© 2026 Cameron Human Services Technologies. All rights reserved. Fictional data only.</div>`;
+  h+=`<div class="copyr" data-typed>© 2026 Cameron Human Services Technologies. All rights reserved. Fictional data only.</div>`;
   $('#side').innerHTML=h}
 /* After choosing a page from the menu, focus moves to its heading so keyboard and screen-reader users land on the new page. */
 function focusPage(){const h=$('#view h1')||$('#view');if(!h)return;h.tabIndex=-1;h.focus({preventScroll:true})}
-$('#side').addEventListener('click',e=>{if(e.target.closest('#aboutBtn'))return aboutBox();const b=e.target.closest('[data-go]');if(b){go(b.dataset.go);focusPage()}});
-/* About: the two names, what the simulator is for, and the name it had before. */
-function aboutBox(){return ask({title:'About HATS',ok:'Close',cancel:'',body:`<b>HATS</b> is the short name. The full name, used for anything official, is <b>Human-Services Applied Training Simulator (HATS) on Applied Learning for Person-Centered Support (ALPS)</b>.</p><p>Practise human services shifts with fictional scenarios. Build skills in listening, respecting people’s choices, making decisions with them, and documenting what matters.</p><p>Shift Desk is the workspace inside HATS. Everything here is for practice with fictional people. It is not workplace policy, clinical guidance or legal instruction.</p><p>HATS was previously called SOTS (Site Operations Training Simulator). Work, backups and attempts saved under that name still open here.</p><p class="meta">© 2026 Cameron Human Services Technologies. All rights reserved.`})}
+$('#side').addEventListener('click',e=>{if(e.target.closest('#printBtn'))return printPage();const b=e.target.closest('[data-go]');if(b){go(b.dataset.go);focusPage()}});
 $('#skipLink').onclick=e=>{e.preventDefault();focusPage()};
 /* Keeps Tab inside an open dialog or form drawer. */
 document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const all=document.querySelectorAll('.dlg'),box=all.length?all[all.length-1]:$('.drawer');if(!box)return;
@@ -118,5 +118,5 @@ function render(){if(DEVICE_BLOCK)return showDeviceBlock();if(MODE==='api'&&!API
   {const it=NAV.flatMap(g=>g[1]).find(x=>x[0]===cur);const lab=it&&(it[1]||(M[cur]&&M[cur].nav));document.title=(lab?lab+' · ':'')+'HATS'}
   if(cur==='dash')return renderDash(v);if(cur==='inventory')return renderInventory(v);if(cur==='site')return renderParticipants(v);if(cur==='staff')return renderStaff(v);
   if(cur==='info')return renderInfo(v);if(cur==='schedule')return renderSchedule(v);if(cur==='archive')return renderArchive(v);
-  if(cur==='sop')return renderSOP(v);if(cur==='board')return renderBoard(v);if(cur==='pathway')return renderPathway(v);if(cur==='tasks')return renderTasks(v);if(cur==='queue')return renderQueue(v);if(cur==='find')return renderFind(v);if(cur==='exercise')return renderExercise(v);if(cur==='setup')return renderSetup(v);if(cur==='devices')return renderDevices(v);if(cur==='docs')return renderDocs(v);if(cur==='people')return renderPeople(v);if(cur==='mysites')return renderMySites(v);if(M[cur])return renderList(v,cur);cur='dash';renderDash(v)}
+  if(cur==='sop')return renderSOP(v);if(cur==='board')return renderBoard(v);if(cur==='pathway')return renderPathway(v);if(cur==='tasks')return renderTasks(v);if(cur==='queue')return renderQueue(v);if(cur==='find')return renderFind(v);if(cur==='exercise')return renderExercise(v);if(cur==='setup')return renderSetup(v);if(cur==='devices')return renderDevices(v);if(cur==='docs')return renderDocs(v);if(cur==='people')return renderPeople(v);if(cur==='settings')return renderSettings(v);if(cur==='support')return renderSupport(v);if(cur==='mysites')return renderMySites(v);if(M[cur])return renderList(v,cur);cur='dash';renderDash(v)}
 
